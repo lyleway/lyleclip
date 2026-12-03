@@ -1,0 +1,76 @@
+name: Release
+
+# 推送形如 v1.2.0 的标签时发布;标签必须和 Info.plist 里的版本号一致。
+# 手动运行(workflow_dispatch)只构建、测试和验证打包,不会发布。
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  id-token: write
+  attestations: write
+
+jobs:
+  release:
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Tag matches the app version
+        if: github.ref_type == 'tag'
+        run: |
+          version=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' Resources/Info.plist)
+          if [[ "$GITHUB_REF_NAME" != "v$version" ]]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match CFBundleShortVersionString $version"
+            exit 1
+          fi
+
+      - name: Test (arm64)
+        run: scripts/test.sh
+
+      # Intel 架构的代码在这台 Apple Silicon 机器上经 Rosetta 运行;安装命令在已安装时什么也不做
+      - name: Test (x86_64 under Rosetta)
+        run: |
+          softwareupdate --install-rosetta --agree-to-license
+          ARCH=x86_64 scripts/test.sh
+
+      - name: Build universal app
+        run: ARCHS="arm64 x86_64" CONFIG=release scripts/build.sh
+
+      - name: Package and verify
+        id: package
+        run: |
+          zip=$(scripts/package.sh)
+          echo "zip=$zip" >> "$GITHUB_OUTPUT"
+
+      # 测试跑的是 -Onone 的构建;这一步才真正启动要发布的 -O 二进制,两个架构各一次
+      - name: Smoke test both slices
+        run: scripts/smoke.sh
+
+      # 应用没有 Apple 公证,构建来源证明是用户核对安装包出自本仓库源码的手段
+      - name: Attest build provenance
+        if: github.ref_type == 'tag'
+        uses: actions/attest@v4
+        with:
+          subject-path: ${{ steps.package.outputs.zip }}
+
+      - name: Publish release
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ZIP: ${{ steps.package.outputs.zip }}
+        run: |
+          version=${GITHUB_REF_NAME#v}
+          cat > "$RUNNER_TEMP/release-notes.txt" <<EOF
+          Universal build for Apple Silicon and Intel Macs, macOS 14 or later.
+
+          The app is ad-hoc signed and not notarized, so macOS asks you to confirm the first launch once. See Install in the README: https://github.com/$GITHUB_REPOSITORY#install
+
+          To check that this download was built from this repository by its release workflow:
+
+              gh attestation verify LyleClip-$version.zip --repo $GITHUB_REPOSITORY
+          EOF
+          gh release create "$GITHUB_REF_NAME" "$ZIP" --verify-tag --title "LyleClip $version" --notes-file "$RUNNER_TEMP/release-notes.txt"

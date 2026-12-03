@@ -1,6 +1,7 @@
 #!/bin/zsh
 # 用法: scripts/build.sh            调试构建(-Onone,编译快)
 #       CONFIG=release scripts/build.sh   发布构建(-O,整模块优化)
+#       ARCHS="arm64 x86_64" scripts/build.sh   通用应用(默认只构建本机架构)
 set -euo pipefail
 ROOT="${0:A:h:h}"
 source "$ROOT/scripts/toolchain.sh"
@@ -12,8 +13,20 @@ mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 OPTIMIZATION=(-Onone)
 [[ "${CONFIG:-debug}" == release ]] && OPTIMIZATION=(-O -wmo)
 
-swiftc "${SWIFT_FLAGS[@]}" "${OPTIMIZATION[@]}" -parse-as-library -module-name LyleClip \
-  "$ROOT"/Sources/**/*.swift -lsqlite3 -o "$APP/Contents/MacOS/LyleClip"
+# 每个架构单独编译一个切片;多个架构时再用 lipo 合并成通用可执行文件
+EXECUTABLE="$APP/Contents/MacOS/LyleClip"
+SLICES=()
+for arch in ${=ARCHS:-$(uname -m)}; do
+  swiftc_for_arch "$arch" "${OPTIMIZATION[@]}" -parse-as-library -module-name LyleClip \
+    "$ROOT"/Sources/**/*.swift -lsqlite3 -o "$BUILD_DIR/LyleClip-$arch"
+  SLICES+=("$BUILD_DIR/LyleClip-$arch")
+done
+if (( $#SLICES == 1 )); then
+  mv "$SLICES[1]" "$EXECUTABLE"
+else
+  lipo -create "${SLICES[@]}" -output "$EXECUTABLE"
+  rm "${SLICES[@]}"
+fi
 
 cp "$ROOT/Resources/Info.plist" "$APP/Contents/Info.plist"
 cp -R "$ROOT"/Resources/*.lproj "$ROOT/Resources/AppIcon.icns" "$APP/Contents/Resources/"

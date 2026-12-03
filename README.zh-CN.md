@@ -30,7 +30,18 @@ LyleClip 用 Swift 编写,界面基于 SwiftUI 与 AppKit。只依赖系统自�
 
 ## 安装
 
-LyleClip 以源码形式发布。需要 macOS 14(Sonoma)或更高版本;构建只需要 Swift 工具链:Xcode,或命令行工具(`xcode-select --install`)。项目使用 Swift 6.2 和 6.3 构建和测试。
+LyleClip 需要 macOS 14(Sonoma)或更高版本,支持 Apple 芯片和 Intel 芯片的 Mac。它常驻菜单栏,可以在设置里打开「登录时启动」。
+
+### 下载安装
+
+1. 从[最新发布](https://github.com/lyleway/lyleclip/releases/latest)下载 `LyleClip-<版本>.zip`,解压后把 `LyleClip.app` 移到 `/Applications`。
+2. 打开它。应用没有经过公证(见[现状](#现状)),macOS 会拦下第一次启动:点「完成」,打开「系统设置 → 隐私与安全性」,滚动到「安全性」,点「仍要打开」,再用密码或触控 ID 确认。每下载一个新版本需要操作一次。
+
+想确认下载的安装包确实由本仓库的发布流程构建,可以运行 `gh attestation verify LyleClip-<版本>.zip --repo lyleway/lyleclip`。
+
+### 从源码构建
+
+构建只需要 Swift 工具链:Xcode,或命令行工具(`xcode-select --install`)。项目使用 Swift 6.2 和 6.3 构建和测试。自己构建的应用没有被隔离标记,macOS 不会拦截。
 
 ```sh
 git clone https://github.com/lyleway/lyleclip.git
@@ -39,11 +50,9 @@ CONFIG=release scripts/build.sh   # 输出 build/LyleClip.app 的路径
 open build/LyleClip.app
 ```
 
-LyleClip 常驻菜单栏。可以把 `LyleClip.app` 移到 `/Applications`,并在设置里打开「登录时启动」。
-
 ### 权限
 
-**辅助功能** 只用于自动粘贴:LyleClip 向你正在使用的应用发送 ⌘V。没有这项权限时,选中条目仍会把它拷贝到剪贴板,由你自己按 ⌘V 粘贴。在「设置 → 通用」里点「授予权限…」即可。构建脚本给应用签名时,把要求绑定在 bundle identifier 上,所以重新构建后授权不会失效。
+**辅助功能** 只用于自动粘贴:LyleClip 向你正在使用的应用发送 ⌘V。没有这项权限时,选中条目仍会把它拷贝到剪贴板,由你自己按 ⌘V 粘贴。在「设置 → 通用」里点「授予权限…」即可。应用签名时把要求绑定在 bundle identifier 上,所以升级和重新构建后授权都不会失效。
 
 导入其他应用的历史时,macOS 也可能请求相应的访问权限。
 
@@ -80,8 +89,10 @@ LyleClip 常驻菜单栏。可以把 `LyleClip.app` 移到 `/Applications`,并�
 
 | 命令 | 作用 |
 | --- | --- |
-| `scripts/build.sh` | 调试构建 `build/LyleClip.app`(`CONFIG=release` 为优化构建) |
-| `scripts/test.sh` | 把源码和测试一起编译,用 Swift Testing 运行。加 `--filter <名称>` 只跑一部分;界面快照输出到 `build/snapshots` |
+| `scripts/build.sh` | 调试构建 `build/LyleClip.app`(`CONFIG=release` 为优化构建,`ARCHS="arm64 x86_64"` 构建通用应用) |
+| `scripts/test.sh` | 把源码和测试一起编译,用 Swift Testing 运行。加 `--filter <名称>` 只跑一部分;界面快照输出到 `build/snapshots`。`ARCH=x86_64` 经 Rosetta 测试 Intel 架构 |
+| `scripts/package.sh` | 把 `build/LyleClip.app` 打成 `build/LyleClip-<版本>.zip`,并按下载后被打开的样子检查解压出来的副本 |
+| `scripts/smoke.sh` | 用临时数据目录把 `build/LyleClip.app` 的每个架构各启动一次,确认能启动并保持运行 |
 | `scripts/make-icon.sh` | 重新生成 `Resources/AppIcon.icns` |
 
 | 目录 | 内容 |
@@ -94,9 +105,11 @@ LyleClip 常驻菜单栏。可以把 `LyleClip.app` 移到 `/Applications`,并�
 
 欢迎提交问题与拉取请求,提交前请先运行 `scripts/test.sh`。
 
+发布由 GitHub Actions 完成:提高 `Resources/Info.plist` 里的 `CFBundleShortVersionString` 和 `CFBundleVersion`,提交后推送形如 `v1.2.0` 的标签。流程会在两种架构上运行测试、构建通用应用、验证 zip、启动两个架构的切片、生成构建来源证明并发布。
+
 ## 现状
 
-LyleClip 还很年轻。目前没有预编译的安装包。本地构建使用临时(ad-hoc)签名,没有经过公证,应用也没有启用沙盒。
+LyleClip 还很年轻。发布的安装包使用临时(ad-hoc)签名,没有经过公证,因为公证需要付费的 Apple Developer Program 会员资格;所以 macOS 会要求你确认第一次启动(见[下载安装](#下载安装))。应用也没有启用沙盒。
 
 ## 关联声明
 

@@ -30,7 +30,18 @@ LyleClip is written in Swift with SwiftUI and AppKit. It depends on nothing but 
 
 ## Install
 
-LyleClip is distributed as source. It runs on macOS 14 (Sonoma) or later, and building it needs only a Swift toolchain: Xcode, or the Command Line Tools (`xcode-select --install`). It is built and tested with Swift 6.2 and 6.3.
+LyleClip runs on macOS 14 (Sonoma) or later, on Apple Silicon and Intel Macs. It lives in the menu bar; turn on **Launch at Login** in Settings if you like.
+
+### Download
+
+1. Download `LyleClip-<version>.zip` from the [latest release](https://github.com/lyleway/lyleclip/releases/latest), unzip it and move `LyleClip.app` to `/Applications`.
+2. Open it. The app is not notarized (see [Status](#status)), so macOS blocks the first launch: click **Done**, open **System Settings → Privacy & Security**, scroll down to **Security**, click **Open Anyway** and confirm with your password or Touch ID. This is needed once for each version you download.
+
+To check that a download was built from this repository by its release workflow, run `gh attestation verify LyleClip-<version>.zip --repo lyleway/lyleclip`.
+
+### Build from source
+
+Building needs only a Swift toolchain: Xcode, or the Command Line Tools (`xcode-select --install`). It is built and tested with Swift 6.2 and 6.3. An app you build yourself is not quarantined, so macOS does not block it.
 
 ```sh
 git clone https://github.com/lyleway/lyleclip.git
@@ -39,11 +50,9 @@ CONFIG=release scripts/build.sh   # prints the path of build/LyleClip.app
 open build/LyleClip.app
 ```
 
-LyleClip lives in the menu bar. Move `LyleClip.app` to `/Applications` if you like, and turn on **Launch at Login** in Settings.
-
 ### Permissions
 
-**Accessibility** is needed only for automatic pasting: LyleClip sends ⌘V to the app you were using. Without it, choosing an item still copies it and you paste with ⌘V yourself. Grant it from Settings → General → *Grant Access…*. The build script signs the app with a requirement tied to its bundle identifier, so the grant survives rebuilds.
+**Accessibility** is needed only for automatic pasting: LyleClip sends ⌘V to the app you were using. Without it, choosing an item still copies it and you paste with ⌘V yourself. Grant it from Settings → General → *Grant Access…*. The app is signed with a requirement tied to its bundle identifier, so the grant survives updates and rebuilds.
 
 macOS may also ask for permission when you import another app's history.
 
@@ -80,8 +89,10 @@ There is no Xcode project or Swift package; plain `swiftc` does the work.
 
 | Command | What it does |
 | --- | --- |
-| `scripts/build.sh` | Debug build of `build/LyleClip.app` (`CONFIG=release` for an optimized one) |
-| `scripts/test.sh` | Compiles the sources together with the tests and runs them with Swift Testing. Pass `--filter <name>` to run a subset; UI snapshots are written to `build/snapshots` |
+| `scripts/build.sh` | Debug build of `build/LyleClip.app` (`CONFIG=release` for an optimized one, `ARCHS="arm64 x86_64"` for a universal one) |
+| `scripts/test.sh` | Compiles the sources together with the tests and runs them with Swift Testing. Pass `--filter <name>` to run a subset; UI snapshots are written to `build/snapshots`. `ARCH=x86_64` tests the Intel build under Rosetta |
+| `scripts/package.sh` | Zips `build/LyleClip.app` into `build/LyleClip-<version>.zip` and checks the unzipped copy the way a download gets opened |
+| `scripts/smoke.sh` | Launches each architecture of `build/LyleClip.app` once with a throwaway data directory and checks that it starts and stays up |
 | `scripts/make-icon.sh` | Regenerates `Resources/AppIcon.icns` |
 
 | Directory | Contents |
@@ -94,9 +105,11 @@ There is no Xcode project or Swift package; plain `swiftc` does the work.
 
 Bug reports and pull requests are welcome. Please run `scripts/test.sh` before sending one.
 
+Releases are built by GitHub Actions. Raise `CFBundleShortVersionString` and `CFBundleVersion` in `Resources/Info.plist`, commit, then push a tag such as `v1.2.0`. The workflow tests both architectures, builds the universal app, verifies the zip, launches both slices, attests its provenance and publishes the release.
+
 ## Status
 
-LyleClip is young. There are no prebuilt binaries yet. A local build is ad-hoc signed rather than notarized, and the app is not sandboxed.
+LyleClip is young. Releases are ad-hoc signed rather than notarized, because notarization needs a paid Apple Developer Program membership; that is why macOS asks you to confirm the first launch (see [Download](#download)). The app is not sandboxed.
 
 ## Affiliation
 
