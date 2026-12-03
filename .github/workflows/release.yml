@@ -31,7 +31,7 @@ jobs:
       - name: Test (arm64)
         run: scripts/test.sh
 
-      # Intel 架构的代码在这台 Apple Silicon 机器上经 Rosetta 运行;安装命令在已安装时什么也不做
+      # Intel 架构的代码在这台 Apple Silicon 机器上经 Rosetta 运行,runner 上要先装它(约 3 秒)
       - name: Test (x86_64 under Rosetta)
         run: |
           softwareupdate --install-rosetta --agree-to-license
