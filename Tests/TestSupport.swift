@@ -22,8 +22,10 @@ extension RunLoop {
 /// 等到 `condition` 成立,最多 `timeout` 秒,返回条件最终是否成立。
 /// 状态变化靠稍后才送达的回调落地:观察回调是主 actor 上的任务,测试函数占着主 actor 时只转运行循环送不出它,
 /// 所以每一圈先 `Task.yield()` 让出主 actor,再转一小段运行循环处理窗口通知。固定时长的睡眠在机器忙时不够,闲时又白等。
+/// 超时给得很宽:整套测试并行时别的用例会占着主线程好几秒(Intel 架构经 Rosetta 运行时更久),
+/// 条件正常一两秒就成立,超时只在真的坏了的时候才会走到。
 @MainActor
-func waitUntil(timeout: TimeInterval = 5, _ condition: () -> Bool) async -> Bool {
+func waitUntil(timeout: TimeInterval = 60, _ condition: () -> Bool) async -> Bool {
     let deadline = Date(timeIntervalSinceNow: timeout)
     while !condition(), Date() < deadline {
         await Task.yield()
