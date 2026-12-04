@@ -60,7 +60,16 @@ public sealed class TargetApp : IDisposable
         var staging = Path.Combine(_directory, "cmd.tmp");
         File.WriteAllText(staging, $"{command}\n{argument}");
         File.Move(staging, Path.Combine(_directory, "cmd.txt"), overwrite: true);
-        await UiThread.WaitUntilAsync(() => Read("ack.txt") == command, $"the test target to run '{command}'", CommandTimeoutMs);
+        try
+        {
+            // 目标应用已经退出就不必等到超时:退出码与崩溃原因本身就说明了出了什么事
+            await UiThread.WaitUntilAsync(() => _process.HasExited || Read("ack.txt") == command, $"the test target to run '{command}'", CommandTimeoutMs);
+        }
+        catch (Xunit.Sdk.XunitException timeout)
+        {
+            throw new InvalidOperationException($"{timeout.Message}\nThe test target is still running; responding: {_process.Responding}", timeout);
+        }
+        if (_process.HasExited) Assert.Fail($"The test target exited with code {_process.ExitCode} while it was running '{command}'. Crash: {Read("crash.txt")}");
         var result = Read("result.txt");
         return result.StartsWith("error:", StringComparison.Ordinal) ? throw new InvalidOperationException($"The test target failed '{command}': {result}") : result;
     }
