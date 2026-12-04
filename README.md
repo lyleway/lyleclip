@@ -10,8 +10,6 @@ English | [简体中文](README.zh-CN.md)
 
 A native clipboard manager for macOS and Windows. Everything you copy is kept in a local database, one shortcut away.
 
-The macOS app is written in Swift with SwiftUI and AppKit and depends on nothing but system frameworks. The Windows app is written in C# with WPF on .NET and bundles one third-party component, the SQLite engine. Neither contains networking code.
-
 <p align="center">
   <img src="docs/images/panel-cards-light.png" width="260" alt="The LyleClip panel with card layout, light appearance">
   <img src="docs/images/panel-grid-dark.png" width="260" alt="The LyleClip panel with grid layout, dark appearance">
@@ -23,9 +21,9 @@ The macOS and Windows apps share these features. The shortcuts and a few details
 
 - **Clipboard history.** Text (rich text keeps its formatting), links, code, colors, images and files, each shown in its own style. Copying the same thing again moves it to the top instead of adding a duplicate.
 - **A panel on the edge of your screen.** Open it with a global shortcut (⇧⌘V by default), or with ⌃⌘V at the mouse cursor, or from the menu bar. Show items as cards, compact rows or a grid.
-- **Search** across text, titles and the text found inside images (recognized on-device with the Vision framework).
+- **Search** across text, titles and the text found inside images (recognized on-device).
 - **Lists and smart lists.** Collect clips by hand, or let rules fill a list: creation date, source app, content type, text, file extension. Items in a list are never deleted automatically.
-- **Paste your way.** Double-click or press Return to paste. ⇧↩ pastes as plain text (or with the original formatting, if plain text is your default). ⌘1 – ⌘9 paste the Nth item. Select several items to paste them together, optionally as a dash, star or numbered list.
+- **Paste your way.** Paste as plain text or with the original formatting, or select several items and paste them together, optionally as a dash, star or numbered list.
 - **Preview and edit.** Press Space to preview, with syntax highlighting for code. Edit text, add titles, create text clips by hand, drag clips into other apps or onto a list.
 - **Privacy rules.** Password managers, and anything an app marks as concealed or transient ([nspasteboard.org](https://nspasteboard.org)), are skipped by default. Add your own apps, pasteboard types or text patterns (regular expressions), or ignore Universal Clipboard content.
 - **Automation.** `lyleclip://show`, `show-cursor`, `toggle`, `settings`, `viewer`, `pause` and `resume` work from Shortcuts, Alfred, Raycast or the terminal (`open lyleclip://pause`).
@@ -45,7 +43,7 @@ To check that a download was built from this repository by its release workflow,
 
 ### Build from source
 
-Building needs only a Swift toolchain: Xcode, or the Command Line Tools (`xcode-select --install`). It is built and tested with Swift 6.2 and 6.3. An app you build yourself is not quarantined, so macOS does not block it.
+Building needs only a Swift toolchain: Xcode, or the Command Line Tools (`xcode-select --install`). It is built and tested with Swift 6.2 and 6.3.
 
 ```sh
 git clone https://github.com/lyleway/lyleclip.git
@@ -56,7 +54,7 @@ open build/LyleClip.app
 
 ### Permissions
 
-**Accessibility** is needed only for automatic pasting: LyleClip sends ⌘V to the app you were using. Without it, choosing an item still copies it and you paste with ⌘V yourself. Grant it from Settings → General → *Grant Access…*. The app is signed with a requirement tied to its bundle identifier, so the grant survives updates and rebuilds.
+**Accessibility** is needed only for automatic pasting: LyleClip sends ⌘V to the app you were using. Without it, choosing an item still copies it and you paste with ⌘V yourself. Grant it from Settings → General → *Grant Access…*.
 
 macOS may also ask for permission when you import another app's history.
 
@@ -159,7 +157,7 @@ The tests include windows that are shown, clicked and typed into; they need an i
 
 ## Development
 
-There is no Xcode project or Swift package; plain `swiftc` does the work. This section covers the macOS app; the Windows app is built and tested with the .NET commands under [Windows](#build-and-test-on-windows).
+This section covers the macOS app; the Windows app is built and tested with the .NET commands under [Windows](#build-and-test-on-windows).
 
 | Command | What it does |
 | --- | --- |
@@ -177,11 +175,7 @@ There is no Xcode project or Swift package; plain `swiftc` does the work. This s
 | `Sources/App` | Application delegate, windows and the menu bar item that wire everything together |
 | `Tests` | Swift Testing suites, including offscreen UI snapshots |
 
-Bug reports and pull requests are welcome. Please read [CONTRIBUTING.md](CONTRIBUTING.md) before sending one, and report security issues privately as described in [SECURITY.md](SECURITY.md).
-
-Releases are built by GitHub Actions. Raise `CFBundleShortVersionString` and `CFBundleVersion` in `Resources/Info.plist`, commit, then push a tag such as `v1.2.0`. The workflow tests both architectures, builds the universal app, verifies the zip, launches both slices, attests its provenance and publishes the release.
-
-The Windows sources are laid out the same way. `windows/src` holds `LyleClip.Core` (models, SQLite storage, rules, backup; no UI), `LyleClip.Presentation` (view models and texts, independent of any UI framework), `LyleClip.Platform` (clipboard, global shortcuts, paste injection, text recognition) and `LyleClip.App` (WPF windows and the tray icon); `windows/tests` holds the test projects. Windows releases have their own tags: set `<Version>` in `windows/Directory.Build.props`, commit, then push a tag such as `windows-v0.1.0`, which must match it. The *Release (Windows)* workflow tests, builds the x64 and ARM64 packages, launches both, attests their provenance and publishes the release. Versions below 1.0 are marked as pre-releases, and a Windows release never becomes the "latest" release that the macOS download link points to.
+Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening an issue or pull request. Report security issues privately as described in [SECURITY.md](SECURITY.md).
 
 ## License
 

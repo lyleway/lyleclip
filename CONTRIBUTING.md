@@ -4,7 +4,7 @@ Thanks for your interest. Bug reports, ideas and pull requests are all welcome. 
 
 ## Principles
 
-The [README](README.md) makes two promises that every change must keep:
+Two rules every change must keep:
 
 - **Local-first.** No networking code, analytics, telemetry or sync. `rg 'URLSession|NWConnection' Sources` (macOS) and `rg 'HttpClient|WebRequest|WebClient|Socket' windows/src` (Windows) must stay empty.
 - **No dependencies.** macOS: only system frameworks, built with plain `swiftc`; there is no Xcode project or Swift package. Windows: only .NET and the Windows APIs, plus the SQLite engine the app already bundles.
@@ -33,7 +33,7 @@ dotnet build LyleClip.slnx
 dotnet test --solution LyleClip.slnx --max-parallel-test-modules 1   # all tests
 ```
 
-The [README](README.md#development) lists the other scripts and the layout of `Sources` and `windows/src`.
+The [README](README.md#development) lists the other macOS scripts and the layout of `Sources`. On Windows, `windows/src` holds `LyleClip.Core` (models, SQLite storage, rules, backup; no UI), `LyleClip.Presentation` (view models and texts, independent of any UI framework), `LyleClip.Platform` (clipboard, global shortcuts, paste injection, text recognition) and `LyleClip.App` (WPF windows and the tray icon); `windows/tests` holds the test projects.
 
 ## Pull requests
 
