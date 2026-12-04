@@ -49,9 +49,6 @@ internal sealed class PreviewContent : StackPanel
         Children.Add(_toolbar);
     }
 
-    /// <summary>内容的尺寸在异步加载完成后会变,宿主据此重新量尺寸、重新摆放窗口。</summary>
-    public event Action? SizeMayHaveChanged;
-
     public void Show(PreviewPayload payload)
     {
         if (!ReferenceEquals(_current, payload)) _toolbar.Reset();
@@ -114,7 +111,6 @@ internal sealed class PreviewContent : StackPanel
         _image.Source = image;
         _image.Visibility = image is null ? Visibility.Collapsed : Visibility.Visible;
         _unavailable.Visibility = image is null ? Visibility.Visible : Visibility.Collapsed;
-        SizeMayHaveChanged?.Invoke();
     }
 
     // MARK: - 文件

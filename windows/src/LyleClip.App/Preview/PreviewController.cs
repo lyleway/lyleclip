@@ -27,7 +27,7 @@ internal sealed class PreviewController : IDisposable
         // 拷贝按钮按用户设置的默认粘贴方式放进剪贴板,返回是否成功
         var content = new PreviewContent(services.FileIcons, () => _payload is { } payload && _model.Copy([payload.Item]));
         _window = new PreviewWindow(content);
-        content.SizeMayHaveChanged += Place;
+        _window.ContentSizeChanged += Place;
         panel.List.ViewportChanged += Place;
         panel.IsVisibleChanged += OnPanelVisibilityChanged;
         _model.PropertyChanged += OnModelChanged;
@@ -37,6 +37,7 @@ internal sealed class PreviewController : IDisposable
     {
         _model.PropertyChanged -= OnModelChanged;
         _panel.IsVisibleChanged -= OnPanelVisibilityChanged;
+        _window.ContentSizeChanged -= Place;
         _window.Close();
     }
 

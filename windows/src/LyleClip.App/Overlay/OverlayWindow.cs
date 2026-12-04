@@ -19,6 +19,8 @@ internal abstract class OverlayWindow : Window
 
     private const double ShadowBlur = 24;
 
+    private bool _isSettling;
+
     protected OverlayWindow()
     {
         WindowStyle = WindowStyle.None;
@@ -32,8 +34,18 @@ internal abstract class OverlayWindow : Window
         // 位置与大小由 ShowAt 直接设置;WPF 自己按内容定大小会与之打架
         SizeToContent = SizeToContent.Manual;
         Layout.Margin = new Thickness(ShadowInset);
-        Content = Layout;
+        // 窗口大小跟着内容走,不能反过来:画布不限制它的子元素,内容想要多大就排多大,
+        // 与窗口当前多大无关,量出来的尺寸才是内容真正需要的
+        Content = new Canvas { Children = { Layout } };
+        // 量尺寸时自己触发的变化不必通知:量出来的结果已经包含了它们
+        Layout.SizeChanged += (_, _) =>
+        {
+            if (!_isSettling) ContentSizeChanged?.Invoke();
+        };
     }
+
+    /// <summary>内容排版后的大小变了(异步加载、虚拟化的列表排完版等),窗口的大小要跟着重新定。</summary>
+    public event Action? ContentSizeChanged;
 
     /// <summary>窗口内容的根:子类把内容放进来,四周的阴影边距已经留好。</summary>
     protected Grid Layout { get; } = new();
@@ -64,16 +76,24 @@ internal abstract class OverlayWindow : Window
     }
 
     /// <summary>
-    /// 内容排版稳定之后的大小。虚拟化的列表排版时会发现第一次量得不准、让自己重新量一遍,
-    /// 这个请求只记在布局队列里,手动量一次看不到它,窗口就按量得不准的大小定死了;
-    /// 排一次版再交给 WPF 自己的布局循环跑到稳定,读到的才是内容最终的大小。
+    /// 内容排版稳定之后的大小。内容里有元素变了(换了文字)或排版时发现第一次量得不准(虚拟化的列表),
+    /// 它们的重新测量只记在布局队列里,手动量一次碰不到,窗口就会按过时的大小定死;
+    /// 所以排一次版,再交给 WPF 自己的布局循环处理完队列,读到的才是内容最终的大小。
     /// </summary>
     private Size SettledSize()
     {
-        Layout.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
-        Layout.Arrange(new Rect(Layout.DesiredSize));
-        Layout.UpdateLayout();
-        return Layout.DesiredSize;
+        _isSettling = true;
+        try
+        {
+            Layout.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+            Layout.Arrange(new Rect(Layout.DesiredSize));
+            Layout.UpdateLayout();
+            return Layout.DesiredSize;
+        }
+        finally
+        {
+            _isSettling = false;
+        }
     }
 
     /// <summary>把窗口摆到指定位置并显示。没有显示过的窗口先摆好再显示,免得在别处闪一下。</summary>
