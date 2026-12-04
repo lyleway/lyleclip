@@ -1,0 +1,13 @@
+RegisterHotKey
+UnregisterHotKey
+SendInput
+GetForegroundWindow
+SetForegroundWindow
+AddClipboardFormatListener
+RemoveClipboardFormatListener
+GetClipboardSequenceNumber
+GetSystemMetrics
+DwmSetWindowAttribute
+DWM_WINDOW_CORNER_PREFERENCE
+WM_CLIPBOARDUPDATE
+WM_HOTKEY
