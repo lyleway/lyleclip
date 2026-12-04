@@ -19,9 +19,6 @@ internal abstract class OverlayWindow : Window
 
     private const double ShadowBlur = 24;
 
-    /// <summary>量与排交替的上限。内容正常两三轮就稳定了;上限只是防止两个尺寸来回跳时转不出来。</summary>
-    private const int MaxSettlePasses = 5;
-
     protected OverlayWindow()
     {
         WindowStyle = WindowStyle.None;
@@ -67,20 +64,15 @@ internal abstract class OverlayWindow : Window
     }
 
     /// <summary>
-    /// 内容排版稳定之后的大小。虚拟化的列表第一次量只能给出估计,排过一次版才知道真实高度;
-    /// WPF 自己的布局循环会量了再排、排了再量,直到不再变化,手动量一次就只看得到第一轮的结果。
+    /// 内容排版稳定之后的大小。虚拟化的列表排版时会发现第一次量得不准、让自己重新量一遍,
+    /// 这个请求只记在布局队列里,手动量一次看不到它,窗口就按量得不准的大小定死了;
+    /// 排一次版再交给 WPF 自己的布局循环跑到稳定,读到的才是内容最终的大小。
     /// </summary>
     private Size SettledSize()
     {
-        var unbounded = new Size(double.PositiveInfinity, double.PositiveInfinity);
-        Layout.Measure(unbounded);
-        for (var pass = 0; pass < MaxSettlePasses; pass++)
-        {
-            var before = Layout.DesiredSize;
-            Layout.Arrange(new Rect(before));
-            Layout.Measure(unbounded);
-            if (Layout.DesiredSize == before) break;
-        }
+        Layout.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+        Layout.Arrange(new Rect(Layout.DesiredSize));
+        Layout.UpdateLayout();
         return Layout.DesiredSize;
     }
 
