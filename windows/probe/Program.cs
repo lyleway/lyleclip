@@ -26,7 +26,7 @@ using WinStream = Windows.Storage.Streams.InMemoryRandomAccessStream;
 
 namespace Probe;
 
-internal static class Program
+internal static partial class Program
 {
     private static readonly List<string> Report = new();
     private static string _outDir = "";
@@ -34,6 +34,7 @@ internal static class Program
     [STAThread]
     private static int Main(string[] args)
     {
+        if (args.Length == 2 && args[0] == "--target") return Target.Run(args[1]);
         if (args.Contains("--noop"))
         {
             // 冷启动计时用:只创建 WPF 与一个隐藏窗口就退出
@@ -52,10 +53,17 @@ internal static class Program
         Run("backdrop-screenshot", BackdropScreenshot);
         Run("clipboard-listener", ClipboardListener);
         Run("hotkey-sendinput", Hotkey);
+        Run("window-shapes", ShapeVariants);
         Run("sendinput-paste", SendInputPaste);
         Run("tray-icon", TrayIcon);
         Run("sqlite", Sqlite);
         Run("ocr", Ocr);
+        using (var target = TargetProcess.Start(Path.Combine(_outDir, "target"), PumpUntil))
+        {
+            Run("clipboard-owner", () => ClipboardOwner(target));
+            Run("clipboard-privacy-formats", () => PrivacyFormats(target));
+            Run("hotkey-activation-paste", () => HotkeyActivationPaste(target));
+        }
         Run("memory", () => $"workingSet={Process.GetCurrentProcess().WorkingSet64 / 1024 / 1024} MB");
 
         File.WriteAllLines(Path.Combine(_outDir, "report.txt"), Report);
