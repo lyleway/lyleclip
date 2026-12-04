@@ -16,7 +16,7 @@ internal sealed class TargetApp : IDisposable
         _process = process;
     }
 
-    public nint Window => (nint)long.Parse(File.ReadAllText(Path.Combine(_directory, "ready.txt")), CultureInfo.InvariantCulture);
+    public nint Window => (nint)long.Parse(Read("ready.txt"), CultureInfo.InvariantCulture);
 
     public int ProcessId => _process.Id;
 
@@ -35,7 +35,7 @@ internal sealed class TargetApp : IDisposable
         var process = Process.Start(new ProcessStartInfo(executable, $"\"{directory}\"") { UseShellExecute = false })
             ?? throw new InvalidOperationException("The test target did not start");
         var target = new TargetApp(directory, process);
-        await UiThread.WaitUntilAsync(() => File.Exists(Path.Combine(directory, "ready.txt")), "the test target to open its window", 20_000);
+        await UiThread.WaitUntilAsync(() => target.Read("ready.txt").Length > 0, "the test target to open its window", 20_000);
         return target;
     }
 

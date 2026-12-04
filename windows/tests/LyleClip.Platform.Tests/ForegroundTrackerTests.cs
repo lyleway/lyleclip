@@ -74,7 +74,8 @@ public class ForegroundTrackerTests
 
         target.Dispose();
 
-        Assert.Equal(0, tracker.Target);
+        // 进程结束后系统销毁它的窗口还要一点时间
+        await UiThread.WaitUntilAsync(() => tracker.Target == 0, "the closed window to be forgotten");
         Assert.False(await tracker.RestoreAsync());
         Assert.False(tracker.IsTargetIsolatedFromInput);
     });

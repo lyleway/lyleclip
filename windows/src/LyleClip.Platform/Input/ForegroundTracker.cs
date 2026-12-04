@@ -56,7 +56,7 @@ public sealed class ForegroundTracker : IDisposable
     {
         var target = _lastApplicationWindow;
         if (!PInvoke.IsWindow(target)) return false;
-        // 本程序此刻正持有前台(面板刚收起),系统允许它把前台交给别的窗口
+        // 调用时本程序应当还持有前台(面板尚未收起):系统只允许前台窗口把前台交给别的窗口
         PInvoke.SetForegroundWindow(target);
         var deadline = Stopwatch.StartNew();
         while (PInvoke.GetForegroundWindow() != target)

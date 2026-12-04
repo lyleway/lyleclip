@@ -1,3 +1,4 @@
+using LyleClip.Core;
 using LyleClip.Core.Clips;
 using LyleClip.Core.Settings;
 using LyleClip.Core.Storage;
@@ -29,6 +30,7 @@ public class PasteServiceTests
                 _panel.Hide();
             });
             Service.ManualPasteNeeded += () => ManualPasteRequests++;
+            Log.Sink = Logged.Add;
         }
 
         public TargetApp Target { get; }
@@ -46,6 +48,8 @@ public class PasteServiceTests
         public int Dismissals { get; private set; }
 
         public int ManualPasteRequests { get; private set; }
+
+        public List<string> Logged { get; } = [];
 
         public static async Task<Rig> StartAsync()
         {
@@ -67,14 +71,25 @@ public class PasteServiceTests
             await _panel.ShowAsync();
         }
 
-        public Task WaitForTargetTextAsync(string expected) =>
-            UiThread.WaitUntilAsync(() => Target.Text.Replace("\r\n", "\n", StringComparison.Ordinal) == expected, $"the target to contain '{expected}'", 10_000);
+        public async Task WaitForTargetTextAsync(string expected)
+        {
+            try
+            {
+                await UiThread.WaitUntilAsync(() => Target.Text.Replace("\r\n", "\n", StringComparison.Ordinal) == expected, $"the target to contain '{expected}'", 10_000);
+            }
+            catch (Xunit.Sdk.XunitException failure)
+            {
+                // 没粘进去时,当时谁在前台、程序自己记了什么错误,是定位问题所需要的全部线索
+                throw new InvalidOperationException($"{failure.Message}\nTarget text: '{Target.Text}'\nForeground: {Desktop.Describe(Desktop.Foreground)}\nLog: {string.Join(" / ", Logged)}", failure);
+            }
+        }
 
         public Task AssertTargetUntouchedAsync(int durationMs = 700) =>
             UiThread.AssertStaysAsync(() => Target.Text.Length > 0, "nothing may be typed into the target", durationMs);
 
         public void Dispose()
         {
+            Log.Sink = message => System.Diagnostics.Debug.WriteLine(message);
             Foreground.Dispose();
             _panel.Dispose();
             _window.Dispose();

@@ -24,7 +24,7 @@ internal static class App
         {
             window.Activate();
             box.Focus();
-            File.WriteAllText(Path.Combine(directory, "ready.txt"), new WindowInteropHelper(window).Handle.ToInt64().ToString(CultureInfo.InvariantCulture));
+            Publish(Path.Combine(directory, "ready.txt"), new WindowInteropHelper(window).Handle.ToInt64().ToString(CultureInfo.InvariantCulture));
         };
         var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(50) };
         timer.Tick += (_, _) => Poll(directory, window, box);

@@ -28,6 +28,17 @@ internal static partial class Desktop
 
     public static nint Taskbar => FindWindow("Shell_TrayWnd", null);
 
+    /// <summary>窗口的类名、标题与所属进程,用在失败信息里说明"当时前台是谁"。</summary>
+    public static string Describe(nint window)
+    {
+        if (window == 0) return "no window";
+        Span<char> text = stackalloc char[128];
+        var handle = new HWND(window);
+        var className = new string(text[..PInvoke.GetClassName(handle, text)]);
+        var title = new string(text[..PInvoke.GetWindowText(handle, text)]);
+        return $"{className} '{title}' of {WindowOwner.Identity(handle)?.Id ?? "an unknown process"}";
+    }
+
     /// <summary>
     /// 没有人在操作的机器上,系统的前台锁会拒绝普通的切换请求;先按一下 Alt 是业界通行的绕过方式。
     /// 产品代码不需要它:产品总是在用户刚刚操作过(热键、点击)之后才切换前台。

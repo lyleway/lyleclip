@@ -7,8 +7,8 @@ using LyleClip.Platform.Clipboard;
 namespace LyleClip.Platform.Input;
 
 /// <summary>
-/// 选中条目后的完整粘贴流程:写剪贴板 → 面板让出键盘焦点 → 把前台交还原应用 → 发送 Ctrl+V。
-/// 只拷贝时止于让出焦点。只在界面线程使用。
+/// 选中条目后的完整粘贴流程:写剪贴板 → 把前台交还原应用 → 面板让出键盘焦点 → 发送 Ctrl+V。
+/// 只拷贝时写完剪贴板就让出焦点。只在界面线程使用。
 /// </summary>
 /// <param name="dismissPanel">让面板离开键盘焦点(普通面板收起,固定的面板留在屏幕上)。</param>
 public sealed class PasteService(ClipStore store, SettingsStore settings, MessageWindow window, ForegroundTracker foreground, Action dismissPanel)
@@ -26,12 +26,16 @@ public sealed class PasteService(ClipStore store, SettingsStore settings, Messag
     /// <summary>条目按粘贴顺序给出(多条时最早复制的在前)。</summary>
     public void Paste(IReadOnlyList<ClipItem> items, PasteMode mode)
     {
-        if (!PutOnClipboard(items, mode) || !settings.Current.AutoPaste) return;
-        _ = SendPasteAsync();
+        if (PutOnClipboard(items, mode)) _ = DeliverAsync();
     }
 
-    /// <summary>只放进剪贴板,不向原应用发送粘贴。返回是否写入成功。</summary>
-    public bool Copy(IReadOnlyList<ClipItem> items, PasteMode mode) => PutOnClipboard(items, mode);
+    /// <summary>只放进剪贴板,不向原应用发送粘贴。返回内容是否真的写进了剪贴板。</summary>
+    public bool Copy(IReadOnlyList<ClipItem> items, PasteMode mode)
+    {
+        if (!PutOnClipboard(items, mode)) return false;
+        dismissPanel();
+        return true;
+    }
 
     /// <summary>写入失败时什么都不改变,返回 false。</summary>
     private bool PutOnClipboard(IReadOnlyList<ClipItem> items, PasteMode mode)
@@ -46,7 +50,6 @@ public sealed class PasteService(ClipStore store, SettingsStore settings, Messag
             return false;
         }
         MoveToTop(items);
-        dismissPanel();
         return true;
     }
 
@@ -64,13 +67,27 @@ public sealed class PasteService(ClipStore store, SettingsStore settings, Messag
         }
     }
 
-    private async Task SendPasteAsync()
+    private async Task DeliverAsync()
     {
+        if (!settings.Current.AutoPaste)
+        {
+            dismissPanel();
+            return;
+        }
         if (foreground.IsTargetIsolatedFromInput)
         {
+            dismissPanel();
             ManualPasteNeeded?.Invoke();
             return;
         }
-        if (await foreground.RestoreAsync()) await KeystrokeInjector.PasteAsync(ModifierReleaseTimeout);
+        // 面板此刻还是前台窗口,系统允许前台窗口把前台交给别人;先收起面板,这项权限就可能已经失去
+        var restored = await foreground.RestoreAsync();
+        dismissPanel();
+        if (!restored)
+        {
+            Log.Error("Bringing the original application back to the front failed, so the paste key was not sent");
+            return;
+        }
+        await KeystrokeInjector.PasteAsync(ModifierReleaseTimeout);
     }
 }
