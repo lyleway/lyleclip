@@ -25,7 +25,7 @@ LyleClip is written in Swift with SwiftUI and AppKit. It depends on nothing but 
 - **Preview and edit.** Press Space to preview, with syntax highlighting for code. Edit text, add titles, create text clips by hand, drag clips into other apps or onto a list.
 - **Privacy rules.** Password managers, and anything an app marks as concealed or transient ([nspasteboard.org](https://nspasteboard.org)), are skipped by default. Add your own apps, pasteboard types or text patterns (regular expressions), or ignore Universal Clipboard content.
 - **Automation.** `lyleclip://show`, `show-cursor`, `toggle`, `settings`, `viewer`, `pause` and `resume` work from Shortcuts, Alfred, Raycast or the terminal (`open lyleclip://pause`).
-- **Backup and import.** Export history, lists and images as a single `.lyleclip` file. Import history from PasteNow or Maccy.
+- **Backup and import.** Export history, lists and images as a single `.lyleclip` file. Import history from PasteNow or Maccy; the original data is never modified.
 - English and Simplified Chinese interface.
 
 ## Install
@@ -35,7 +35,7 @@ LyleClip runs on macOS 14 (Sonoma) or later, on Apple Silicon and Intel Macs. It
 ### Download
 
 1. Download `LyleClip-<version>.zip` from the [latest release](https://github.com/lyleway/lyleclip/releases/latest), unzip it and move `LyleClip.app` to `/Applications`.
-2. Open it. The app is not notarized (see [Status](#status)), so macOS blocks the first launch: click **Done**, open **System Settings → Privacy & Security**, scroll down to **Security**, click **Open Anyway** and confirm with your password or Touch ID. This is needed once for each version you download.
+2. Open it. The app is not notarized, so macOS blocks the first launch: click **Done**, open **System Settings → Privacy & Security**, scroll down to **Security**, click **Open Anyway** and confirm with your password or Touch ID. This is needed once for each version you download.
 
 To check that a download was built from this repository by its release workflow, run `gh attestation verify LyleClip-<version>.zip --repo lyleway/lyleclip`.
 
@@ -81,7 +81,7 @@ Optional global shortcuts for *Paste Latest as Plain Text* and *Pause or Resume 
 
 - Your history stays on your Mac, in `~/Library/Application Support/LyleClip`: a SQLite database and an `Images` folder. Set `LYLECLIP_DATA_DIR` to keep it somewhere else.
 - There is no analytics, telemetry, crash reporting, update check or sync. The sources contain no networking code, which you can check with `rg 'URLSession|NWConnection' Sources`. The app hands a URL to the system only when you open a link you copied, or the Accessibility settings pane.
-- Text in images is recognized on-device with the system Vision framework.
+- The app is not sandboxed.
 
 ## Development
 
@@ -106,14 +106,6 @@ There is no Xcode project or Swift package; plain `swiftc` does the work.
 Bug reports and pull requests are welcome. Please read [CONTRIBUTING.md](CONTRIBUTING.md) before sending one, and report security issues privately as described in [SECURITY.md](SECURITY.md).
 
 Releases are built by GitHub Actions. Raise `CFBundleShortVersionString` and `CFBundleVersion` in `Resources/Info.plist`, commit, then push a tag such as `v1.2.0`. The workflow tests both architectures, builds the universal app, verifies the zip, launches both slices, attests its provenance and publishes the release.
-
-## Status
-
-LyleClip is young. Releases are ad-hoc signed rather than notarized, because notarization needs a paid Apple Developer Program membership; that is why macOS asks you to confirm the first launch (see [Download](#download)). The app is not sandboxed.
-
-## Affiliation
-
-LyleClip began as a learning project and takes design inspiration from PasteNow. It is an independent project and is not affiliated with or endorsed by PasteNow or Maccy. All product names are trademarks of their respective owners. The importers read PasteNow's and Maccy's history from a temporary copy; the original data is never modified.
 
 ## License
 

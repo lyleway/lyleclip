@@ -25,4 +25,4 @@ LyleClip keeps everything you copy, so these matter most:
 ## Out of scope
 
 - Anything that needs the attacker to already run as your macOS user. The history is stored unencrypted in `~/Library/Application Support/LyleClip` (or in `LYLECLIP_DATA_DIR`), as the [README](README.md#privacy) describes.
-- The first-launch warning from Gatekeeper. Releases are ad-hoc signed and not notarized, see [Status](README.md#status).
+- The first-launch warning from Gatekeeper. Releases are ad-hoc signed and not notarized, see [Download](README.md#download).

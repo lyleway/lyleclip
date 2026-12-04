@@ -25,7 +25,7 @@ LyleClip 用 Swift 编写,界面基于 SwiftUI 与 AppKit。只依赖系统自�
 - **预览与编辑。** 按空格预览,代码带语法高亮。可以编辑文本、添加标题、手动新建文本剪贴,也可以把条目拖到其他应用或拖进列表。
 - **隐私规则。** 默认不记录密码管理器,以及被应用标记为机密或临时的内容([nspasteboard.org](https://nspasteboard.org))。可以自行添加应用、剪贴板类型或文本模式(正则表达式),也可以忽略通用剪贴板传来的内容。
 - **自动化。** `lyleclip://show`、`show-cursor`、`toggle`、`settings`、`viewer`、`pause`、`resume` 可从快捷指令、Alfred、Raycast 或终端调用(`open lyleclip://pause`)。
-- **备份与导入。** 把历史、列表和图片导出为一个 `.lyleclip` 文件。可以从 PasteNow 或 Maccy 导入历史。
+- **备份与导入。** 把历史、列表和图片导出为一个 `.lyleclip` 文件。可以从 PasteNow 或 Maccy 导入历史,不会改动原始数据。
 - 界面支持英文与简体中文。
 
 ## 安装
@@ -35,7 +35,7 @@ LyleClip 需要 macOS 14(Sonoma)或更高版本,支持 Apple 芯片和 Intel 芯
 ### 下载安装
 
 1. 从[最新发布](https://github.com/lyleway/lyleclip/releases/latest)下载 `LyleClip-<版本>.zip`,解压后把 `LyleClip.app` 移到 `/Applications`。
-2. 打开它。应用没有经过公证(见[现状](#现状)),macOS 会拦下第一次启动:点「完成」,打开「系统设置 → 隐私与安全性」,滚动到「安全性」,点「仍要打开」,再用密码或触控 ID 确认。每下载一个新版本需要操作一次。
+2. 打开它。应用没有经过公证,macOS 会拦下第一次启动:点「完成」,打开「系统设置 → 隐私与安全性」,滚动到「安全性」,点「仍要打开」,再用密码或触控 ID 确认。每下载一个新版本需要操作一次。
 
 想确认下载的安装包确实由本仓库的发布流程构建,可以运行 `gh attestation verify LyleClip-<版本>.zip --repo lyleway/lyleclip`。
 
@@ -81,7 +81,7 @@ open build/LyleClip.app
 
 - 历史只保存在你的 Mac 上,位于 `~/Library/Application Support/LyleClip`:一个 SQLite 数据库和一个 `Images` 文件夹。设置环境变量 `LYLECLIP_DATA_DIR` 可以改放到别处。
 - 没有统计、遥测、崩溃上报、检查更新或同步。源码里没有联网代码,可以用 `rg 'URLSession|NWConnection' Sources` 自行核对。只有你打开自己复制的链接,或打开辅助功能设置页时,应用才会把 URL 交给系统。
-- 图片里的文字由系统 Vision 框架在本机识别。
+- 应用没有启用沙盒。
 
 ## 开发
 
@@ -106,14 +106,6 @@ open build/LyleClip.app
 欢迎提交问题与拉取请求,提交前请先阅读 [CONTRIBUTING.md](CONTRIBUTING.md)(英文)。安全问题请按 [SECURITY.md](SECURITY.md) 私下报告。
 
 发布由 GitHub Actions 完成:提高 `Resources/Info.plist` 里的 `CFBundleShortVersionString` 和 `CFBundleVersion`,提交后推送形如 `v1.2.0` 的标签。流程会在两种架构上运行测试、构建通用应用、验证 zip、启动两个架构的切片、生成构建来源证明并发布。
-
-## 现状
-
-LyleClip 还很年轻。发布的安装包使用临时(ad-hoc)签名,没有经过公证,因为公证需要付费的 Apple Developer Program 会员资格;所以 macOS 会要求你确认第一次启动(见[下载安装](#下载安装))。应用也没有启用沙盒。
-
-## 关联声明
-
-LyleClip 起初是一个学习项目,设计上受 PasteNow 启发。它是独立项目,与 PasteNow、Maccy 均无关联,也未获得它们的认可。所有产品名称均为各自所有者的商标。导入功能从临时副本里读取 PasteNow 和 Maccy 的历史,不会改动原始数据。
 
 ## 许可证
 
