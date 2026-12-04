@@ -1,0 +1,49 @@
+<UserControl x:Class="LyleClip.App.Controls.RuleListSection"
+             x:ClassModifier="internal"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:p="clr-namespace:LyleClip.Presentation;assembly=LyleClip.Presentation">
+  <StackPanel>
+    <TextBlock x:Name="TitleText" Style="{StaticResource SectionTitle}" />
+    <Border Style="{StaticResource SectionCard}">
+      <StackPanel>
+        <TextBlock x:Name="HintText" Style="{StaticResource Note}" Margin="0,0,0,6" />
+        <ItemsControl x:Name="Rules">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate>
+              <Grid Margin="0,2">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="*" />
+                  <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock VerticalAlignment="Center" FontFamily="{StaticResource MonoFont}" Text="{Binding}"
+                           TextTrimming="CharacterEllipsis" ToolTip="{Binding}" />
+                <Button Grid.Column="1" Width="26" Height="26" Focusable="True" Style="{StaticResource FlatButton}"
+                        Tag="{Binding}" ToolTip="{x:Static p:Strings.ExclusionRemove}" Click="OnRemove">
+                  <TextBlock Style="{StaticResource IconGlyph}" Text="&#xE711;" />
+                </Button>
+              </Grid>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <Grid Margin="0,8,0,0">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="Auto" />
+          </Grid.ColumnDefinitions>
+          <Grid>
+            <TextBox x:Name="Input" Padding="8,5" KeyDown="OnInputKeyDown" TextChanged="OnInputChanged" />
+            <!-- WPF 的文本框没有占位提示:输入为空时盖一行淡色文字,点击穿透到下面的文本框 -->
+            <TextBlock x:Name="Placeholder" Margin="11,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False"
+                       Foreground="{DynamicResource TextTertiary}" />
+          </Grid>
+          <Button x:Name="AddButton" Grid.Column="1" Margin="8,0,0,0" MinWidth="64" IsEnabled="False"
+                  Content="{x:Static p:Strings.Add}" Click="OnAdd" />
+        </Grid>
+        <TextBlock x:Name="InvalidText" Style="{StaticResource WarningNote}" Visibility="Collapsed"
+                   Text="{x:Static p:Strings.ExclusionInvalidPattern}" />
+      </StackPanel>
+    </Border>
+  </StackPanel>
+</UserControl>

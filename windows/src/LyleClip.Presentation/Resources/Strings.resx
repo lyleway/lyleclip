@@ -101,6 +101,9 @@
   <data name="SaveFileFailed" xml:space="preserve"><value>The file could not be saved.</value></data>
   <data name="SaveTextFileName" xml:space="preserve"><value>Text</value></data>
   <data name="SaveImageFileName" xml:space="preserve"><value>Image</value></data>
+  <data name="FilterTextFiles" xml:space="preserve"><value>Text Document</value></data>
+  <data name="FilterImageFiles" xml:space="preserve"><value>PNG Image</value></data>
+  <data name="FilterApplications" xml:space="preserve"><value>Applications</value></data>
   <!-- 预览 -->
   <data name="PreviewCopied" xml:space="preserve"><value>Copied</value></data>
   <data name="PreviewCopyFailed" xml:space="preserve"><value>Couldn't copy</value></data>
@@ -290,6 +293,10 @@
   <data name="ViewerTitle" xml:space="preserve"><value>Clipboard Viewer</value></data>
   <data name="ViewerBinary" xml:space="preserve"><value>Binary data</value></data>
   <data name="ViewerEmpty" xml:space="preserve"><value>The clipboard is empty</value></data>
+  <data name="SizeBytes" xml:space="preserve"><value>{0:N0} bytes</value></data>
+  <data name="SizeKilobytes" xml:space="preserve"><value>{0:0.#} KB</value></data>
+  <data name="SizeMegabytes" xml:space="preserve"><value>{0:0.#} MB</value></data>
+  <data name="SizeGigabytes" xml:space="preserve"><value>{0:0.#} GB</value></data>
   <data name="StartupFailedTitle" xml:space="preserve"><value>LyleClip can't open your clipboard history</value></data>
   <data name="StartupFailedMessage" xml:space="preserve"><value>Make sure your disk has free space and no other copy of LyleClip is running, then start LyleClip again.</value></data>
 </root>

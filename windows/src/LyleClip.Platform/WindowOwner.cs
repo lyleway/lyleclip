@@ -35,8 +35,12 @@ internal static class WindowOwner
     public static AppIdentity? Identity(HWND window)
     {
         if (window.IsNull) return null;
-        var path = ExecutablePath(ProcessId(window));
-        if (path is null) return null;
+        return ExecutablePath(ProcessId(window)) is { } path ? Describe(path) : null;
+    }
+
+    /// <summary>程序文件对应的应用标识(小写的文件名)与显示名,并记下它的路径,之后才取得到图标。</summary>
+    public static AppIdentity Describe(string path)
+    {
         var identity = Identities.GetOrAdd(path, known => new AppIdentity(Path.GetFileName(known).ToLowerInvariant(), FriendlyName(known)));
         Paths[identity.Id] = path;
         return identity;

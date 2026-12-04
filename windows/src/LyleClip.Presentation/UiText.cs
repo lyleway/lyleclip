@@ -30,6 +30,17 @@ public static class UiText
 
     public static string PreviewMore(int count) => Format(Strings.PreviewMore, count);
 
+    /// <summary>文件大小的显示:不足 1 KB 精确到字节,之后保留一位小数。进位按 1000,与资源管理器一致。</summary>
+    public static string ByteSize(long bytes) => bytes switch
+    {
+        < 1_000 => Format(Strings.SizeBytes, bytes),
+        < 1_000_000 => Format(Strings.SizeKilobytes, bytes / 1_000.0),
+        < 1_000_000_000 => Format(Strings.SizeMegabytes, bytes / 1_000_000.0),
+        _ => Format(Strings.SizeGigabytes, bytes / 1_000_000_000.0),
+    };
+
+    private static string Format(string pattern, double value) => string.Format(CultureInfo.CurrentCulture, pattern, value);
+
     public static string Format(string pattern, int value) => string.Format(CultureInfo.CurrentCulture, pattern, value);
 
     public static string Format(string pattern, string value) => string.Format(CultureInfo.CurrentCulture, pattern, value);

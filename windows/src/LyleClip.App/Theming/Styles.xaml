@@ -1,5 +1,6 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:c="clr-namespace:LyleClip.App.Controls">
 
   <!-- 面板与对话框里自绘部分共用的样式。标准控件(复选框、下拉框、菜单)沿用 Fluent 主题,不在这里重写 -->
 
@@ -78,6 +79,110 @@
         <ControlTemplate TargetType="TextBox">
           <ScrollViewer x:Name="PART_ContentHost" Focusable="False" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Hidden" />
         </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- 设置与表单:分组标题、分组卡片、说明文字、表单窗口 -->
+  <Style x:Key="SectionTitle" TargetType="TextBlock">
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
+    <Setter Property="Margin" Value="2,18,0,8" />
+  </Style>
+
+  <Style x:Key="SectionCard" TargetType="Border">
+    <Setter Property="Background" Value="{DynamicResource CardFill}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Divider}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="Padding" Value="16,10" />
+  </Style>
+
+  <!-- 说明文字。文字为空时整行收起,不留空白 -->
+  <Style x:Key="Note" TargetType="TextBlock">
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="Foreground" Value="{DynamicResource TextSecondary}" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+    <Setter Property="Margin" Value="2,8,2,0" />
+    <Style.Triggers>
+      <DataTrigger Binding="{Binding RelativeSource={RelativeSource Self}, Path=Text.Length}" Value="0">
+        <Setter Property="Visibility" Value="Collapsed" />
+      </DataTrigger>
+    </Style.Triggers>
+  </Style>
+
+  <Style x:Key="WarningNote" TargetType="TextBlock" BasedOn="{StaticResource Note}">
+    <Setter Property="Foreground" Value="{DynamicResource WarningText}" />
+  </Style>
+
+  <FontFamily x:Key="MonoFont">Cascadia Mono, Consolas</FontFamily>
+
+  <!-- 弹出的表单与对话框:底色与文字色取自调色板,与自绘部分一致;其中的标准控件由系统主题负责 -->
+  <Style x:Key="FormWindow" TargetType="Window">
+    <Setter Property="Background" Value="{DynamicResource WindowSurface}" />
+    <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
+    <Setter Property="ResizeMode" Value="NoResize" />
+    <Setter Property="SizeToContent" Value="Height" />
+    <Setter Property="WindowStartupLocation" Value="CenterScreen" />
+    <Setter Property="UseLayoutRounding" Value="True" />
+  </Style>
+
+  <!-- 设置里的一行:左边说明,右边是作为内容的操作控件 -->
+  <Style TargetType="{x:Type c:SettingRow}">
+    <Setter Property="Margin" Value="0,5" />
+    <Setter Property="IsTabStop" Value="False" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="{x:Type c:SettingRow}">
+          <Grid>
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <TextBlock Margin="0,0,16,0" VerticalAlignment="Center" Text="{TemplateBinding Label}"
+                       TextWrapping="Wrap" Foreground="{DynamicResource TextPrimary}" />
+            <ContentPresenter Grid.Column="1" VerticalAlignment="Center" />
+          </Grid>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- 列表颜色选择:一排圆点,选中的圆点外面套一圈 -->
+  <Style x:Key="ColorSwatchList" TargetType="ListBox">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
+    <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Disabled" />
+    <Setter Property="ItemsPanel">
+      <Setter.Value>
+        <ItemsPanelTemplate>
+          <StackPanel Orientation="Horizontal" />
+        </ItemsPanelTemplate>
+      </Setter.Value>
+    </Setter>
+    <Setter Property="ItemContainerStyle">
+      <Setter.Value>
+        <Style TargetType="ListBoxItem">
+          <Setter Property="Margin" Value="0,0,8,0" />
+          <Setter Property="ToolTip" Value="{Binding Converter={x:Static c:UiNames.Instance}}" />
+          <Setter Property="Template">
+            <Setter.Value>
+              <ControlTemplate TargetType="ListBoxItem">
+                <Grid Width="26" Height="26" Background="Transparent">
+                  <Ellipse x:Name="Ring" Stroke="{DynamicResource TextPrimary}" StrokeThickness="2" Opacity="0" />
+                  <Ellipse Margin="4" Fill="{Binding Converter={x:Static c:ListColorBrushes.Instance}}" />
+                </Grid>
+                <ControlTemplate.Triggers>
+                  <Trigger Property="IsSelected" Value="True">
+                    <Setter TargetName="Ring" Property="Opacity" Value="1" />
+                  </Trigger>
+                </ControlTemplate.Triggers>
+              </ControlTemplate>
+            </Setter.Value>
+          </Setter>
+        </Style>
       </Setter.Value>
     </Setter>
   </Style>

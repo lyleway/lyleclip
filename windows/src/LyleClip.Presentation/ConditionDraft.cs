@@ -43,6 +43,8 @@ public sealed class ConditionDraft : ObservableObject
 
     public static IReadOnlyList<DatePeriod> Periods { get; } = Enum.GetValues<DatePeriod>();
 
+    public static IReadOnlyList<ClipKind> Kinds { get; } = Enum.GetValues<ClipKind>();
+
     public ConditionField Field
     {
         get => _field;

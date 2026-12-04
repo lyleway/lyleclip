@@ -6,7 +6,8 @@
 
   <!-- 深色主题的语义色。键名与 Palette.Light.xaml 一一对应,界面只通过 DynamicResource 引用,主题切换时即时刷新 -->
 
-  <!-- 面板与气泡 -->
+  <!-- 窗口、面板与气泡 -->
+  <SolidColorBrush x:Key="WindowSurface" Color="#202020" po:Freeze="True" />
   <SolidColorBrush x:Key="PanelSurface" Color="#202020" po:Freeze="True" />
   <SolidColorBrush x:Key="PanelStroke" Color="#26FFFFFF" po:Freeze="True" />
   <SolidColorBrush x:Key="BubbleFill" Color="#2B2B2B" po:Freeze="True" />
@@ -24,6 +25,7 @@
   <SolidColorBrush x:Key="Divider" Color="#14FFFFFF" po:Freeze="True" />
   <SolidColorBrush x:Key="WarningFill" Color="#24F7630C" po:Freeze="True" />
   <SolidColorBrush x:Key="WarningText" Color="#F7630C" po:Freeze="True" />
+  <SolidColorBrush x:Key="SuccessText" Color="#6CCB5F" po:Freeze="True" />
 
 
   <!-- 代码卡片:不随主题变化的深色底 -->

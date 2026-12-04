@@ -191,4 +191,57 @@ public sealed class ShortcutFieldTests : IDisposable
         Assert.Null(current.PauseHotKey);
         Assert.Equal(HotKeyDisplay.Format(HotKeySpec.DefaultPanel), _harness.Field(HotKeySlot.Panel).ButtonText);
     }
+
+    private sealed class Suspension : IDisposable
+    {
+        public int Suspended { get; private set; }
+
+        public int Resumed { get; private set; }
+
+        public IDisposable Begin()
+        {
+            Suspended++;
+            return new Scope(this);
+        }
+
+        private sealed class Scope(Suspension owner) : IDisposable
+        {
+            public void Dispose() => owner.Resumed++;
+        }
+
+        public void Dispose()
+        {
+        }
+    }
+
+    [Fact]
+    public void GlobalShortcutsArePausedWhileAnyFieldRecordsAndResumedWhenItEnds()
+    {
+        var suspension = new Suspension();
+        _harness.Actions.SuspendHotKeys = suspension.Begin;
+        var panel = _harness.Field(HotKeySlot.Panel);
+        var pause = _harness.Field(HotKeySlot.Pause);
+
+        panel.IsRecording = true;
+        pause.IsRecording = true;
+        Assert.Equal((1, 0), (suspension.Suspended, suspension.Resumed));
+
+        panel.IsRecording = false;
+        Assert.Equal((1, 0), (suspension.Suspended, suspension.Resumed));
+
+        pause.IsRecording = false;
+        Assert.Equal((1, 1), (suspension.Suspended, suspension.Resumed));
+    }
+
+    [Fact]
+    public void ClosingTheWindowWhileRecordingResumesGlobalShortcuts()
+    {
+        var suspension = new Suspension();
+        _harness.Actions.SuspendHotKeys = suspension.Begin;
+        _harness.Field(HotKeySlot.Panel).IsRecording = true;
+
+        _harness.Model.Dispose();
+
+        Assert.Equal(1, suspension.Resumed);
+    }
 }

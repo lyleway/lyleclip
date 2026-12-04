@@ -1,0 +1,24 @@
+<d:EditorWindow x:Class="LyleClip.App.Dialogs.ListEditorWindow"
+                x:ClassModifier="internal"
+                xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                xmlns:p="clr-namespace:LyleClip.Presentation;assembly=LyleClip.Presentation"
+                xmlns:d="clr-namespace:LyleClip.App.Dialogs"
+                Style="{StaticResource FormWindow}">
+  <StackPanel Margin="20">
+    <Grid>
+      <TextBox x:Name="NameBox" Padding="8,6" Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" />
+      <TextBlock x:Name="NamePlaceholder" Margin="11,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False"
+                 Foreground="{DynamicResource TextTertiary}" Text="{x:Static p:Strings.EditorListName}" />
+    </Grid>
+    <ListBox Margin="0,14,0,0" Style="{StaticResource ColorSwatchList}" ItemsSource="{x:Static p:ListEditorModel.Colors}"
+             SelectedItem="{Binding Color}" />
+    <!-- 智能列表才有条件部分,由代码放进来;普通列表里没有这个控件,也就没有指向不存在属性的绑定 -->
+    <ContentControl x:Name="Rules" IsTabStop="False" />
+    <StackPanel Margin="0,20,0,0" HorizontalAlignment="Right" Orientation="Horizontal">
+      <Button MinWidth="88" Content="{x:Static p:Strings.Cancel}" Click="OnCancel" />
+      <Button Margin="8,0,0,0" MinWidth="88" IsDefault="True" IsEnabled="{Binding CanSave}" Content="{x:Static p:Strings.Save}"
+              Style="{DynamicResource AccentButtonStyle}" Click="OnSave" />
+    </StackPanel>
+  </StackPanel>
+</d:EditorWindow>

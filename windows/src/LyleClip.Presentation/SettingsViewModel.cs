@@ -1,3 +1,5 @@
+using System.ComponentModel;
+using LyleClip.Core;
 using LyleClip.Core.Settings;
 
 namespace LyleClip.Presentation;
@@ -16,6 +18,8 @@ public sealed record ListStyleChoice(ListStyle Value, string Label);
 /// </summary>
 public sealed partial class SettingsViewModel : ObservableObject, IDisposable
 {
+    private const string Executable = "LyleClip.exe";
+
     private static readonly int[] RetentionDayChoices = [0, 1, 7, 30, 90, 365];
 
     private readonly SettingsStore _store;
@@ -24,6 +28,7 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
     private bool _launchAtLoginFailed;
     private IReadOnlyList<LimitChoice> _historyLimits = [];
     private IReadOnlyList<LimitChoice> _retentionChoices = [];
+    private IDisposable? _hotKeySuspension;
 
     public SettingsViewModel(SettingsStore store, SettingsActions actions)
     {
@@ -31,6 +36,7 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         _actions = actions;
         _launchAtLogin = actions.IsLaunchAtLoginEnabled();
         Shortcuts = [.. HotKeySlots.All.Select(slot => new ShortcutField(slot, store))];
+        foreach (var field in Shortcuts) field.PropertyChanged += OnShortcutChanged;
         BackupExport = new DataTransferModel(TransferKind.Export, actions.ExportBackup);
         BackupImport = new DataTransferModel(TransferKind.Import, actions.ImportBackup);
         _historyLimits = HistoryLimitsFor(store.Current.MaxItems);
@@ -42,6 +48,13 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
     }
 
     public IReadOnlyList<ShortcutField> Shortcuts { get; }
+
+    /// <summary>"面板中的快捷键"说明表;Shift+Enter 一行随"默认纯文本粘贴"变化。</summary>
+    public IReadOnlyList<KeyHelp> PanelKeys => PanelKeyGuide.Rows(PlainTextByDefault);
+
+    /// <summary>自动化工具能向运行中的程序下发的命令,每项是一整条命令行。</summary>
+    public IReadOnlyList<string> AutomationCommands { get; } =
+        [.. new[] { AppCommand.Pause, AppCommand.Resume, AppCommand.Show, AppCommand.Settings }.Select(command => $"{Executable} --{command.Name()}")];
 
     public DataTransferModel BackupExport { get; }
 
@@ -159,11 +172,29 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
 
     public void RevealDataFolder() => _actions.RevealDataFolder();
 
-    public void Dispose() => _store.Changed -= OnSettingsChanged;
+    public void Dispose()
+    {
+        _store.Changed -= OnSettingsChanged;
+        _hotKeySuspension?.Dispose();
+        _hotKeySuspension = null;
+    }
 
     // MARK: - Private
 
     private void Change(Func<AppSettings, AppSettings> change) => _store.Update(change);
+
+    /// <summary>只要有一个输入框在录制就暂停全局快捷键,全部录制结束后恢复。</summary>
+    private void OnShortcutChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName != nameof(ShortcutField.IsRecording)) return;
+        if (Shortcuts.Any(field => field.IsRecording))
+        {
+            _hotKeySuspension ??= _actions.SuspendHotKeys();
+            return;
+        }
+        _hotKeySuspension?.Dispose();
+        _hotKeySuspension = null;
+    }
 
     private void OnSettingsChanged(AppSettings previous)
     {

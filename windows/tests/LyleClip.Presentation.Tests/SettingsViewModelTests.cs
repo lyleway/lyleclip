@@ -220,4 +220,29 @@ public sealed class SettingsViewModelTests : IDisposable
         Assert.Equal("Exported 7 items", Model.BackupExport.Status.Headline);
         Assert.Equal("Imported 3 items", Model.BackupImport.Status.Headline);
     }
+
+    [Fact]
+    public void PanelKeyTableFlipsShiftEnterWithThePlainTextSetting()
+    {
+        Assert.Equal("Paste as Plain Text", ShiftEnterHelp());
+
+        Model.PlainTextByDefault = true;
+
+        Assert.Equal("Paste with Original Formatting", ShiftEnterHelp());
+    }
+
+    [Fact]
+    public void PanelKeyTableDescribesEveryRowInBothColumns()
+    {
+        Assert.Equal(20, Model.PanelKeys.Count);
+        Assert.All(Model.PanelKeys, row => Assert.False(string.IsNullOrWhiteSpace(row.Keys) || string.IsNullOrWhiteSpace(row.Help)));
+    }
+
+    [Fact]
+    public void AutomationCommandsAreRunnableCommandLines() =>
+        Assert.Equal(
+            ["LyleClip.exe --pause", "LyleClip.exe --resume", "LyleClip.exe --show", "LyleClip.exe --settings"],
+            Model.AutomationCommands);
+
+    private string ShiftEnterHelp() => Model.PanelKeys.Single(row => row.Keys == "Shift+Enter").Help;
 }

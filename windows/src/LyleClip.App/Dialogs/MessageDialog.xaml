@@ -1,0 +1,18 @@
+<Window x:Class="LyleClip.App.Dialogs.MessageDialog"
+        x:ClassModifier="internal"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:p="clr-namespace:LyleClip.Presentation;assembly=LyleClip.Presentation"
+        Title="{x:Static p:Strings.AppName}"
+        Width="440"
+        Style="{StaticResource FormWindow}">
+  <StackPanel Margin="24,22,24,20">
+    <TextBlock x:Name="Heading" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap" />
+    <TextBlock x:Name="Body" Margin="0,8,0,0" TextWrapping="Wrap" Foreground="{DynamicResource TextSecondary}" />
+    <StackPanel Margin="0,22,0,0" HorizontalAlignment="Right" Orientation="Horizontal">
+      <!-- 取消键是默认键:误按回车不会执行破坏性操作 -->
+      <Button x:Name="CancelButton" MinWidth="96" IsCancel="True" IsDefault="True" />
+      <Button x:Name="ConfirmButton" Margin="8,0,0,0" MinWidth="96" Click="OnConfirm" />
+    </StackPanel>
+  </StackPanel>
+</Window>

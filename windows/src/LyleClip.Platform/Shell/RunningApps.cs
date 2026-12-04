@@ -6,7 +6,7 @@ using Windows.Win32.UI.WindowsAndMessaging;
 
 namespace LyleClip.Platform.Shell;
 
-/// <summary>当前开着窗口的应用,供"添加忽略应用"快速选择。</summary>
+/// <summary>应用的标识:当前开着窗口的应用,供"添加忽略应用"快速选择;也能由程序文件得到同样的标识。</summary>
 public static class RunningApps
 {
     private const int TitleBuffer = 8;
@@ -28,6 +28,9 @@ public static class RunningApps
             0);
         return [.. apps.Values.OrderBy(app => app.Name, StringComparer.CurrentCultureIgnoreCase)];
     }
+
+    /// <summary>用户从文件对话框里选的程序,与它运行时被识别出的标识一致,忽略规则才能对上。</summary>
+    public static AppIdentity Describe(string executablePath) => WindowOwner.Describe(executablePath);
 
     private static bool IsAppWindow(HWND window)
     {

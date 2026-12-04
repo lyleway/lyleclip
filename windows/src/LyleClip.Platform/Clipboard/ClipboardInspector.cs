@@ -16,6 +16,9 @@ public static class ClipboardInspector
     private const int PreviewChars = 20_000;
     private const long MaxReadBytes = 64_000_000;
 
+    /// <summary>剪贴板每变化一次就加一,用来判断是否需要重新读取;读取它不需要打开剪贴板。</summary>
+    public static uint ChangeCount => PInvoke.GetClipboardSequenceNumber();
+
     /// <summary>阻塞(剪贴板可能被占用),在后台线程调用。读不到(一直被占用)时为空列表。</summary>
     public static IReadOnlyList<ClipboardEntry> Read()
     {

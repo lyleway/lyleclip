@@ -1,0 +1,59 @@
+<Window x:Class="LyleClip.App.Settings.SettingsWindow"
+        x:ClassModifier="internal"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:p="clr-namespace:LyleClip.Presentation;assembly=LyleClip.Presentation"
+        xmlns:s="clr-namespace:LyleClip.App.Settings"
+        Title="{x:Static p:Strings.SettingsTitle}"
+        Width="620"
+        Style="{StaticResource FormWindow}">
+
+  <!-- 窗口高度随当前页的内容变化,与 macOS 版一致;内容过高时由各页自己的滚动条接管 -->
+  <TabControl x:Name="Tabs" Margin="12" Padding="0" Background="Transparent">
+    <TabItem>
+      <TabItem.Header>
+        <StackPanel Orientation="Horizontal">
+          <TextBlock Style="{StaticResource IconGlyph}" Margin="0,0,8,0" Text="&#xE713;" />
+          <TextBlock Text="{x:Static p:Strings.SettingsGeneral}" />
+        </StackPanel>
+      </TabItem.Header>
+      <s:GeneralPage />
+    </TabItem>
+    <TabItem>
+      <TabItem.Header>
+        <StackPanel Orientation="Horizontal">
+          <TextBlock Style="{StaticResource IconGlyph}" Margin="0,0,8,0" Text="&#xE765;" />
+          <TextBlock Text="{x:Static p:Strings.SettingsShortcuts}" />
+        </StackPanel>
+      </TabItem.Header>
+      <s:ShortcutsPage />
+    </TabItem>
+    <TabItem>
+      <TabItem.Header>
+        <StackPanel Orientation="Horizontal">
+          <TextBlock Style="{StaticResource IconGlyph}" Margin="0,0,8,0" Text="&#xE8F8;" />
+          <TextBlock Text="{x:Static p:Strings.SettingsExclusions}" />
+        </StackPanel>
+      </TabItem.Header>
+      <s:ExclusionsPage x:Name="Exclusions" />
+    </TabItem>
+    <TabItem>
+      <TabItem.Header>
+        <StackPanel Orientation="Horizontal">
+          <TextBlock Style="{StaticResource IconGlyph}" Margin="0,0,8,0" Text="&#xE8B7;" />
+          <TextBlock Text="{x:Static p:Strings.SettingsStorage}" />
+        </StackPanel>
+      </TabItem.Header>
+      <s:StoragePage />
+    </TabItem>
+    <TabItem>
+      <TabItem.Header>
+        <StackPanel Orientation="Horizontal">
+          <TextBlock Style="{StaticResource IconGlyph}" Margin="0,0,8,0" Text="&#xE946;" />
+          <TextBlock Text="{x:Static p:Strings.SettingsAbout}" />
+        </StackPanel>
+      </TabItem.Header>
+      <s:AboutPage />
+    </TabItem>
+  </TabControl>
+</Window>

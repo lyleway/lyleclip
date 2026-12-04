@@ -80,4 +80,26 @@ public sealed class UiTextTests
     {
         foreach (var value in Enum.GetValues<TEnum>()) Assert.False(string.IsNullOrWhiteSpace(name(value)), $"{typeof(TEnum).Name}.{value}");
     }
+
+    [Theory]
+    [InlineData(0L, "0 bytes")]
+    [InlineData(999L, "999 bytes")]
+    [InlineData(1_000L, "1 KB")]
+    [InlineData(1_536L, "1.5 KB")]
+    [InlineData(2_500_000L, "2.5 MB")]
+    [InlineData(3_000_000_000L, "3 GB")]
+    public void ByteSizesStepUpEveryThousand(long bytes, string expected)
+    {
+        using var _ = UiCulture.Use("en-US");
+
+        Assert.Equal(expected, UiText.ByteSize(bytes));
+    }
+
+    [Fact]
+    public void ByteSizesUseTheChineseUnit()
+    {
+        using var _ = UiCulture.Use("zh-Hans");
+
+        Assert.Equal("12 字节", UiText.ByteSize(12));
+    }
 }

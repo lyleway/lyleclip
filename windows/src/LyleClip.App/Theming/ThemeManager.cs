@@ -11,19 +11,20 @@ namespace LyleClip.App.Theming;
 /// </summary>
 internal sealed class ThemeManager
 {
-    /// <summary>App.xaml 里调色板是合并字典的第一项,换主题就是替换这一项。</summary>
-    private const int PaletteSlot = 0;
-
     private static readonly Uri Light = new("/LyleClip;component/Theming/Palette.Light.xaml", UriKind.Relative);
     private static readonly Uri Dark = new("/LyleClip;component/Theming/Palette.Dark.xaml", UriKind.Relative);
 
     private readonly SystemTheme _system;
     private readonly ResourceDictionary _resources;
 
+    /// <summary>当前生效的调色板。系统主题的字典也合并在同一个集合里,不能靠固定下标找它。</summary>
+    private ResourceDictionary _palette;
+
     public ThemeManager(SystemTheme system, ResourceDictionary resources)
     {
         _system = system;
         _resources = resources;
+        _palette = resources.MergedDictionaries.Single(dictionary => dictionary.Source?.OriginalString.Contains("Palette.", StringComparison.Ordinal) == true);
         system.Changed += Apply;
         Apply();
     }
@@ -35,7 +36,9 @@ internal sealed class ThemeManager
 
     private void Apply()
     {
-        _resources.MergedDictionaries[PaletteSlot] = new ResourceDictionary { Source = _system.IsDark ? Dark : Light };
+        var next = new ResourceDictionary { Source = _system.IsDark ? Dark : Light };
+        _resources.MergedDictionaries[_resources.MergedDictionaries.IndexOf(_palette)] = next;
+        _palette = next;
         var accent = Color.FromRgb(Channel(_system.Accent.Red), Channel(_system.Accent.Green), Channel(_system.Accent.Blue));
         _resources["AccentColor"] = accent;
         _resources["AccentBrush"] = Frozen(accent);

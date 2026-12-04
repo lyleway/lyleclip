@@ -34,6 +34,21 @@ public sealed class SettingsActions
     /// <summary>历史里出现过的来源应用,给忽略列表里没在运行的应用显示名称。</summary>
     public Func<IReadOnlyList<AppIdentity>> KnownApps { get; set; } = static () => [];
 
+    /// <summary>
+    /// 录制快捷键期间暂停全部全局快捷键,直到释放返回的对象。否则按下已注册的组合键时,系统把按键当作快捷键交给应用本身,
+    /// 录制框根本收不到它:既录不进去,"与别的快捷键重复"的提示也永远出不来。
+    /// </summary>
+    public Func<IDisposable> SuspendHotKeys { get; set; } = static () => NoSuspension.Instance;
+
     /// <summary>向系统注册没有成功的快捷键:被 Windows 或别的程序占用了。</summary>
     public Func<IReadOnlySet<HotKeySlot>> UnavailableHotKeys { get; set; } = static () => new HashSet<HotKeySlot>();
+
+    private sealed class NoSuspension : IDisposable
+    {
+        public static NoSuspension Instance { get; } = new();
+
+        public void Dispose()
+        {
+        }
+    }
 }

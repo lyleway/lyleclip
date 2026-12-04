@@ -1,0 +1,55 @@
+<UserControl x:Class="LyleClip.App.Settings.ExclusionsPage"
+             x:ClassModifier="internal"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:p="clr-namespace:LyleClip.Presentation;assembly=LyleClip.Presentation"
+             xmlns:c="clr-namespace:LyleClip.App.Controls">
+  <UserControl.Resources>
+    <c:AppIconConverter x:Key="Icon" />
+  </UserControl.Resources>
+
+  <ScrollViewer VerticalScrollBarVisibility="Auto">
+    <StackPanel Margin="16,0,16,16">
+
+      <TextBlock Style="{StaticResource SectionTitle}" Text="{x:Static p:Strings.ExclusionApps}" />
+      <Border Style="{StaticResource SectionCard}">
+        <StackPanel>
+          <TextBlock Style="{StaticResource Note}" Margin="0,0,0,6" Text="{x:Static p:Strings.ExclusionAppsHint}" />
+          <ItemsControl ItemsSource="{Binding ExcludedApps}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate DataType="{x:Type p:ExcludedApp}">
+                <Grid Margin="0,3">
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="30" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                  </Grid.ColumnDefinitions>
+                  <Grid Width="20" Height="20" HorizontalAlignment="Left">
+                    <TextBlock Style="{StaticResource IconGlyph}" FontSize="16" Text="&#xECAA;" />
+                    <Image Source="{Binding Id, Converter={StaticResource Icon}}" RenderOptions.BitmapScalingMode="HighQuality" />
+                  </Grid>
+                  <TextBlock Grid.Column="1" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                             Text="{Binding Name}" ToolTip="{Binding Id}" />
+                  <Button Grid.Column="2" Width="26" Height="26" Focusable="True" Style="{StaticResource FlatButton}"
+                          Tag="{Binding Id}" ToolTip="{x:Static p:Strings.ExclusionRemove}" Click="OnRemoveApp">
+                    <TextBlock Style="{StaticResource IconGlyph}" Text="&#xE711;" />
+                  </Button>
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <Button Margin="0,8,0,0" HorizontalAlignment="Left" Content="{x:Static p:Strings.ExclusionAddApp}" Click="OnAddApp" />
+        </StackPanel>
+      </Border>
+
+      <c:RuleListSection x:Name="Formats" Items="{Binding IgnoredFormats}"
+                         Title="{x:Static p:Strings.ExclusionFormats}" Hint="{x:Static p:Strings.ExclusionFormatsHint}"
+                         PlaceholderText="{x:Static p:Strings.ExclusionFormatPlaceholder}" />
+      <c:RuleListSection x:Name="Patterns" Items="{Binding IgnoredPatterns}"
+                         Title="{x:Static p:Strings.ExclusionPatterns}" Hint="{x:Static p:Strings.ExclusionPatternsHint}"
+                         PlaceholderText="{x:Static p:Strings.ExclusionPatternPlaceholder}" />
+
+      <Button Margin="0,16,0,0" HorizontalAlignment="Left" Content="{x:Static p:Strings.ExclusionRestoreDefaults}" Click="OnRestoreDefaults" />
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

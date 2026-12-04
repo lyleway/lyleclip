@@ -23,6 +23,12 @@ public sealed class PasteService(ClipStore store, SettingsStore settings, Messag
     /// </summary>
     public event Action? ManualPasteNeeded;
 
+    /// <summary>
+    /// 原应用还在,但系统没有让它回到前台,粘贴键没有发出:内容仍在剪贴板里,界面据此提示用户自己按 Ctrl+V。
+    /// 原应用已经关闭时不触发:无处可贴,不是出了故障。
+    /// </summary>
+    public event Action? PasteFailed;
+
     /// <summary>条目按粘贴顺序给出(多条时最早复制的在前)。</summary>
     public void Paste(IReadOnlyList<ClipItem> items, PasteMode mode)
     {
@@ -86,6 +92,7 @@ public sealed class PasteService(ClipStore store, SettingsStore settings, Messag
         if (!restored)
         {
             Log.Error("Bringing the original application back to the front failed, so the paste key was not sent");
+            if (foreground.Target != 0) PasteFailed?.Invoke();
             return;
         }
         await KeystrokeInjector.PasteAsync(ModifierReleaseTimeout);

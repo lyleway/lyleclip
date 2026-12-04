@@ -7,7 +7,7 @@
   <Application.Resources>
     <ResourceDictionary>
       <ResourceDictionary.MergedDictionaries>
-        <!-- 第一项必须是调色板:ThemeManager 按下标替换它来切换明暗主题 -->
+        <!-- 调色板:ThemeManager 按文件名找到它,切换明暗主题时替换成另一份 -->
         <ResourceDictionary Source="Theming/Palette.Light.xaml" />
         <ResourceDictionary Source="Theming/Styles.xaml" />
       </ResourceDictionary.MergedDictionaries>

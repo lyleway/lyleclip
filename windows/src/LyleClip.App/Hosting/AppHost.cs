@@ -57,6 +57,7 @@ internal sealed partial class AppHost : IDisposable
 
         _paste = new PasteService(store, settings, _window, _foreground, _panel.Dismiss);
         _paste.ManualPasteNeeded += () => _toast.Display(Strings.PanelManualPasteNeeded);
+        _paste.PasteFailed += () => _toast.Display(Strings.PanelPasteFailed);
 
         var capture = new CaptureService(store, settings);
         capture.Captured += OnCaptured;
@@ -103,6 +104,7 @@ internal sealed partial class AppHost : IDisposable
         WirePanelActions();
         RegisterHotKeys();
         _launch.Settings.Changed += OnSettingsChanged;
+        ShowWelcomeIfNewInstall();
         _monitor.Start();
         // 补齐升级前已经入库、还没有识别过文字的图片
         StartIndexing();

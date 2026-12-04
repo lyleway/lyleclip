@@ -1,0 +1,65 @@
+<UserControl x:Class="LyleClip.App.Settings.ShortcutsPage"
+             x:ClassModifier="internal"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:p="clr-namespace:LyleClip.Presentation;assembly=LyleClip.Presentation"
+             xmlns:c="clr-namespace:LyleClip.App.Controls">
+  <ScrollViewer VerticalScrollBarVisibility="Auto">
+    <StackPanel Margin="16,0,16,16">
+
+      <Border Margin="0,16,0,0" Style="{StaticResource SectionCard}">
+        <ItemsControl ItemsSource="{Binding Shortcuts}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate DataType="{x:Type p:ShortcutField}">
+              <StackPanel Margin="0,5">
+                <c:SettingRow Label="{Binding Title}" Margin="0">
+                  <c:ShortcutBox Width="180" Field="{Binding}" />
+                </c:SettingRow>
+                <TextBlock Style="{StaticResource WarningNote}" Text="{Binding Message}" />
+                <TextBlock Style="{StaticResource WarningNote}" Text="{Binding UnavailableMessage}" />
+              </StackPanel>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </Border>
+      <TextBlock Style="{StaticResource Note}" Text="{x:Static p:Strings.ShortcutHint}" />
+
+      <TextBlock Style="{StaticResource SectionTitle}" Text="{x:Static p:Strings.ShortcutInPanel}" />
+      <Border Style="{StaticResource SectionCard}">
+        <ItemsControl Grid.IsSharedSizeScope="True" ItemsSource="{Binding PanelKeys}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate DataType="{x:Type p:KeyHelp}">
+              <Grid Margin="0,4">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="Auto" SharedSizeGroup="Keys" />
+                  <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Margin="0,0,24,0" FontFamily="{StaticResource MonoFont}" Foreground="{DynamicResource TextSecondary}"
+                           Text="{Binding Keys}" />
+                <TextBlock Grid.Column="1" TextWrapping="Wrap" Text="{Binding Help}" />
+              </Grid>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </Border>
+
+      <TextBlock Style="{StaticResource SectionTitle}" Text="{x:Static p:Strings.ShortcutAutomation}" />
+      <Border Style="{StaticResource SectionCard}">
+        <StackPanel>
+          <TextBlock Style="{StaticResource Note}" Margin="0,0,0,8" Text="{x:Static p:Strings.ShortcutAutomationHint}" />
+          <!-- 只读文本框而不是 TextBlock:命令可以选中复制 -->
+          <ItemsControl ItemsSource="{Binding AutomationCommands}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <TextBox Padding="0,2" IsReadOnly="True" Background="Transparent" BorderThickness="0"
+                         FontFamily="{StaticResource MonoFont}" Foreground="{DynamicResource TextPrimary}" Text="{Binding Mode=OneWay}" />
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </Border>
+
+      <Button Margin="0,16,0,0" HorizontalAlignment="Left" Content="{x:Static p:Strings.ShortcutRestoreDefaults}" Click="OnRestoreDefaults" />
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

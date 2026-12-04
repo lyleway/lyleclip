@@ -1,0 +1,48 @@
+<UserControl x:Class="LyleClip.App.Dialogs.ConditionRow"
+             x:ClassModifier="internal"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:p="clr-namespace:LyleClip.Presentation;assembly=LyleClip.Presentation"
+             xmlns:c="clr-namespace:LyleClip.App.Controls">
+  <UserControl.Resources>
+    <DataTemplate x:Key="EnumName">
+      <TextBlock Text="{Binding Converter={x:Static c:UiNames.Instance}}" />
+    </DataTemplate>
+  </UserControl.Resources>
+
+  <Grid Margin="0,3">
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="170" />
+      <ColumnDefinition Width="*" />
+      <ColumnDefinition Width="Auto" />
+      <ColumnDefinition Width="Auto" />
+    </Grid.ColumnDefinitions>
+
+    <ComboBox ItemsSource="{x:Static p:ConditionDraft.Fields}" SelectedItem="{Binding Field}"
+              ItemTemplate="{StaticResource EnumName}" HorizontalAlignment="Stretch" />
+
+    <!-- 四种取值编辑器叠在同一格,按条件字段显示其中一个 -->
+    <Grid Grid.Column="1" Margin="8,0">
+      <ComboBox x:Name="PeriodBox" ItemsSource="{x:Static p:ConditionDraft.Periods}" SelectedItem="{Binding Period}"
+                ItemTemplate="{StaticResource EnumName}" HorizontalAlignment="Stretch" />
+      <ComboBox x:Name="AppBox" DisplayMemberPath="Name" SelectedValuePath="Id" SelectedValue="{Binding AppId}"
+                HorizontalAlignment="Stretch" />
+      <ComboBox x:Name="KindBox" ItemsSource="{x:Static p:ConditionDraft.Kinds}" SelectedItem="{Binding Kind}"
+                ItemTemplate="{StaticResource EnumName}" HorizontalAlignment="Stretch" />
+      <Grid x:Name="TextPart">
+        <TextBox x:Name="Input" Padding="8,5" Text="{Binding Text, UpdateSourceTrigger=PropertyChanged}" />
+        <TextBlock x:Name="Placeholder" Margin="11,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False"
+                   Foreground="{DynamicResource TextTertiary}" />
+      </Grid>
+    </Grid>
+
+    <Button x:Name="RemoveButton" Grid.Column="2" Width="28" Height="28" Focusable="True" Style="{StaticResource FlatButton}"
+            ToolTip="{x:Static p:Strings.EditorRemoveCondition}" Click="OnRemove">
+      <TextBlock Style="{StaticResource IconGlyph}" Text="&#xE738;" />
+    </Button>
+    <Button Grid.Column="3" Width="28" Height="28" Focusable="True" Style="{StaticResource FlatButton}"
+            ToolTip="{x:Static p:Strings.EditorAddCondition}" Click="OnAdd">
+      <TextBlock Style="{StaticResource IconGlyph}" Text="&#xE710;" />
+    </Button>
+  </Grid>
+</UserControl>
