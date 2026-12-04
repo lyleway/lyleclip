@@ -103,6 +103,7 @@ internal sealed partial class AppHost : IDisposable
     {
         WirePanelActions();
         RegisterHotKeys();
+        NotifyUnavailableHotKeys();
         _launch.Settings.Changed += OnSettingsChanged;
         ShowWelcomeIfNewInstall();
         _monitor.Start();

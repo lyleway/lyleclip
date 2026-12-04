@@ -3,6 +3,7 @@ using LyleClip.Core.Clips;
 using LyleClip.Core.Settings;
 using LyleClip.Core.Storage;
 using LyleClip.Platform.Input;
+using LyleClip.Presentation;
 
 namespace LyleClip.App.Hosting;
 
@@ -37,6 +38,22 @@ internal sealed partial class AppHost
     private void RegisterHotKeys()
     {
         foreach (var slot in HotKeySlots.All) RegisterHotKey(slot);
+    }
+
+    /// <summary>
+    /// 启动时没能注册的快捷键要当场告诉用户,否则按下去毫无反应,没人知道是被别的程序占用了。
+    /// 在设置里改键遇到同样的问题,由设置窗口提示。
+    /// </summary>
+    private void NotifyUnavailableHotKeys()
+    {
+        var settings = _launch.Settings.Current;
+        var notices = HotKeySlots.All
+            .Where(_unavailableHotKeys.Contains)
+            .Select(settings.Get)
+            .OfType<HotKeySpec>()
+            .Select(spec => UiText.Format(Strings.ShortcutInUse, HotKeyDisplay.Format(spec)))
+            .ToList();
+        if (notices.Count > 0) _toast.Display(string.Join(Environment.NewLine, notices));
     }
 
     /// <summary>未设置的快捷键要注销,否则用户清除快捷键后旧组合键仍然生效。</summary>

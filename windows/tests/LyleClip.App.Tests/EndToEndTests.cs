@@ -1,8 +1,11 @@
 using System.Windows;
 using LyleClip.App.Dialogs;
+using LyleClip.App.Overlay;
 using LyleClip.App.Settings;
 using LyleClip.Core;
 using LyleClip.DesktopKit;
+using LyleClip.Platform;
+using LyleClip.Platform.Input;
 using LyleClip.Presentation;
 
 namespace LyleClip.App.Tests;
@@ -42,6 +45,29 @@ public class EndToEndTests
         Product.Press(VirtualKey.F13);
 
         await UiThread.WaitUntilAsync(() => !Product.Panel.IsVisible, "the same hot key to close the panel again");
+    });
+
+    [Fact]
+    public Task AShortcutThatCannotBeRegisteredAtStartupIsReportedToTheUser() => Wpf.RunAsync(async () =>
+    {
+        // 别的程序先占住了"暂停"的快捷键,应用启动时注册不上
+        using var rival = new MessageWindow("LyleClip.Tests.RivalHotKeys");
+        using var rivalHotKeys = new HotKeyCenter(rival);
+        var taken = Product.Spec(VirtualKey.F16);
+        Assert.Equal(HotKeyRegistration.Registered, rivalHotKeys.Register(1, taken, () => { }));
+
+        var product = Product.Start();
+        try
+        {
+            var toast = Application.Current.Windows.OfType<ToastWindow>().Single();
+            await UiThread.WaitUntilAsync(() => toast.IsVisible, "the notice about the refused shortcut");
+            Assert.Equal([UiText.Format(Strings.ShortcutInUse, HotKeyDisplay.Format(taken))], toast.Texts());
+        }
+        finally
+        {
+            product.Dispose();
+            product.Delete();
+        }
     });
 
     [Fact]
