@@ -6,8 +6,8 @@ Thanks for your interest. Bug reports, ideas and pull requests are all welcome. 
 
 The [README](README.md) makes two promises that every change must keep:
 
-- **Local-first.** No networking code, analytics, telemetry or sync. `rg 'URLSession|NWConnection' Sources` must stay empty.
-- **No dependencies.** Only system frameworks, built with plain `swiftc`. There is no Xcode project or Swift package.
+- **Local-first.** No networking code, analytics, telemetry or sync. `rg 'URLSession|NWConnection' Sources` (macOS) and `rg 'HttpClient|WebRequest|WebClient|Socket' windows/src` (Windows) must stay empty.
+- **No dependencies.** macOS: only system frameworks, built with plain `swiftc`; there is no Xcode project or Swift package. Windows: only .NET and the Windows APIs, plus the SQLite engine the app already bundles.
 
 ## Reporting bugs and requesting features
 
@@ -15,7 +15,7 @@ Use the [issue templates](https://github.com/lyleway/lyleclip/issues/new/choose)
 
 ## Development setup
 
-You need macOS 14 or later and a Swift toolchain: Xcode, or the Command Line Tools (`xcode-select --install`). The project is built and tested with Swift 6.2 and 6.3.
+**macOS** needs macOS 14 or later and a Swift toolchain: Xcode, or the Command Line Tools (`xcode-select --install`). The project is built and tested with Swift 6.2 and 6.3.
 
 ```sh
 git clone https://github.com/lyleway/lyleclip.git
@@ -24,15 +24,24 @@ scripts/build.sh   # debug build at build/LyleClip.app
 scripts/test.sh    # all tests; add --filter <name> to run a subset
 ```
 
-The [README](README.md#development) lists the other scripts and the layout of `Sources`.
+**Windows** needs the .NET SDK named in [`windows/global.json`](windows/global.json). The UI tests open real windows, so they need a Windows desktop; the solution also builds on macOS and Linux, but those tests cannot run there.
+
+```powershell
+git clone https://github.com/lyleway/lyleclip.git
+cd lyleclip\windows
+dotnet build LyleClip.slnx
+dotnet test --solution LyleClip.slnx --max-parallel-test-modules 1   # all tests
+```
+
+The [README](README.md#development) lists the other scripts and the layout of `Sources` and `windows/src`.
 
 ## Pull requests
 
 1. For anything bigger than a small fix, open an issue first so we can agree on the approach.
 2. Keep each pull request focused on one change.
-3. Add or update tests for changed behavior and run `scripts/test.sh` before sending it. CI runs the same script.
-4. For UI changes, include screenshots in light and dark appearance. `scripts/test.sh` writes UI snapshots to `build/snapshots`.
-5. Interface text is English in the code. Every string also needs a Simplified Chinese translation in `Resources/zh-Hans.lproj/Localizable.strings`, and `LocalizationTests` fails without it. Use `Text(verbatim:)` for technical text that must not be translated.
+3. Add or update tests for changed behavior and run `scripts/test.sh` (macOS) or the `dotnet test` command above (Windows) before sending it. CI runs the same checks.
+4. For UI changes, include screenshots in light and dark appearance. `scripts/test.sh` writes UI snapshots to `build/snapshots`; the Windows UI tests write them to the `shots` folder next to the test assembly, or to the folder in `LYLECLIP_SHOTS`.
+5. Interface text is English in the code. Every string also needs a Simplified Chinese translation: on macOS in `Resources/zh-Hans.lproj/Localizable.strings` (`LocalizationTests` fails without it), on Windows in `Strings.zh-Hans.resx` next to `Strings.resx` in `windows/src/LyleClip.Presentation/Resources` (`LocalizationTests` fails without it). Use `Text(verbatim:)` on macOS for technical text that must not be translated.
 6. Write commit messages with a short, imperative subject line, for example `Give the polling waits in the tests a generous timeout`.
 
 By contributing, you agree that your contribution is licensed under the [MIT License](LICENSE).

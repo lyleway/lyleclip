@@ -19,7 +19,7 @@ body:
       label: Steps to reproduce
       placeholder: |
         1. Copy ...
-        2. Press ⇧⌘V ...
+        2. Open the panel (⇧⌘V on macOS, Win+Alt+V on Windows) ...
         3. ...
     validations:
       required: true
@@ -28,14 +28,14 @@ body:
     attributes:
       label: LyleClip version
       description: Shown in Settings → About.
-      placeholder: 1.1.1 (20)
+      placeholder: 1.1.1 (20) on macOS, 0.1.0 on Windows
     validations:
       required: true
   - type: input
-    id: macos
+    id: system
     attributes:
-      label: macOS version and Mac
-      placeholder: macOS 15.2, Apple silicon
+      label: Operating system and computer
+      placeholder: macOS 15.2, Apple silicon / Windows 11 24H2, x64
     validations:
       required: true
   - type: dropdown
@@ -52,6 +52,8 @@ body:
     attributes:
       label: Logs (optional)
       description: |
-        Errors go to the unified log. Run this in Terminal and paste the output, after checking that it contains nothing private:
+        Check that the log contains nothing private before pasting it.
+        macOS: errors go to the unified log. Run this in Terminal:
         `log show --last 10m --predicate 'subsystem == "io.github.lyleway.lyleclip"'`
+        Windows: errors go to `%LOCALAPPDATA%\LyleClip\lyleclip.log` (or to the folder in `LYLECLIP_DATA_DIR`).
       render: shell

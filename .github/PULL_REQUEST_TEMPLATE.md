@@ -4,7 +4,7 @@
 
 ## Checklist
 
-- [ ] `scripts/test.sh` passes
+- [ ] `scripts/test.sh` (macOS) or `dotnet test` in `windows/` (Windows) passes
 - [ ] Tests added or updated for changed behavior
 - [ ] UI changes include light and dark screenshots
 - [ ] New interface text has a Simplified Chinese translation
