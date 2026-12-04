@@ -70,7 +70,7 @@ jobs:
           path: ${{ runner.temp }}/shots
           if-no-files-found: ignore
 
-  # arm64 原生运行:没有可交互的桌面,只验证与界面无关的部分(存储、业务逻辑、视图模型)
+  # arm64 原生运行:没有可交互的桌面,只验证与界面无关的部分(存储、业务逻辑、视图模型),以及发布的程序能启动
   test-arm64:
     runs-on: windows-11-arm
     timeout-minutes: 30
@@ -88,3 +88,10 @@ jobs:
       - name: Presentation tests
         working-directory: windows
         run: dotnet test --project tests/LyleClip.Presentation.Tests -c Release
+
+      - name: Publish
+        working-directory: windows
+        run: dotnet publish src/LyleClip.App -c Release -r win-arm64 -o ${{ runner.temp }}\publish
+
+      - name: Start the published program
+        run: windows\scripts\smoke.ps1 -Exe ${{ runner.temp }}\publish\LyleClip.exe

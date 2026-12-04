@@ -8,8 +8,11 @@ namespace LyleClip.App.Panel;
 /// <summary>卡片上的鼠标交互:点击选中与双击粘贴、右键菜单、拖出与放下。</summary>
 internal sealed partial class ClipCard
 {
-    /// <summary>按下的位置;为 null 表示这次按下不是从这张卡片开始的(或已经转成了拖动)。</summary>
-    private Point? _pressedAt;
+    /// <summary>
+    /// 按下时的位置与连击次数;为 null 表示这次按下不是从这张卡片开始的(或已经转成了拖动)。
+    /// WPF 只在按下事件上给出连击次数,松开事件的 ClickCount 恒为 1,所以要在按下时记下来。
+    /// </summary>
+    private (Point At, int ClickCount)? _press;
 
     protected override void OnMouseEnter(MouseEventArgs e)
     {
@@ -28,26 +31,26 @@ internal sealed partial class ClipCard
     protected override void OnMouseLeftButtonDown(MouseButtonEventArgs e)
     {
         base.OnMouseLeftButtonDown(e);
-        _pressedAt = e.GetPosition(this);
+        _press = (e.GetPosition(this), e.ClickCount);
     }
 
     /// <summary>点击在松开时才生效:按下后拖走的是拖动,不该被当成选中或粘贴。</summary>
     protected override void OnMouseLeftButtonUp(MouseButtonEventArgs e)
     {
         base.OnMouseLeftButtonUp(e);
-        if (_pressedAt is null || _row is null) return;
-        _pressedAt = null;
+        if (_press is not { } press || _row is null) return;
+        _press = null;
         var modifiers = Keyboard.Modifiers;
-        _services.Model.Click(_row.Item, e.ClickCount, modifiers.HasFlag(ModifierKeys.Shift), modifiers.HasFlag(ModifierKeys.Control));
+        _services.Model.Click(_row.Item, press.ClickCount, modifiers.HasFlag(ModifierKeys.Shift), modifiers.HasFlag(ModifierKeys.Control));
     }
 
     protected override void OnMouseMove(MouseEventArgs e)
     {
         base.OnMouseMove(e);
-        if (_pressedAt is not { } origin || _row is null || e.LeftButton != MouseButtonState.Pressed) return;
-        var moved = e.GetPosition(this) - origin;
+        if (_press is not { } press || _row is null || e.LeftButton != MouseButtonState.Pressed) return;
+        var moved = e.GetPosition(this) - press.At;
         if (Math.Abs(moved.X) < SystemParameters.MinimumHorizontalDragDistance && Math.Abs(moved.Y) < SystemParameters.MinimumVerticalDragDistance) return;
-        _pressedAt = null;
+        _press = null;
         ClipDrag.Start(this, _services.Model, _row.Item);
     }
 

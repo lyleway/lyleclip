@@ -1,0 +1,156 @@
+name: Release (Windows)
+
+# 推送形如 windows-v0.1.0 的标签时发布;标签必须和 windows/Directory.Build.props 里的版本号一致。
+# 手动运行(workflow_dispatch)只构建、测试和验证打包,不会发布。
+# macOS 版用 v* 标签(release.yml),两边的标签互不触发对方。
+on:
+  push:
+    tags: ["windows-v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: "1"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+
+jobs:
+  package:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    outputs:
+      version: ${{ steps.version.outputs.number }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: windows/global.json
+
+      - name: Read the version
+        id: version
+        working-directory: windows
+        run: |
+          $version = dotnet msbuild src/LyleClip.App/LyleClip.App.csproj -getProperty:Version | Select-Object -Last 1
+          if (-not $version) { throw 'The version could not be read' }
+          "number=$version" >> $env:GITHUB_OUTPUT
+
+      - name: Tag matches the version
+        if: github.ref_type == 'tag'
+        run: |
+          $expected = 'windows-v${{ steps.version.outputs.number }}'
+          if ($env:GITHUB_REF_NAME -ne $expected) { throw "Tag $env:GITHUB_REF_NAME does not match the version in windows/Directory.Build.props (expected $expected)" }
+
+      - name: Build
+        working-directory: windows
+        run: dotnet build LyleClip.slnx -c Release
+
+      - name: Publish
+        working-directory: windows
+        run: |
+          foreach ($rid in 'win-x64', 'win-arm64') {
+              dotnet publish src/LyleClip.App -c Release -r $rid -o "$env:RUNNER_TEMP\publish\$rid"
+              if ($LASTEXITCODE -ne 0) { throw "Publishing $rid failed" }
+          }
+
+      # 打进 zip 之前确认两个目录里的程序真是各自的架构:发布时选错了运行时标识,文件名对得上,程序却跑不起来
+      - name: Verify the architectures and package
+        run: |
+          $version = '${{ steps.version.outputs.number }}'
+          $machines = @{ 'win-x64' = '8664'; 'win-arm64' = 'AA64' }
+          $out = Join-Path $env:RUNNER_TEMP 'release'
+          New-Item -ItemType Directory -Path $out | Out-Null
+          foreach ($rid in $machines.Keys) {
+              $folder = Join-Path $env:RUNNER_TEMP "publish\$rid"
+              $header = [IO.File]::ReadAllBytes("$folder\LyleClip.exe")
+              $machine = '{0:X4}' -f [BitConverter]::ToUInt16($header, [BitConverter]::ToInt32($header, 0x3C) + 4)
+              if ($machine -ne $machines[$rid]) { throw "The $rid build is for machine type $machine, expected $($machines[$rid])" }
+              Compress-Archive -Path "$folder\*" -DestinationPath "$out\LyleClip-$version-$rid.zip" -CompressionLevel Optimal
+          }
+          $sums = Get-ChildItem $out -Filter *.zip | ForEach-Object { "$((Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower())  $($_.Name)" }
+          Set-Content -Path "$out\SHA256SUMS.txt" -Value (($sums -join "`n") + "`n") -NoNewline
+
+      # 测试跑的是编译输出;这一步把真正要发布的 zip 解开,让冒烟测试启动解压出来的程序
+      - name: Test (the program from the x64 zip)
+        working-directory: windows
+        env:
+          LYLECLIP_MEASUREMENTS: ${{ runner.temp }}\measurements.txt
+        run: |
+          $extracted = Join-Path $env:RUNNER_TEMP 'extracted-x64'
+          Expand-Archive "$env:RUNNER_TEMP\release\LyleClip-${{ steps.version.outputs.number }}-win-x64.zip" -DestinationPath $extracted
+          $env:LYLECLIP_EXE = "$extracted\LyleClip.exe"
+          dotnet test --solution LyleClip.slnx -c Release --no-build --max-parallel-test-modules 1
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release
+          path: ${{ runner.temp }}\release\*
+          if-no-files-found: error
+
+  # arm64 的程序在 x64 的 runner 上跑不了:用原生的 arm64 runner 把解压出来的程序启动一次
+  verify-arm64:
+    needs: package
+    runs-on: windows-11-arm
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: windows/scripts
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: release
+          path: ${{ runner.temp }}\release
+
+      - name: Start the arm64 build
+        run: |
+          Expand-Archive "$env:RUNNER_TEMP\release\LyleClip-${{ needs.package.outputs.version }}-win-arm64.zip" -DestinationPath "$env:RUNNER_TEMP\arm64"
+          windows\scripts\smoke.ps1 -Exe "$env:RUNNER_TEMP\arm64\LyleClip.exe"
+
+  publish:
+    if: github.ref_type == 'tag'
+    needs: [package, verify-arm64]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: release
+          path: release
+
+      # 程序没有代码签名,构建来源证明是用户核对安装包出自本仓库源码的手段
+      - name: Attest build provenance
+        uses: actions/attest@v4
+        with:
+          subject-path: release/*.zip
+
+      # 不抢"最新发布":macOS 版 README 里的下载链接指向 releases/latest;0.x 版本标为预发布
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ needs.package.outputs.version }}
+        run: |
+          flags=(--latest=false)
+          preview=""
+          if [[ "$VERSION" == 0.* ]]; then
+            flags+=(--prerelease)
+            preview="This is a preview: the Windows version is new and has had little use on real machines yet. Please report problems at https://github.com/$GH_REPO/issues."
+          fi
+          cat > release-notes.txt <<EOF
+          LyleClip for Windows $VERSION: a native port of LyleClip written in C# with WPF on .NET 10. It needs Windows 10 (version 2004) or later. Download the x64 or the ARM64 zip, unzip it anywhere and run LyleClip.exe; there is nothing else to install.
+
+          $preview
+
+          The program is not code-signed, so Windows SmartScreen may warn on the first launch: click More info, then Run anyway. See Windows in the README: https://github.com/$GH_REPO#windows
+
+          To check that this download was built from this repository by its release workflow:
+
+              gh attestation verify LyleClip-$VERSION-win-x64.zip --repo $GH_REPO
+          EOF
+          gh release create "$GITHUB_REF_NAME" release/*.zip release/SHA256SUMS.txt --verify-tag --title "LyleClip for Windows $VERSION" --notes-file release-notes.txt "${flags[@]}"

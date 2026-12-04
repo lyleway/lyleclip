@@ -1,45 +1,20 @@
 using System.Windows;
 using System.Windows.Threading;
-using LyleClip.App.Hosting;
 using LyleClip.Core;
-using LyleClip.Core.Storage;
-using LyleClip.Presentation;
 
 namespace LyleClip.App;
 
+/// <summary>
+/// 应用外壳:资源、主题与兜底的错误记录。WPF 在 Application 的构造函数里就排好了 OnStartup,
+/// 外壳因此不装配任何运行时对象,那是 <see cref="Program"/> 的事;测试也就能只创建外壳,而不会连带启动一个完整的应用。
+/// </summary>
 internal sealed partial class App : Application
 {
-    private readonly Launch _launch;
-    private AppHost? _host;
-
-    public App(Launch launch)
+    public App()
     {
-        _launch = launch;
         DispatcherUnhandledException += OnUnhandledException;
         AppDomain.CurrentDomain.UnhandledException += (_, e) => Log.Error($"Unhandled exception (terminating: {e.IsTerminating}): {e.ExceptionObject}");
         TaskScheduler.UnobservedTaskException += (_, e) => Log.Error("A background task failed", e.Exception);
-    }
-
-    protected override void OnStartup(StartupEventArgs e)
-    {
-        base.OnStartup(e);
-        try
-        {
-            _host = AppHost.Start(this, _launch);
-        }
-        catch (Exception error) when (error is SqlException or IOException or UnauthorizedAccessException)
-        {
-            // 数据库打不开(磁盘已满、数据目录没有写权限):没有历史可用,继续运行没有意义
-            Log.Error("Opening the clipboard history failed", error);
-            MessageBox.Show(Strings.StartupFailedMessage, Strings.StartupFailedTitle, MessageBoxButton.OK, MessageBoxImage.Warning);
-            Shutdown(1);
-        }
-    }
-
-    protected override void OnExit(ExitEventArgs e)
-    {
-        _host?.Dispose();
-        base.OnExit(e);
     }
 
     /// <summary>

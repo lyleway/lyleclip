@@ -1,10 +1,8 @@
 using System.Globalization;
 using System.Windows;
 using System.Windows.Threading;
-using LyleClip.App.Hosting;
 using LyleClip.App.Theming;
 using LyleClip.Core.Clips;
-using LyleClip.Core.Settings;
 using LyleClip.Platform;
 using LyleClip.Platform.Shell;
 
@@ -75,16 +73,21 @@ internal static class Wpf
 
     /// <summary>
     /// 切换外观:Windows 的明暗主题(我们自绘的调色板与 Fluent 主题的标准控件一起切换)与界面语言。
-    /// 语言要在窗口创建之前切换:文字在窗口创建时读取。与产品一样把语言设为线程的默认值:
-    /// 排进消息队列的回调不继承测试的执行上下文,没有默认值就会回到系统语言。
+    /// 语言要在窗口创建之前切换:文字在窗口创建时读取。
     /// </summary>
     public static void Use(bool dark, string language)
     {
         UseTheme(dark);
         var culture = CultureInfo.GetCultureInfo(language);
         CultureInfo.DefaultThreadCurrentCulture = CultureInfo.DefaultThreadCurrentUICulture = culture;
-        CultureInfo.CurrentCulture = CultureInfo.CurrentUICulture = culture;
+        SetCulture(culture);
+        // 消息循环里的回调(界面刷新、绑定求值、InvokeAsync)用的是线程自己的语言,而不是这条执行流的:
+        // WPF 在每个回调结束后把线程当时的语言写回线程,所以只有在回调里设置的语言才留得住。
+        // 优先级最高,先于之后排进队列的任何回调
+        _ = Dispatcher.InvokeAsync(() => SetCulture(culture), DispatcherPriority.Send);
     }
+
+    private static void SetCulture(CultureInfo culture) => CultureInfo.CurrentCulture = CultureInfo.CurrentUICulture = culture;
 
     private static void UseTheme(bool dark)
     {
@@ -126,37 +129,17 @@ internal static class Wpf
                 IsBackground = true,
             };
             thread.SetApartmentState(ApartmentState.STA);
-            // 不继承创建者的执行上下文:上下文里若已显式设置过界面语言,线程的默认语言(Use 里设置的)
-            // 对排进消息队列的回调就不再生效,它们会一直停在创建者当时的语言上
-            thread.UnsafeStart();
+            thread.Start();
             return ready.Task.GetAwaiter().GetResult();
         }
 
-        /// <summary>与 <c>Program.Main</c> 一样创建应用并加载资源,只是不进入 <c>Run</c>:消息循环由测试线程自己运行。</summary>
+        /// <summary>创建应用外壳并加载资源,只是不进入 <c>Run</c>:消息循环由测试线程自己运行。运行时对象由各个测试按需装配。</summary>
         private static ThemeManager CreateApplication()
         {
-            var directory = Path.Combine(Path.GetTempPath(), $"lyleclip-ui-{Guid.NewGuid():N}");
-            System.IO.Directory.CreateDirectory(directory);
-            AppDomain.CurrentDomain.ProcessExit += (_, _) => DeleteQuietly(directory);
-
-            var paths = new AppPaths(directory);
-            var instance = SingleInstance.TryAcquire($"LyleClip.UiTests.{Guid.NewGuid():N}")!;
-            var app = new App(new Launch(instance, paths, new SettingsStore(paths.Settings), null));
+            var app = new App();
             app.DispatcherUnhandledException += (_, e) => UnhandledErrors.Add(e.Exception);
             app.InitializeComponent();
             return new ThemeManager(new SystemTheme(new MessageWindow("LyleClip.UiTests", receivesBroadcasts: true)), app.Resources);
-        }
-
-        private static void DeleteQuietly(string directory)
-        {
-            try
-            {
-                System.IO.Directory.Delete(directory, recursive: true);
-            }
-            catch (IOException)
-            {
-                // 临时目录残留不影响结果
-            }
         }
     }
 }

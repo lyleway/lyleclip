@@ -1,10 +1,7 @@
 using System.Diagnostics;
 using LyleClip.App.Hosting;
 using LyleClip.Core.Clips;
-using LyleClip.Core.Settings;
 using LyleClip.Core.Storage;
-using LyleClip.Platform;
-using LyleClip.Platform.Input;
 using LyleClip.Platform.Shell;
 
 namespace LyleClip.App.Tests;
@@ -30,7 +27,6 @@ public class PublishedProductTests
         File.WriteAllBytes(new AppPaths(directory).WelcomeMarker, []);
         using var target = await TargetApp.StartAsync();
         await Desktop.BringToFrontAsync(target.Window);
-        var chords = DefaultChordsAvailability();
         using var program = Start(executable!, directory);
         try
         {
@@ -56,7 +52,6 @@ public class PublishedProductTests
         {
             Assert.Fail(
                 $"{error.Message}{Environment.NewLine}Foreground window: {Desktop.Describe(Desktop.Foreground)}{Environment.NewLine}"
-                + $"Default chords before the program started: {chords}{Environment.NewLine}Running programs: {RunningPrograms()}{Environment.NewLine}"
                 + $"Program log:{Environment.NewLine}{ReadLog(directory)}");
         }
         finally
@@ -71,30 +66,6 @@ public class PublishedProductTests
         var info = new ProcessStartInfo(executable) { UseShellExecute = false };
         info.Environment[AppPaths.DirectoryVariable] = directory;
         return Process.Start(info) ?? throw new InvalidOperationException($"{executable} did not start");
-    }
-
-    /// <summary>
-    /// 默认快捷键此刻能不能注册。被别的程序占用时发布的程序也注册不上,失败信息里带上这个结果,
-    /// 才分得清是环境里有程序占着,还是程序自己的问题。
-    /// </summary>
-    private static string DefaultChordsAvailability()
-    {
-        using var window = new MessageWindow("LyleClip.Tests.PublishedProbe");
-        using var center = new HotKeyCenter(window);
-        return $"panel {center.Register(1, HotKeySpec.DefaultPanel, () => { })}, cursor {center.Register(2, HotKeySpec.DefaultCursor, () => { })}";
-    }
-
-    private static string RunningPrograms()
-    {
-        var processes = Process.GetProcesses();
-        try
-        {
-            return string.Join(", ", processes.Select(process => process.ProcessName).Distinct().Order());
-        }
-        finally
-        {
-            foreach (var process in processes) process.Dispose();
-        }
     }
 
     /// <summary>空命令什么也不做,只要连得上,就说明程序已经在监听。</summary>

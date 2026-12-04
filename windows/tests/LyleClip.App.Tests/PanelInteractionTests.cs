@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using System.Windows;
 using System.Windows.Controls;
 using LyleClip.App.Panel;
@@ -122,26 +121,14 @@ public class PanelInteractionTests
         using var harness = await PanelHarness.OpenAsync();
         var model = harness.Model;
         var (x, y) = Ui.CenterOnScreen(harness.CardOf(2));
-        var window = harness.Panel.Window;
-        var clock = Stopwatch.StartNew();
-        List<string> events = [];
-        window.PreviewMouseLeftButtonDown += (_, e) => events.Add($"down x{e.ClickCount} at {clock.ElapsedMilliseconds} ms on {e.OriginalSource.GetType().Name}");
-        window.PreviewMouseLeftButtonUp += (_, e) => events.Add($"up x{e.ClickCount} at {clock.ElapsedMilliseconds} ms");
-        window.Deactivated += (_, _) => events.Add($"deactivated at {clock.ElapsedMilliseconds} ms");
-        window.IsVisibleChanged += (_, e) => events.Add($"visible={e.NewValue} at {clock.ElapsedMilliseconds} ms");
 
         Pointer.Click(x, y);
         await UiThread.WaitUntilAsync(() => model.SelectedId == model.Items[2].Id, "the clicked card to be selected");
         Assert.Empty(harness.Pasted);
 
         await Pointer.WaitOutDoubleClickAsync();
-        events.Add($"double click starts at {clock.ElapsedMilliseconds} ms");
-        Pointer.Click(x, y);
-        await Task.Delay(80);
-        events.Add($"before the second click the window under the pointer is [{Desktop.Describe(Pointer.WindowAt(x, y))}], the panel is [{Desktop.Describe(window.Handle)}], capture={System.Windows.Input.Mouse.Captured?.GetType().Name}");
-        Pointer.Click(x, y);
-        events.Add($"second click sent at {clock.ElapsedMilliseconds} ms");
-        await UiThread.WaitUntilAsync(() => harness.Pasted.Count > 0, () => $"the double-clicked clip to be pasted (events: {string.Join("; ", events)})");
+        await Pointer.DoubleClickAsync(x, y);
+        await UiThread.WaitUntilAsync(() => harness.Pasted.Count > 0, "the double-clicked clip to be pasted");
         await UiThread.AssertStaysAsync(() => harness.Pasted.Count > 1, "a double click must paste exactly once");
         Assert.Equal(model.Items[2].Id, harness.Pasted.Single().Items.Single().Id);
     });
