@@ -297,6 +297,6 @@
   <data name="SizeKilobytes" xml:space="preserve"><value>{0:0.#} KB</value></data>
   <data name="SizeMegabytes" xml:space="preserve"><value>{0:0.#} MB</value></data>
   <data name="SizeGigabytes" xml:space="preserve"><value>{0:0.#} GB</value></data>
-  <data name="StartupFailedTitle" xml:space="preserve"><value>LyleClip can't open your clipboard history</value></data>
+  <data name="StartupFailedTitle" xml:space="preserve"><value>LyleClip can't start</value></data>
   <data name="StartupFailedMessage" xml:space="preserve"><value>Make sure your disk has free space and no other copy of LyleClip is running, then start LyleClip again.</value></data>
 </root>
