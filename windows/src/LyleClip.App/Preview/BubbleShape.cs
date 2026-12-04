@@ -31,6 +31,12 @@ internal sealed class BubbleShape : Shape
         set => SetValue(ArrowCenterYProperty, value);
     }
 
+    /// <summary>
+    /// 轮廓只是背景,大小由气泡里的内容决定,不能反过来参与量尺寸:否则它按上一次排版的大小(外加描边)去量,
+    /// 窗口只能变大不能变小,每量一次还多涨一点。
+    /// </summary>
+    protected override Size MeasureOverride(Size constraint) => default;
+
     protected override Geometry DefiningGeometry
     {
         get

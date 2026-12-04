@@ -110,7 +110,10 @@ public class EditorInteractionTests
 
         draft.Field = ConditionField.TextContains;
         await Wpf.IdleAsync();
-        Rows(window)[0].Input.Text = "release";
+        var textRow = Rows(window)[0];
+        Assert.Equal(Visibility.Visible, textRow.Placeholder.Visibility);
+        textRow.Input.Text = "release";
+        Assert.Equal(Visibility.Collapsed, textRow.Placeholder.Visibility);
         await Ui.ClickAsync(Rows(window)[0].Descendants<Button>().Single(button => button.ToolTip as string == Strings.EditorAddCondition));
         Assert.Equal(2, Rows(window).Count);
         Assert.All(Rows(window), row => Assert.True(row.RemoveButton.IsEnabled));

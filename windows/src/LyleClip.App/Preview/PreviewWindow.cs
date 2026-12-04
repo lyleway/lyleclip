@@ -11,7 +11,7 @@ namespace LyleClip.App.Preview;
 /// <summary>预览气泡的窗口:紧贴面板,箭头指向被选中的卡片。</summary>
 internal sealed class PreviewWindow : OverlayWindow
 {
-    private const double ContentPadding = 18;
+    internal const double ContentPadding = 18;
     private const double ShadowOpacity = 0.28;
 
     private readonly PreviewContent _content;

@@ -18,6 +18,8 @@ internal sealed partial class ConditionRow : UserControl
         DataContextChanged += OnDataContextChanged;
         Loaded += OnLoaded;
         Unloaded += OnUnloaded;
+        // 占位文字只在输入框为空时显示,否则会叠在输入的内容底下
+        Input.TextChanged += (_, _) => Placeholder.Visibility = Visible(Input.Text.Length == 0);
     }
 
     private void OnDataContextChanged(object sender, DependencyPropertyChangedEventArgs e)

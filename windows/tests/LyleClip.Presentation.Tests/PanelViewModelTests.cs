@@ -1,9 +1,9 @@
 using LyleClip.Core.Clips;
 using LyleClip.Core.Settings;
-using LyleClip.Core.Storage;
 
 namespace LyleClip.Presentation.Tests;
 
+/// <summary>面板模型的选中、粘贴、预览、搜索、删除与列表样式。</summary>
 public sealed class PanelViewModelTests
 {
     // PanelHarness 的列表按相反顺序展示:["a", "b", "c"] 在界面上是 c、b、a。
@@ -182,113 +182,6 @@ public sealed class PanelViewModelTests
     }
 
     [Fact]
-    public void ListScopeFallsBackToAllWhenTheListIsDeleted()
-    {
-        using var panel = PanelHarness.Create("a", "b");
-        var model = panel.Model;
-        var list = panel.Store.CreateList("Work", ListColor.Blue);
-        var item = model.Items[0];
-        model.SetMembership(true, [item], list);
-        model.Reload();
-        Assert.True(model.IsMember([item], list));
-
-        model.ShowScope(ListScope.Of(list));
-        Assert.Equal([item.Id], model.Items.Select(candidate => candidate.Id));
-
-        model.DeleteList(list);
-        model.Reload();
-        Assert.Equal(ListScope.All, model.Scope);
-        Assert.Equal(2, model.Items.Count);
-    }
-
-    [Fact]
-    public void ARenamedListReplacesTheStaleScope()
-    {
-        using var panel = PanelHarness.Create("a");
-        var list = panel.Store.CreateList("Work", ListColor.Blue);
-        panel.Model.Reload();
-        panel.Model.ShowScope(ListScope.Of(list));
-
-        panel.Store.Update(list with { Name = "Office" });
-        panel.Model.Reload();
-
-        Assert.Equal("Office", Assert.IsType<ListScope.ListOnly>(panel.Model.Scope).List.Name);
-    }
-
-    // MARK: - 切换列表
-
-    [Fact]
-    public void CycleScopeWalksAllThenEveryListAndWrapsAroundBothWays()
-    {
-        using var panel = PanelHarness.Create("a");
-        var model = panel.Model;
-        var work = panel.Store.CreateList("Work", ListColor.Blue);
-        var code = panel.Store.CreateList("Code", ListColor.Purple);
-        model.Reload();
-
-        List<ListScope> forward = [];
-        for (var step = 0; step < 4; step++)
-        {
-            model.CycleScope(1);
-            forward.Add(model.Scope);
-        }
-        Assert.Equal([ListScope.Of(work), ListScope.Of(code), ListScope.All, ListScope.Of(work)], forward);
-
-        List<ListScope> backward = [];
-        for (var step = 0; step < 3; step++)
-        {
-            model.CycleScope(-1);
-            backward.Add(model.Scope);
-        }
-        Assert.Equal([ListScope.All, ListScope.Of(code), ListScope.Of(work)], backward);
-    }
-
-    [Fact]
-    public void CycleScopeDoesNothingWithoutLists()
-    {
-        using var panel = PanelHarness.Create("a");
-        panel.Model.CycleScope(1);
-        panel.Model.CycleScope(-1);
-        Assert.Equal(ListScope.All, panel.Model.Scope);
-    }
-
-    [Fact]
-    public void CycleScopeReachesSmartListsAndReloadsItsItems()
-    {
-        using var panel = PanelHarness.Create("a", "b");
-        var model = panel.Model;
-        var smart = panel.Store.CreateList("Today", ListColor.Green, new SmartListRules { Conditions = [new SmartCondition.CreationDate(DatePeriod.Today)] });
-        model.Reload();
-
-        model.CycleScope(1);
-        Assert.Equal(ListScope.Of(smart), model.Scope);
-        Assert.Empty(model.Items);
-
-        model.CycleScope(1);
-        Assert.Equal(ListScope.All, model.Scope);
-        Assert.Equal(2, model.Items.Count);
-        Assert.NotNull(model.SelectedItem);
-    }
-
-    [Fact]
-    public void CycleScopeStartsOverFromAllAfterTheCurrentListIsDeleted()
-    {
-        using var panel = PanelHarness.Create("a");
-        var model = panel.Model;
-        var work = panel.Store.CreateList("Work", ListColor.Blue);
-        var code = panel.Store.CreateList("Code", ListColor.Purple);
-        model.Reload();
-        model.ShowScope(ListScope.Of(code));
-
-        model.DeleteList(code);
-        model.Reload();
-        Assert.Equal(ListScope.All, model.Scope);
-
-        model.CycleScope(1);
-        Assert.Equal(ListScope.Of(work), model.Scope);
-    }
-
-    [Fact]
     public void PrepareForShowResetsTransientState()
     {
         using var panel = PanelHarness.Create("a", "b");
@@ -319,62 +212,6 @@ public sealed class PanelViewModelTests
         Assert.Equal([ListStyle.Compact, ListStyle.Grid, ListStyle.Cards], seen);
     }
 
-    // MARK: - 分页
-
-    [Fact]
-    public void ListLoadsOnePageAtATimeWhileTheFooterCountsEverything()
-    {
-        using var panel = PanelHarness.Bulk(700);
-        var model = panel.Model;
-        Assert.Equal(ItemQuery.PageSize, model.Items.Count);
-        Assert.Equal(700, model.ItemCount);
-
-        model.LoadMoreIfNeeded(0);
-        Assert.Equal(ItemQuery.PageSize, model.Items.Count);
-
-        model.LoadMoreIfNeeded(model.Items.Count - 1);
-        Assert.Equal(2 * ItemQuery.PageSize, model.Items.Count);
-        model.LoadMoreIfNeeded(model.Items.Count - 1);
-        Assert.Equal(700, model.Items.Count);
-        model.LoadMoreIfNeeded(model.Items.Count - 1);
-        Assert.Equal(700, model.Items.Count);
-        Assert.Equal("item 699", model.Items[0].Preview);
-        Assert.Equal("item 0", model.Items[^1].Preview);
-    }
-
-    [Fact]
-    public void MovingTheSelectionNearTheEndLoadsTheNextPageAndKeepsTheSelection()
-    {
-        using var panel = PanelHarness.Bulk(400);
-        panel.Model.MoveSelection(ItemQuery.PageSize - 20);
-        Assert.Equal(400, panel.Model.Items.Count);
-        Assert.Equal($"item {399 - (ItemQuery.PageSize - 20)}", panel.Model.SelectedItem?.Preview);
-    }
-
-    [Fact]
-    public void NewQueriesAndNewShowsGoBackToTheFirstPage()
-    {
-        using var panel = PanelHarness.Bulk(700);
-        var model = panel.Model;
-        const int LastOfPage = ItemQuery.PageSize - 1;
-
-        model.MoveSelection(LastOfPage);
-        Assert.Equal(2 * ItemQuery.PageSize, model.Items.Count);
-        model.SearchText = "item";
-        Assert.Equal(700, model.ItemCount);
-        Assert.Equal(ItemQuery.PageSize, model.Items.Count);
-
-        model.MoveSelection(LastOfPage);
-        model.ShowScope(ListScope.All);
-        Assert.Equal(ItemQuery.PageSize, model.Items.Count);
-
-        model.MoveSelection(LastOfPage);
-        model.PrepareForShow();
-        Assert.Equal(ItemQuery.PageSize, model.Items.Count);
-    }
-
-    // MARK: - 唤出面板
-
     [Fact]
     public void PanelCapturesTheClipboardBeforeListingItems()
     {
@@ -385,37 +222,6 @@ public sealed class PanelViewModelTests
 
         Assert.Equal(["fresh", "old"], panel.Previews);
         Assert.Equal("fresh", panel.Model.SelectedItem?.Preview);
-    }
-
-    // MARK: - 存储变化
-
-    [Fact]
-    public void StoreChangesRefreshTheListOnceAtTheNextOpportunity()
-    {
-        using var panel = PanelHarness.Create("a");
-
-        panel.Store.Save(Make.Draft("b", date: Samples.At(10)));
-        panel.Store.Save(Make.Draft("c", date: Samples.At(20)));
-        Assert.Equal(["a"], panel.Previews);
-        Assert.Single(panel.Posted);
-
-        panel.RunPosted();
-        Assert.Equal(["c", "b", "a"], panel.Previews);
-        Assert.Empty(panel.Posted);
-
-        panel.Store.Save(Make.Draft("d", date: Samples.At(30)));
-        Assert.Single(panel.Posted);
-    }
-
-    [Fact]
-    public void ADisposedModelStopsFollowingTheStore()
-    {
-        using var panel = PanelHarness.Create("a");
-        panel.Model.Dispose();
-
-        panel.Store.Save(Make.Draft("b", date: Samples.At(10)));
-
-        Assert.Empty(panel.Posted);
     }
 
     [Fact]

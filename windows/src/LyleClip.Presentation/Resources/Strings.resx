@@ -159,7 +159,7 @@
   <data name="SettingsAbout" xml:space="preserve"><value>About</value></data>
   <!-- 设置:通用 -->
   <data name="GeneralStartup" xml:space="preserve"><value>Startup</value></data>
-  <data name="GeneralLaunchAtLogin" xml:space="preserve"><value>Launch at Login</value></data>
+  <data name="GeneralLaunchAtLogin" xml:space="preserve"><value>Start with Windows</value></data>
   <data name="GeneralLaunchAtLoginFailed" xml:space="preserve"><value>Windows didn't allow this change. Check whether your organization restricts startup apps.</value></data>
   <data name="GeneralAppearance" xml:space="preserve"><value>Appearance</value></data>
   <data name="GeneralShowTrayIcon" xml:space="preserve"><value>Show Tray Icon</value></data>

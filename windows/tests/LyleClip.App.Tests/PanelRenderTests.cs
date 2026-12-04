@@ -70,6 +70,8 @@ public class PanelRenderTests
         panel.Show(atCursor: false);
         await Wpf.IdleAsync();
 
+        // 每一种都先存好截图再汇总问题,一次运行就能看全
+        List<string> problems = [];
         foreach (var kind in Enum.GetValues<ClipKind>())
         {
             scenario.Model.IsPreviewing = false;
@@ -80,6 +82,7 @@ public class PanelRenderTests
             await UiThread.WaitUntilAsync(() => bubble.IsVisible, $"the preview of a {kind} clip to be on screen");
             Display.AssertSound($"preview of a {kind} clip");
             Shots.Save($"preview-{kind.ToString().ToLowerInvariant()}-{Appearance.Name(dark, language)}", bubble);
+            if (PreviewFit.Problem(bubble, $"a {kind} clip") is { } problem) problems.Add(problem);
         }
 
         // 一整段长文字:气泡要在最大尺寸内排下它,多出的部分可以滚动
@@ -89,5 +92,8 @@ public class PanelRenderTests
         await UiThread.WaitUntilAsync(() => longBubble.IsVisible, "the preview of the long text to be on screen");
         Display.AssertSound("preview of the long text");
         Shots.Save($"preview-longtext-{Appearance.Name(dark, language)}", longBubble);
+        if (PreviewFit.Problem(longBubble, "the long text") is { } longProblem) problems.Add(longProblem);
+
+        Assert.True(problems.Count == 0, string.Join(Environment.NewLine, problems));
     });
 }
