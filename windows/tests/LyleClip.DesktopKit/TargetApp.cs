@@ -41,7 +41,7 @@ public sealed class TargetApp : IDisposable
         try
         {
             await UiThread.WaitUntilAsync(() => process.HasExited || target.Read("ready.txt").Length > 0, "the test target to open its window", StartTimeoutMs);
-            Assert.False(process.HasExited, $"The test target exited with code {process.ExitCode} before it opened its window");
+            if (process.HasExited) Assert.Fail($"The test target exited with code {process.ExitCode} before it opened its window");
         }
         catch
         {

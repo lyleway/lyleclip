@@ -94,7 +94,7 @@ public class PublishedProductTests
         var deadline = DateTime.UtcNow.AddSeconds(30);
         while (!await SingleInstance.SendAsync(Program.InstanceName, ""))
         {
-            Assert.False(program.HasExited, $"The program exited with code {program.ExitCode} while starting");
+            if (program.HasExited) Assert.Fail($"The program exited with code {program.ExitCode} while starting");
             Assert.True(DateTime.UtcNow < deadline, "The program did not start listening within 30 seconds");
             await Task.Delay(200);
         }
