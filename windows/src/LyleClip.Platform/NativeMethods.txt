@@ -70,3 +70,5 @@ WM_HOTKEY
 WM_SETTINGCHANGE
 MonitorFromWindow
 GetWindowRect
+SendMessageTimeout
+WM_NULL

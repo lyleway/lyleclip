@@ -33,7 +33,7 @@ public class ClipboardReaderTests
     {
         RawClipboard.Clear(owner);
 
-        Assert.Null(ClipboardReader.Read());
+        Assert.Null(ClipboardReader.Read(owner.Window));
     });
 
     [Fact]
@@ -41,7 +41,7 @@ public class ClipboardReaderTests
     {
         RawClipboard.Set(owner, RawClipboard.Text("first\r\nsecond 世界 😀"));
 
-        var snapshot = Assert.IsType<ClipboardSnapshot>(ClipboardReader.Read());
+        var snapshot = Assert.IsType<ClipboardSnapshot>(ClipboardReader.Read(owner.Window));
 
         Assert.Equal("first\nsecond 世界 😀", snapshot.Text);
         Assert.Contains("CF_UNICODETEXT", snapshot.Formats);
@@ -59,7 +59,7 @@ public class ClipboardReaderTests
             Ascii(RawClipboard.Register("Rich Text Format"), Rtf),
             RawClipboard.Text("hello"));
 
-        var snapshot = Assert.IsType<ClipboardSnapshot>(ClipboardReader.Read());
+        var snapshot = Assert.IsType<ClipboardSnapshot>(ClipboardReader.Read(owner.Window));
 
         Assert.Equal(Rtf, Encoding.UTF8.GetString(snapshot.Rtf!));
         Assert.Equal("<html><body><!--StartFragment--><b>hello</b><!--EndFragment--></body></html>", Encoding.UTF8.GetString(snapshot.Html!));
@@ -70,7 +70,7 @@ public class ClipboardReaderTests
     {
         RawClipboard.Set(owner, Ascii(RawClipboard.Register("Rich Text Format"), @"{\rtf1\ansi hello}"));
 
-        var snapshot = Assert.IsType<ClipboardSnapshot>(ClipboardReader.Read());
+        var snapshot = Assert.IsType<ClipboardSnapshot>(ClipboardReader.Read(owner.Window));
 
         Assert.Null(snapshot.Rtf);
         Assert.Null(snapshot.Text);
@@ -81,7 +81,7 @@ public class ClipboardReaderTests
     {
         RawClipboard.Set(owner, RawClipboard.Text(new string('x', 4_500_000)));
 
-        var snapshot = Assert.IsType<ClipboardSnapshot>(ClipboardReader.Read());
+        var snapshot = Assert.IsType<ClipboardSnapshot>(ClipboardReader.Read(owner.Window));
 
         Assert.Null(snapshot.Text);
     });
@@ -91,7 +91,7 @@ public class ClipboardReaderTests
     {
         RawClipboard.Set(owner, Hdrop(@"C:\data\报告 final.docx", @"D:\photos\a.png"));
 
-        var snapshot = Assert.IsType<ClipboardSnapshot>(ClipboardReader.Read());
+        var snapshot = Assert.IsType<ClipboardSnapshot>(ClipboardReader.Read(owner.Window));
 
         Assert.Equal([@"C:\data\报告 final.docx", @"D:\photos\a.png"], snapshot.FilePaths);
         Assert.Contains("CF_HDROP", snapshot.Formats);
@@ -104,7 +104,7 @@ public class ClipboardReaderTests
         var other = TestImages.Dib(1, 1, 24, 0, [0, 0, 0, 0]);
         RawClipboard.Set(owner, (ClipboardFormat.Png, [.. png, .. new byte[3000]]), (ClipboardFormat.Dib, other));
 
-        var snapshot = Assert.IsType<ClipboardSnapshot>(ClipboardReader.Read());
+        var snapshot = Assert.IsType<ClipboardSnapshot>(ClipboardReader.Read(owner.Window));
 
         Assert.Equal(png, snapshot.ImageData);
         Assert.Equal("png", snapshot.ImageExtension);
@@ -116,7 +116,7 @@ public class ClipboardReaderTests
         byte[] pixels = [255, 0, 0, 255, 255, 255, 0, 0, 0, 0, 255, 0, 255, 0, 0, 0];
         RawClipboard.Set(owner, (ClipboardFormat.Dib, TestImages.Dib(2, 2, 24, 0, pixels)));
 
-        var snapshot = Assert.IsType<ClipboardSnapshot>(ClipboardReader.Read());
+        var snapshot = Assert.IsType<ClipboardSnapshot>(ClipboardReader.Read(owner.Window));
 
         var (width, height, bgra) = TestImages.Decode(Assert.IsType<byte[]>(snapshot.ImageData));
         Assert.Equal((2, 2), (width, height));
@@ -129,7 +129,7 @@ public class ClipboardReaderTests
     {
         RawClipboard.Set(owner, RawClipboard.Text("cells"), (ClipboardFormat.Png, TestImages.Png(2, 2, TestImages.Quadrants)));
 
-        var snapshot = Assert.IsType<ClipboardSnapshot>(ClipboardReader.Read());
+        var snapshot = Assert.IsType<ClipboardSnapshot>(ClipboardReader.Read(owner.Window));
 
         Assert.Equal("cells", snapshot.Text);
         Assert.Null(snapshot.ImageData);
@@ -140,7 +140,7 @@ public class ClipboardReaderTests
     {
         RawClipboard.Set(owner, Hdrop(@"C:\a.txt"), RawClipboard.Text(@"C:\a.txt"));
 
-        var snapshot = Assert.IsType<ClipboardSnapshot>(ClipboardReader.Read());
+        var snapshot = Assert.IsType<ClipboardSnapshot>(ClipboardReader.Read(owner.Window));
 
         Assert.Equal([@"C:\a.txt"], snapshot.FilePaths);
         Assert.Equal(@"C:\a.txt", snapshot.Text);
@@ -151,15 +151,15 @@ public class ClipboardReaderTests
     public Task ThePrivacyFlagsAreReportedToTheExclusionRules() => WithOwner(owner =>
     {
         RawClipboard.Set(owner, RawClipboard.Text("secret"), (RawClipboard.Register("ExcludeClipboardContentFromMonitorProcessing"), [1, 0, 0, 0]));
-        var excluded = Assert.IsType<ClipboardSnapshot>(ClipboardReader.Read());
+        var excluded = Assert.IsType<ClipboardSnapshot>(ClipboardReader.Read(owner.Window));
         Assert.Contains("ExcludeClipboardContentFromMonitorProcessing", excluded.Formats);
 
         RawClipboard.Set(owner, RawClipboard.Text("secret"), RawClipboard.Dword(RawClipboard.Register("CanIncludeInClipboardHistory"), 0));
-        var historyDisabled = Assert.IsType<ClipboardSnapshot>(ClipboardReader.Read());
+        var historyDisabled = Assert.IsType<ClipboardSnapshot>(ClipboardReader.Read(owner.Window));
         Assert.Contains(ExclusionRules.HistoryDisabledFormat, historyDisabled.Formats);
 
         RawClipboard.Set(owner, RawClipboard.Text("fine"), RawClipboard.Dword(RawClipboard.Register("CanIncludeInClipboardHistory"), 1));
-        var historyAllowed = Assert.IsType<ClipboardSnapshot>(ClipboardReader.Read());
+        var historyAllowed = Assert.IsType<ClipboardSnapshot>(ClipboardReader.Read(owner.Window));
         Assert.DoesNotContain(ExclusionRules.HistoryDisabledFormat, historyAllowed.Formats);
     });
 
@@ -168,6 +168,6 @@ public class ClipboardReaderTests
     {
         Assert.True(new ClipboardWriter(owner).Write(new ClipboardPayload { Text = "pasted by us" }));
 
-        Assert.Null(ClipboardReader.Read());
+        Assert.Null(ClipboardReader.Read(owner.Window));
     });
 }

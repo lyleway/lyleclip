@@ -94,7 +94,7 @@ public sealed class ClipboardMonitor(MessageWindow window, Action<ClipboardSnaps
         // 命令行工具等写完就退出,持有人窗口已不存在:退而求其次,取当前前台的应用
         var source = WindowOwner.Identity(owner) ?? WindowOwner.Identity(PInvoke.GetForegroundWindow());
 
-        var snapshot = await Task.Run(ClipboardReader.Read);
+        var snapshot = await Task.Run(() => ClipboardReader.Read(owner));
         if (snapshot is null) return;
         onSnapshot(snapshot with { SourceAppId = source?.Id, SourceName = source?.Name });
     }

@@ -22,6 +22,7 @@ public static class ClipboardInspector
     /// <summary>阻塞(剪贴板可能被占用),在后台线程调用。读不到(一直被占用)时为空列表。</summary>
     public static IReadOnlyList<ClipboardEntry> Read()
     {
+        ClipboardOwnerProbe.WaitUntilResponsive(PInvoke.GetClipboardOwner());
         using var clipboard = ClipboardLock.Open(HWND.Null);
         if (clipboard is null)
         {

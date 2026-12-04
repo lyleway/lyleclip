@@ -1,9 +1,11 @@
+using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
+using System.Windows.Threading;
 
 namespace LyleClip.TestTarget;
 
@@ -21,6 +23,8 @@ internal static class Commands
             case "copy-text-flushed":
                 Set(new DataObject(DataFormats.UnicodeText, argument), flush: true);
                 break;
+            case "copy-text-flushed-after":
+                return FlushedAfterPause(argument);
             case "copy-rich":
                 Set(Rich(argument));
                 break;
@@ -42,6 +46,56 @@ internal static class Commands
                 return Journal.Text;
         }
         return "";
+    }
+
+    /// <summary>
+    /// 先声明剪贴板内容,被别的事占住一阵,再把数据整体刷新进去:应用在这两步之间耽搁一会儿是常有的事(第一次调用时的即时编译、
+    /// 垃圾回收、界面忙)。<paramref name="argument"/> 形如 <c>等法:毫秒:文本</c>,等法见 <see cref="Pause"/>。
+    /// 刷新不重试,被挡住的失败原样回传。返回 "耗时毫秒;结果"。
+    /// </summary>
+    private static string FlushedAfterPause(string argument)
+    {
+        var parts = argument.Split(':', 3);
+        var started = Stopwatch.GetTimestamp();
+        var outcome = "ok";
+        try
+        {
+            System.Windows.Clipboard.SetDataObject(new DataObject(DataFormats.UnicodeText, parts[2]), copy: false);
+            Pause(parts[0], int.Parse(parts[1], CultureInfo.InvariantCulture));
+            System.Windows.Clipboard.Flush();
+        }
+        catch (COMException error)
+        {
+            outcome = $"clipboard failed: {error.HResult:X}";
+        }
+        return string.Create(CultureInfo.InvariantCulture, $"{Stopwatch.GetElapsedTime(started).TotalMilliseconds:F0};{outcome}");
+    }
+
+    /// <summary>
+    /// 三种被占住的方式:<c>sleep</c> 线程在睡,<c>spin</c> 线程在算、不处理消息,<c>pump</c> 线程在空转消息循环(界面空闲)。
+    /// </summary>
+    private static void Pause(string how, int milliseconds)
+    {
+        var started = Stopwatch.GetTimestamp();
+        switch (how)
+        {
+            case "sleep":
+                Thread.Sleep(milliseconds);
+                break;
+            case "spin":
+                while (Stopwatch.GetElapsedTime(started).TotalMilliseconds < milliseconds)
+                {
+                }
+                break;
+            case "pump":
+                var frame = new DispatcherFrame();
+                var timer = new DispatcherTimer(TimeSpan.FromMilliseconds(milliseconds), DispatcherPriority.Normal, (_, _) => frame.Continue = false, Dispatcher.CurrentDispatcher);
+                Dispatcher.PushFrame(frame);
+                timer.Stop();
+                break;
+            default:
+                throw new ArgumentOutOfRangeException(nameof(how), how, "Unknown way of being busy");
+        }
     }
 
     private static string Escape(string value) => value.Replace("\r", "\\r", StringComparison.Ordinal).Replace("\n", "\\n", StringComparison.Ordinal);

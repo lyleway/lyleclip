@@ -24,8 +24,10 @@ internal static class ClipboardReader
     /// 返回 null:剪贴板是空的、一直被别的程序占用,或内容是本程序自己写入的。
     /// 文件 > 文本 > 图片:Excel、网页等会同时提供文本和渲染图,此时文本才是用户想要的,因此有文本时不读图片。
     /// </summary>
-    public static ClipboardSnapshot? Read()
+    /// <param name="owner">写入剪贴板的窗口;打开剪贴板之前先等它的线程能回应,免得和它互相等待。</param>
+    public static ClipboardSnapshot? Read(HWND owner)
     {
+        ClipboardOwnerProbe.WaitUntilResponsive(owner);
         using var clipboard = ClipboardLock.Open(HWND.Null);
         if (clipboard is null)
         {
