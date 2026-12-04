@@ -103,7 +103,7 @@ open build/LyleClip.app
 | `Sources/App` | 应用代理、窗口与菜单栏图标,负责把以上各部分装配起来 |
 | `Tests` | Swift Testing 测试,包含离屏界面快照 |
 
-欢迎提交问题与拉取请求,提交前请先运行 `scripts/test.sh`。
+欢迎提交问题与拉取请求,提交前请先阅读 [CONTRIBUTING.md](CONTRIBUTING.md)(英文)。安全问题请按 [SECURITY.md](SECURITY.md) 私下报告。
 
 发布由 GitHub Actions 完成:提高 `Resources/Info.plist` 里的 `CFBundleShortVersionString` 和 `CFBundleVersion`,提交后推送形如 `v1.2.0` 的标签。流程会在两种架构上运行测试、构建通用应用、验证 zip、启动两个架构的切片、生成构建来源证明并发布。
 

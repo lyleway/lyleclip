@@ -103,7 +103,7 @@ There is no Xcode project or Swift package; plain `swiftc` does the work.
 | `Sources/App` | Application delegate, windows and the menu bar item that wire everything together |
 | `Tests` | Swift Testing suites, including offscreen UI snapshots |
 
-Bug reports and pull requests are welcome. Please run `scripts/test.sh` before sending one.
+Bug reports and pull requests are welcome. Please read [CONTRIBUTING.md](CONTRIBUTING.md) before sending one, and report security issues privately as described in [SECURITY.md](SECURITY.md).
 
 Releases are built by GitHub Actions. Raise `CFBundleShortVersionString` and `CFBundleVersion` in `Resources/Info.plist`, commit, then push a tag such as `v1.2.0`. The workflow tests both architectures, builds the universal app, verifies the zip, launches both slices, attests its provenance and publishes the release.
 
