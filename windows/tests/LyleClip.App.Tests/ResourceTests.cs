@@ -9,7 +9,7 @@ public partial class ResourceTests
     [GeneratedRegex(@"\{(?:Dynamic|Static)Resource\s+(?:ResourceKey=)?([^\s,}{]+)")]
     private static partial Regex XamlReference();
 
-    [GeneratedRegex(@"(?:SetResourceReference\([^,]+,\s*|FindResource\()\s*""([^""]+)""")]
+    [GeneratedRegex(@"(?:SetResourceReference\([^,]+,\s*|FindResource\()\s*""([^""]+)""\s*[,)]")]
     private static partial Regex CodeReference();
 
     [GeneratedRegex(@"x:Key=""([^""]+)""")]

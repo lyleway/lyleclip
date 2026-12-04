@@ -22,6 +22,19 @@ public class ThemeTests
         Assert.True(Application.Current.TryFindResource("TextPrimary") is not null, $"The palette was lost{Environment.NewLine}{report}");
     });
 
+    [Fact]
+    public Task EveryStyleIsFoundInTheApplicationResources() => Wpf.RunAsync(() =>
+    {
+        var styles = new ResourceDictionary { Source = new Uri("/LyleClip;component/Theming/Styles.xaml", UriKind.Relative) };
+        var report = styles.Keys.Cast<object>()
+            .Select(key => $"{key}: standalone={Describe(styles[key])}, application={Describe(Application.Current.TryFindResource(key))}")
+            .ToList();
+        report.Add($"theme mode: {Application.Current.ThemeMode.Value}; merged: {Merged()}");
+        Assert.True(report.All(line => !line.Contains("application=null", StringComparison.Ordinal)), string.Join(Environment.NewLine, report));
+    });
+
+    private static string Describe(object? value) => value?.GetType().Name ?? "null";
+
     private static string Merged() =>
         string.Join(" | ", Application.Current.Resources.MergedDictionaries.Select(dictionary => dictionary.Source?.OriginalString ?? "(no source)"));
 }

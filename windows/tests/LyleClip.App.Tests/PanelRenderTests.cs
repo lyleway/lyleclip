@@ -23,7 +23,8 @@ public class PanelRenderTests
         using var scenario = new Scenario();
         scenario.Settings.Update(settings => settings with { ListStyle = style });
         scenario.SeedSamples();
-        using var panel = new PanelController(scenario.Services, Wpf.Theme, new ForegroundTracker());
+        using var foreground = new ForegroundTracker();
+        using var panel = new PanelController(scenario.Services, Wpf.Theme, foreground);
         panel.Show(atCursor: false);
         await Wpf.IdleAsync();
 
@@ -39,7 +40,8 @@ public class PanelRenderTests
     {
         Wpf.UseTheme(dark);
         using var scenario = new Scenario();
-        using var panel = new PanelController(scenario.Services, Wpf.Theme, new ForegroundTracker());
+        using var foreground = new ForegroundTracker();
+        using var panel = new PanelController(scenario.Services, Wpf.Theme, foreground);
         panel.Show(atCursor: false);
         await Wpf.IdleAsync();
 
@@ -55,7 +57,8 @@ public class PanelRenderTests
         Wpf.UseTheme(dark);
         using var scenario = new Scenario();
         scenario.SeedSamples();
-        using var panel = new PanelController(scenario.Services, Wpf.Theme, new ForegroundTracker());
+        using var foreground = new ForegroundTracker();
+        using var panel = new PanelController(scenario.Services, Wpf.Theme, foreground);
         panel.Show(atCursor: false);
         await Wpf.IdleAsync();
 

@@ -41,6 +41,12 @@ internal sealed partial class PanelWindow : Window
 
         _model.PropertyChanged += OnModelChanged;
         theme.Changed += ApplyTheme;
+        Closed += (_, _) =>
+        {
+            _model.PropertyChanged -= OnModelChanged;
+            theme.Changed -= ApplyTheme;
+            tabs.Dispose();
+        };
         ShowEmptyState();
     }
 

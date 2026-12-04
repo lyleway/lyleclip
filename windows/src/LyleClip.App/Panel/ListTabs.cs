@@ -14,7 +14,7 @@ using LyleClip.Presentation;
 namespace LyleClip.App.Panel;
 
 /// <summary>「全部」加用户列表的胶囊标签栏,末尾的 + 用来新建列表。把卡片拖到标签上即加入该列表。</summary>
-internal sealed class ListTabs : Grid
+internal sealed class ListTabs : Grid, IDisposable
 {
     private const double SelectedFillDark = 0.30;
     private const double SelectedFillLight = 0.20;
@@ -49,6 +49,12 @@ internal sealed class ListTabs : Grid
         model.PropertyChanged += OnModelChanged;
         theme.Changed += Rebuild;
         Rebuild();
+    }
+
+    public void Dispose()
+    {
+        _model.PropertyChanged -= OnModelChanged;
+        _theme.Changed -= Rebuild;
     }
 
     private void OnModelChanged(object? sender, PropertyChangedEventArgs e)
