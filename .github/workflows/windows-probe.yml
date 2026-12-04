@@ -34,6 +34,7 @@ jobs:
           "UserInteractive=$([Environment]::UserInteractive)"
           query user 2>&1
           Get-WindowsCapability -Online | Where-Object Name -like 'Language.OCR*' | Format-Table Name, State -AutoSize | Out-String -Width 200
+          exit 0
 
       - name: Run probe
         shell: pwsh
