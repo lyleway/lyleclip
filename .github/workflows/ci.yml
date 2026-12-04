@@ -1,9 +1,12 @@
 name: CI
 
+# Windows 版有自己的工作流:只改 Windows 部分时不必占用 macOS 的 runner
 on:
   push:
     branches: [main]
+    paths-ignore: [windows/**, .github/workflows/windows.yml, .github/workflows/release-windows.yml]
   pull_request:
+    paths-ignore: [windows/**, .github/workflows/windows.yml, .github/workflows/release-windows.yml]
   workflow_dispatch:
 
 permissions:

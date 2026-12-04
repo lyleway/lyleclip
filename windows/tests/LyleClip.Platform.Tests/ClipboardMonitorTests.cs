@@ -139,6 +139,21 @@ public class ClipboardMonitorTests
     });
 
     [Fact]
+    public Task AReadOnDemandWaitsForTheReadAlreadyUnderWay() => UiThread.RunAsync(async () =>
+    {
+        using var rig = await Rig.StartAsync();
+        rig.Monitor.Dispose();
+        await rig.Target.SendAsync("copy-text", "under way");
+
+        var first = rig.Monitor.CaptureNowAsync();
+        await rig.Monitor.CaptureNowAsync();
+
+        // 调用方马上要去历史里取最新一条:第二次调用不能抢在第一次读完之前返回
+        Assert.Equal("under way", Assert.Single(rig.Snapshots).Text);
+        await first;
+    });
+
+    [Fact]
     public Task PausedChangesAreSkippedAndNotCapturedAfterResuming() => UiThread.RunAsync(async () =>
     {
         using var rig = await Rig.StartAsync();

@@ -35,6 +35,9 @@ internal static class PreviewFit
         var paragraphs = bubble.Descendants<ParagraphBlock>().Where(paragraph => paragraph.IsVisible).ToList();
         var scroller = bubble.Descendants<ScrollViewer>().FirstOrDefault(viewer => viewer.IsVisible);
         var text = scroller is null ? "no text view" : $"text view extent {scroller.ExtentHeight:0.#}, viewport {scroller.ViewportHeight:0.#}, {paragraphs.Count} paragraph(s) of {paragraphs.Sum(paragraph => paragraph.ActualHeight):0.#} in total";
-        return $"Content is {content.ActualWidth:0.#} x {content.ActualHeight:0.#} (wanted {content.DesiredSize.Width:0.#} x {content.DesiredSize.Height:0.#}); {text}.";
+        var layout = (FrameworkElement)bubble.Content;
+        layout.InvalidateMeasure();
+        layout.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+        return $"Content is {content.ActualWidth:0.#} x {content.ActualHeight:0.#}; {text}; measured again from scratch the window wants {layout.DesiredSize.Width:0.#} x {layout.DesiredSize.Height:0.#}.";
     }
 }

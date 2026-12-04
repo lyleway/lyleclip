@@ -12,7 +12,10 @@ namespace LyleClip.Platform.Clipboard;
 public sealed class ClipboardMonitor(MessageWindow window, Action<ClipboardSnapshot> onSnapshot) : IDisposable
 {
     private uint _lastSequence = PInvoke.GetClipboardSequenceNumber();
-    private bool _isReading;
+
+    /// <summary>正在进行的这一轮读取,读完(包括合并进来的再读一遍)才算完成;没有在读取时为 null。</summary>
+    private TaskCompletionSource? _round;
+
     private bool _readAgain;
     private bool _isListening;
 
@@ -35,8 +38,8 @@ public sealed class ClipboardMonitor(MessageWindow window, Action<ClipboardSnaps
     }
 
     /// <summary>
-    /// 立即采集一次。唤出面板前调用:刚复制的内容不必等通知排到队里。
-    /// 已经在读取时合并成读完后再读一遍。
+    /// 立即采集一次:刚复制的内容不必等通知排到队里。已经在读取时合并成读完后再读一遍,
+    /// 返回的任务在这一轮全部读完之后才完成,调用方接着去历史里取最新一条时一定包含刚复制的内容。
     /// </summary>
     public Task CaptureNowAsync() => ProcessAsync();
 
@@ -46,14 +49,20 @@ public sealed class ClipboardMonitor(MessageWindow window, Action<ClipboardSnaps
         return true;
     }
 
-    private async Task ProcessAsync()
+    private Task ProcessAsync()
     {
-        if (_isReading)
+        if (_round is { } underWay)
         {
             _readAgain = true;
-            return;
+            return underWay.Task;
         }
-        _isReading = true;
+        var round = _round = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        _ = ReadRoundAsync(round);
+        return round.Task;
+    }
+
+    private async Task ReadRoundAsync(TaskCompletionSource round)
+    {
         try
         {
             do
@@ -65,7 +74,9 @@ public sealed class ClipboardMonitor(MessageWindow window, Action<ClipboardSnaps
         }
         finally
         {
-            _isReading = false;
+            // 读取失败也要让等着的人继续:历史里已有的最新一条仍然可以粘贴
+            _round = null;
+            round.SetResult();
         }
     }
 
