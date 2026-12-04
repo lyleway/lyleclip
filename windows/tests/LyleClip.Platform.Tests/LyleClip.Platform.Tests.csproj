@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    这些测试操作真实的桌面:改写剪贴板、注册全局热键、向窗口合成按键、启动另一个应用的窗口,
+    需要一个交互式的 Windows 桌面(GitHub 的 windows-latest 就是),不要在正在使用的电脑上随手运行。
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <RootNamespace>LyleClip.Platform.Tests</RootNamespace>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Using Include="System.IO" />
+    <Using Include="System.Threading" />
+    <Using Include="System.Threading.Tasks" />
+    <Using Include="Xunit" />
+    <Using Include="LyleClip.TestKit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <ProjectReference Include="..\..\src\LyleClip.Platform\LyleClip.Platform.csproj" />
+    <ProjectReference Include="..\LyleClip.TestKit\LyleClip.TestKit.csproj" />
+    <!-- 只要求它先被构建:测试按路径启动它的可执行文件 -->
+    <ProjectReference Include="..\LyleClip.TestTarget\LyleClip.TestTarget.csproj" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+</Project>

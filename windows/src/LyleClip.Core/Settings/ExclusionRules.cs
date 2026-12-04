@@ -16,14 +16,17 @@ public sealed record ExclusionRules
     ];
 
     /// <summary>
-    /// 声明自己是机密内容的应用会在剪贴板上附带这些格式,剪贴板管理器应当跳过。
-    /// <c>CanIncludeInClipboardHistory=0</c> 不是真实的格式名:该格式的数值为 0 时,剪贴板读取层才会产生这一项。
+    /// 不是真实的格式名:剪贴板上 <c>CanIncludeInClipboardHistory</c> 格式的数值为 0 时,剪贴板读取层才会产生这一项,
+    /// 让"声明不进入历史"和其他机密标记一样能用格式名匹配。
     /// </summary>
+    public const string HistoryDisabledFormat = "CanIncludeInClipboardHistory=0";
+
+    /// <summary>声明自己是机密内容的应用会在剪贴板上附带这些格式,剪贴板管理器应当跳过。</summary>
     private static readonly (string Format, int Since)[] DefaultFormats =
     [
         ("ExcludeClipboardContentFromMonitorProcessing", 1),
         ("Clipboard Viewer Ignore", 1),
-        ("CanIncludeInClipboardHistory=0", 1),
+        (HistoryDisabledFormat, 1),
     ];
 
     /// <summary>内置默认项的版本号:取各项加入版本的最大值,新增默认项时不必另外维护。</summary>

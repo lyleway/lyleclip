@@ -1,11 +1,14 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/LyleClip.Core/LyleClip.Core.csproj" />
+    <Project Path="src/LyleClip.Platform/LyleClip.Platform.csproj" />
     <Project Path="src/LyleClip.Presentation/LyleClip.Presentation.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/LyleClip.Core.Tests/LyleClip.Core.Tests.csproj" />
+    <Project Path="tests/LyleClip.Platform.Tests/LyleClip.Platform.Tests.csproj" />
     <Project Path="tests/LyleClip.Presentation.Tests/LyleClip.Presentation.Tests.csproj" />
     <Project Path="tests/LyleClip.TestKit/LyleClip.TestKit.csproj" />
+    <Project Path="tests/LyleClip.TestTarget/LyleClip.TestTarget.csproj" />
   </Folder>
 </Solution>

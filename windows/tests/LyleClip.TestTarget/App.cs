@@ -1,0 +1,71 @@
+using System.Globalization;
+using System.IO;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Interop;
+using System.Windows.Threading;
+
+namespace LyleClip.TestTarget;
+
+/// <summary>
+/// 命令协议(都在 <c>args[0]</c> 指定的目录里,以文件交换):
+/// <c>cmd.txt</c> 第一行是命令名,其余是参数;处理完先写 <c>result.txt</c>,再写 <c>ack.txt</c>。
+/// 启动后写 <c>ready.txt</c>(窗口句柄);文本框内容持续写入 <c>text.txt</c>。
+/// </summary>
+internal static class App
+{
+    [STAThread]
+    private static int Main(string[] args)
+    {
+        var directory = args[0];
+        var box = new TextBox { AcceptsReturn = true, FontSize = 20 };
+        var window = new Window { Title = "LyleClip test target", Width = 500, Height = 300, Left = 500, Top = 60, Content = box };
+        window.Loaded += (_, _) =>
+        {
+            window.Activate();
+            box.Focus();
+            File.WriteAllText(Path.Combine(directory, "ready.txt"), new WindowInteropHelper(window).Handle.ToInt64().ToString(CultureInfo.InvariantCulture));
+        };
+        var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(50) };
+        timer.Tick += (_, _) => Poll(directory, window, box);
+        timer.Start();
+        return new Application().Run(window);
+    }
+
+    private static void Poll(string directory, Window window, TextBox box)
+    {
+        Publish(Path.Combine(directory, "text.txt"), box.Text);
+        var command = Path.Combine(directory, "cmd.txt");
+        if (!File.Exists(command)) return;
+        var lines = File.ReadAllText(command).Split('\n', 2);
+        File.Delete(command);
+        if (lines[0].Trim() == "stop")
+        {
+            window.Close();
+            return;
+        }
+        Publish(Path.Combine(directory, "result.txt"), Run(lines[0].Trim(), lines.Length > 1 ? lines[1] : ""));
+        Publish(Path.Combine(directory, "ack.txt"), lines[0].Trim());
+    }
+
+    /// <summary>目标应用不能因为一次失败的剪贴板操作崩掉,否则测试只会看到超时;失败原样回传给测试。</summary>
+    private static string Run(string command, string argument)
+    {
+        try
+        {
+            return Commands.Execute(command, argument);
+        }
+        catch (Exception exception) when (exception is InvalidOperationException or System.Runtime.InteropServices.ExternalException or IOException)
+        {
+            return "error: " + exception;
+        }
+    }
+
+    /// <summary>先写临时文件再改名,读取方不会读到写了一半的内容。</summary>
+    private static void Publish(string path, string content)
+    {
+        var staging = path + ".tmp";
+        File.WriteAllText(staging, content);
+        File.Move(staging, path, overwrite: true);
+    }
+}

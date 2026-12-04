@@ -1,0 +1,84 @@
+using System.Diagnostics;
+using System.Globalization;
+
+namespace LyleClip.Platform.Tests;
+
+/// <summary>另一个应用(<c>LyleClip.TestTarget</c>)的遥控:它有自己的窗口、文本框与剪贴板持有人窗口。</summary>
+internal sealed class TargetApp : IDisposable
+{
+    private readonly string _directory;
+    private readonly Process _process;
+
+    private TargetApp(string directory, Process process)
+    {
+        _directory = directory;
+        _process = process;
+    }
+
+    public nint Window => (nint)long.Parse(File.ReadAllText(Path.Combine(_directory, "ready.txt")), CultureInfo.InvariantCulture);
+
+    public int ProcessId => _process.Id;
+
+    /// <summary>目标应用的可执行文件名(小写),即采集到的来源应用标识。</summary>
+    public static string ExecutableName => "lyleclip.testtarget.exe";
+
+    /// <summary>目标应用文本框里现在的内容。</summary>
+    public string Text => Read("text.txt");
+
+    public static async Task<TargetApp> StartAsync()
+    {
+        var directory = Path.Combine(Path.GetTempPath(), $"lyleclip-target-{Guid.NewGuid():N}");
+        Directory.CreateDirectory(directory);
+        // 测试项目与目标项目并排构建:同一配置、同一目标框架
+        var executable = AppContext.BaseDirectory.Replace("LyleClip.Platform.Tests", "LyleClip.TestTarget", StringComparison.Ordinal) + "LyleClip.TestTarget.exe";
+        var process = Process.Start(new ProcessStartInfo(executable, $"\"{directory}\"") { UseShellExecute = false })
+            ?? throw new InvalidOperationException("The test target did not start");
+        var target = new TargetApp(directory, process);
+        await UiThread.WaitUntilAsync(() => File.Exists(Path.Combine(directory, "ready.txt")), "the test target to open its window", 20_000);
+        return target;
+    }
+
+    /// <summary>发出命令并等对方执行完;返回命令的结果文本,对方执行失败则抛出。</summary>
+    public async Task<string> SendAsync(string command, string argument = "")
+    {
+        var acknowledgement = Path.Combine(_directory, "ack.txt");
+        File.Delete(acknowledgement);
+        var staging = Path.Combine(_directory, "cmd.tmp");
+        File.WriteAllText(staging, $"{command}\n{argument}");
+        File.Move(staging, Path.Combine(_directory, "cmd.txt"), overwrite: true);
+        await UiThread.WaitUntilAsync(() => Read("ack.txt") == command, $"the test target to run '{command}'");
+        var result = Read("result.txt");
+        return result.StartsWith("error:", StringComparison.Ordinal) ? throw new InvalidOperationException($"The test target failed '{command}': {result}") : result;
+    }
+
+    /// <summary>目标应用以普通应用的视角读到的剪贴板,按键值返回(图片以 <c>宽x高;first=B,G,R,A;last=...</c> 描述)。</summary>
+    public async Task<IReadOnlyDictionary<string, string>> DescribeClipboardAsync() =>
+        (await SendAsync("describe-clipboard")).Split('\n').Select(line => line.Split('=', 2)).ToDictionary(parts => parts[0], parts => parts[1]);
+
+    public void Dispose()
+    {
+        if (!_process.HasExited) _process.Kill();
+        _process.WaitForExit();
+        _process.Dispose();
+        try
+        {
+            Directory.Delete(_directory, recursive: true);
+        }
+        catch (IOException)
+        {
+            // 临时目录残留不影响结果
+        }
+    }
+
+    private string Read(string name)
+    {
+        try
+        {
+            return File.ReadAllText(Path.Combine(_directory, name));
+        }
+        catch (IOException)
+        {
+            return "";
+        }
+    }
+}
