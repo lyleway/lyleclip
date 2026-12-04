@@ -30,7 +30,7 @@ public class PasteServiceTests
                 _panel.Hide();
             });
             Service.ManualPasteNeeded += () => ManualPasteRequests++;
-            Log.Sink = Logged.Add;
+            Log.Sink = Mark;
         }
 
         public TargetApp Target { get; }
@@ -44,6 +44,8 @@ public class PasteServiceTests
         public PasteService Service { get; }
 
         public MessageWindow Owner => _window;
+
+        public FakePanel Panel => _panel;
 
         public int Dismissals { get; private set; }
 
@@ -69,7 +71,10 @@ public class PasteServiceTests
         {
             Foreground.Capture();
             await _panel.ShowAsync();
+            Mark("panel is in front");
         }
+
+        public void Mark(string message) => Logged.Add($"{DateTime.UtcNow:mm:ss.fff} {message}");
 
         public async Task WaitForTargetTextAsync(string expected)
         {
@@ -80,7 +85,11 @@ public class PasteServiceTests
             catch (Xunit.Sdk.XunitException failure)
             {
                 // 没粘进去时,当时谁在前台、程序自己记了什么错误,是定位问题所需要的全部线索
-                throw new InvalidOperationException($"{failure.Message}\nTarget text: '{Target.Text}'\nForeground: {Desktop.Describe(Desktop.Foreground)}\nLog: {string.Join(" / ", Logged)}", failure);
+                var journal = await Target.SendAsync("describe-journal");
+                throw new InvalidOperationException(
+                    $"{failure.Message}\nTarget text: '{Target.Text}'\nForeground: {Desktop.Describe(Desktop.Foreground)}\nPanel: {Desktop.Describe(Panel.Handle)}"
+                    + $"\nMessage window: {Desktop.Describe(Owner.Handle)}\nTracker target: {Desktop.Describe(Foreground.Target)}\nTarget window: {Desktop.Describe(Target.Window)}"
+                    + $"\nTest log: {string.Join(" | ", Logged)}\nTarget journal: {journal}", failure);
             }
         }
 
@@ -108,6 +117,7 @@ public class PasteServiceTests
         var item = rig.Save("pasted text");
         await rig.OpenPanelAsync();
 
+        rig.Mark("pasting");
         rig.Service.Paste([item], PasteMode.Original);
 
         await rig.WaitForTargetTextAsync("pasted text");
@@ -148,9 +158,11 @@ public class PasteServiceTests
         var second = rig.Save("two");
 
         await rig.OpenPanelAsync();
+        rig.Mark("pasting the first");
         rig.Service.Paste([first], PasteMode.Original);
         await rig.WaitForTargetTextAsync("one");
         await rig.OpenPanelAsync();
+        rig.Mark("pasting the second");
         rig.Service.Paste([second], PasteMode.Original);
 
         await rig.WaitForTargetTextAsync("onetwo");

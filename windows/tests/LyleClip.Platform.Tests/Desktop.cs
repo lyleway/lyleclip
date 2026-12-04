@@ -18,6 +18,12 @@ internal static partial class Desktop
     [return: MarshalAs(UnmanagedType.Bool)]
     private static partial bool GetWindowRect(nint window, out Rect rect);
 
+    [LibraryImport("user32.dll", EntryPoint = "GetWindowLongPtrW")]
+    private static partial nint GetWindowLongPtr(nint window, int index);
+
+    [LibraryImport("user32.dll")]
+    private static partial nint GetParent(nint window);
+
     public static (int Left, int Top, int Width, int Height) Bounds(nint window)
     {
         GetWindowRect(window, out var rect);
@@ -36,7 +42,8 @@ internal static partial class Desktop
         var handle = new HWND(window);
         var className = new string(text[..PInvoke.GetClassName(handle, text)]);
         var title = new string(text[..PInvoke.GetWindowText(handle, text)]);
-        return $"{className} '{title}' of {WindowOwner.Identity(handle)?.Id ?? "an unknown process"}";
+        const int Style = -16;
+        return $"0x{window:X} {className} '{title}' of {WindowOwner.Identity(handle)?.Id ?? "an unknown process"}, visible={PInvoke.IsWindowVisible(handle)}, style=0x{GetWindowLongPtr(window, Style):X}, parent=0x{GetParent(window):X}";
     }
 
     /// <summary>

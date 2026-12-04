@@ -68,13 +68,16 @@ public class ForegroundTrackerTests
     {
         using var tracker = new ForegroundTracker();
         using var target = await TargetApp.StartAsync();
+        using var panel = new FakePanel();
         await Desktop.BringToFrontAsync(target.Window);
         tracker.Capture();
         Assert.Equal(target.Window, tracker.Target);
+        // 目标关闭后前台会落到别的应用身上,追踪器会把它当作新的目标;
+        // 让本进程的窗口占着前台,才能单独观察"已关闭的窗口被忘记"
+        await panel.ShowAsync();
 
         target.Dispose();
 
-        // 进程结束后系统销毁它的窗口还要一点时间
         await UiThread.WaitUntilAsync(() => tracker.Target == 0, "the closed window to be forgotten");
         Assert.False(await tracker.RestoreAsync());
         Assert.False(tracker.IsTargetIsolatedFromInput);

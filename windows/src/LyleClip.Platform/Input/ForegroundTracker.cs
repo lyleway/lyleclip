@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using LyleClip.Core;
 using Windows.Win32;
 using Windows.Win32.Foundation;
 using Windows.Win32.UI.Accessibility;
@@ -57,11 +58,15 @@ public sealed class ForegroundTracker : IDisposable
         var target = _lastApplicationWindow;
         if (!PInvoke.IsWindow(target)) return false;
         // 调用时本程序应当还持有前台(面板尚未收起):系统只允许前台窗口把前台交给别的窗口
-        PInvoke.SetForegroundWindow(target);
+        var accepted = PInvoke.SetForegroundWindow(target);
         var deadline = Stopwatch.StartNew();
         while (PInvoke.GetForegroundWindow() != target)
         {
-            if (deadline.Elapsed > RestoreTimeout) return false;
+            if (deadline.Elapsed > RestoreTimeout)
+            {
+                Log.Error($"The system did not bring {Describe(target)} to the front (request accepted: {(bool)accepted}); the foreground is {Describe(PInvoke.GetForegroundWindow())}");
+                return false;
+            }
             await Task.Delay(RestorePollMs);
         }
         await Task.Delay(SettleMs);
@@ -76,6 +81,14 @@ public sealed class ForegroundTracker : IDisposable
     private void Remember(HWND window)
     {
         if (IsApplicationWindow(window)) _lastApplicationWindow = window;
+    }
+
+    /// <summary>窗口类名与所属程序:足以在日志里看出是哪一类窗口,又不记下可能含隐私的标题。</summary>
+    private static string Describe(HWND window)
+    {
+        Span<char> name = stackalloc char[64];
+        var className = new string(name[..PInvoke.GetClassName(window, name)]);
+        return $"{className} of {WindowOwner.Identity(window)?.Id ?? "an unknown program"}";
     }
 
     private static bool IsApplicationWindow(HWND window)

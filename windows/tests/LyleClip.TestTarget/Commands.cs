@@ -38,6 +38,8 @@ internal static class Commands
                 break;
             case "describe-clipboard":
                 return Describe();
+            case "describe-journal":
+                return Journal.Text;
         }
         return "";
     }

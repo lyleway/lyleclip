@@ -20,6 +20,7 @@ internal static class App
         var directory = args[0];
         var box = new TextBox { AcceptsReturn = true, FontSize = 20 };
         var window = new Window { Title = "LyleClip test target", Width = 500, Height = 300, Left = 500, Top = 60, Content = box };
+        Journal.Attach(window, box);
         window.Loaded += (_, _) =>
         {
             window.Activate();
