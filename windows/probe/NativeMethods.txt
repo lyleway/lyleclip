@@ -29,3 +29,5 @@ GetCurrentThreadId
 AllowSetForegroundWindow
 IsWindowVisible
 RtlGetVersion
+GetWindowText
+GetClassName

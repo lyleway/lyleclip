@@ -196,6 +196,30 @@ internal static partial class Program
 
     // ---- 热键呼出面板 → 回到原应用 → 模拟粘贴:产品的完整路径 ----
 
+    private static string Describe(HWND window)
+    {
+        if (window.IsNull) return "none";
+        Span<char> title = stackalloc char[128];
+        Span<char> cls = stackalloc char[128];
+        var titleLength = PInvoke.GetWindowText(window, title);
+        var classLength = PInvoke.GetClassName(window, cls);
+        uint processId = 0;
+        unsafe
+        {
+            PInvoke.GetWindowThreadProcessId(window, &processId);
+        }
+        string process;
+        try
+        {
+            process = Process.GetProcessById((int)processId).ProcessName;
+        }
+        catch (ArgumentException)
+        {
+            process = "?";
+        }
+        return $"{(nint)window}:{process}:{new string(cls[..classLength])}:'{new string(title[..titleLength])}'";
+    }
+
     private static string ForceForeground(HWND window)
     {
         // 没有人操作的 CI 机器上,前台锁会拒绝普通调用;按一下 Alt 是业界通行的绕过方式
@@ -209,15 +233,23 @@ internal static partial class Program
     {
         var targetWindow = new HWND((nint)target.Hwnd);
         var targetForeground = ForceForeground(targetWindow);
+        var trace = new List<string> { $"target={Describe(targetWindow)}", $"afterForce={Describe(PInvoke.GetForegroundWindow())}" };
 
-        var panelBox = new System.Windows.Controls.TextBox { FontSize = 20 };
-        var panel = new Window { Width = 420, Height = 200, Left = 60, Top = 60, Topmost = true, Content = panelBox, ShowActivated = true };
+        // 与产品的面板同形:无边框、逐像素透明、圆角边框里放一个文本框
+        var panelBox = new System.Windows.Controls.TextBox { FontSize = 20, Margin = new Thickness(20) };
+        var panel = new Window
+        {
+            Width = 420, Height = 200, Left = 60, Top = 60, Topmost = true, ShowActivated = true,
+            WindowStyle = WindowStyle.None, AllowsTransparency = true, Background = Brushes.Transparent, ShowInTaskbar = false,
+            Content = new Border { CornerRadius = new CornerRadius(14), Background = Brushes.White, Margin = new Thickness(12), Child = panelBox },
+        };
         HWND previous = default;
         HWND panelWindow = default;
         IntPtr Hook(IntPtr hwnd, int message, IntPtr wParam, IntPtr lParam, ref bool handled)
         {
             if (message != (int)PInvoke.WM_HOTKEY) return IntPtr.Zero;
             previous = PInvoke.GetForegroundWindow();
+            trace.Add($"atHotkey={Describe(previous)}");
             panel.Show();
             panelWindow = new HWND(new WindowInteropHelper(panel).Handle);
             panel.Activate();
@@ -229,17 +261,35 @@ internal static partial class Program
         var message = new HWND(source.Handle);
         var modifiers = HOT_KEY_MODIFIERS.MOD_CONTROL | HOT_KEY_MODIFIERS.MOD_ALT | HOT_KEY_MODIFIERS.MOD_SHIFT | HOT_KEY_MODIFIERS.MOD_NOREPEAT;
         var registered = PInvoke.RegisterHotKey(message, 2, modifiers, (uint)VIRTUAL_KEY.VK_F10);
-        Chord(VIRTUAL_KEY.VK_CONTROL, VIRTUAL_KEY.VK_MENU, VIRTUAL_KEY.VK_SHIFT, VIRTUAL_KEY.VK_F10);
-        var panelForeground = PumpUntil(() => !panelWindow.IsNull && PInvoke.GetForegroundWindow() == panelWindow, TimeSpan.FromSeconds(3));
-        var panelFocus = panelBox.IsKeyboardFocused;
-        TypeText("abc");
-        PumpUntil(() => panelBox.Text.Length >= 3, TimeSpan.FromSeconds(2));
-        var typed = panelBox.Text;
 
-        panel.Hide();
-        PInvoke.SetForegroundWindow(previous);
-        var restoredPlain = PumpUntil(() => PInvoke.GetForegroundWindow() == previous, TimeSpan.FromSeconds(2));
-        var restoredTrick = restoredPlain ? "n/a" : ForceForeground(previous);
+        // 同一个面板连续呼出两次:第一次含 XAML 解析与 JIT,第二次是日常手感
+        var latencies = new List<long>();
+        var panelForeground = true;
+        var panelFocus = true;
+        var restoredPlain = true;
+        var restoredTrick = "n/a";
+        for (var round = 0; round < 2; round++)
+        {
+            panelWindow = default;
+            trace.Add($"beforeChord{round}={Describe(PInvoke.GetForegroundWindow())}");
+            var clock = Stopwatch.StartNew();
+            Chord(VIRTUAL_KEY.VK_CONTROL, VIRTUAL_KEY.VK_MENU, VIRTUAL_KEY.VK_SHIFT, VIRTUAL_KEY.VK_F10);
+            panelForeground &= PumpUntil(() => !panelWindow.IsNull && PInvoke.GetForegroundWindow() == panelWindow, TimeSpan.FromSeconds(3));
+            latencies.Add(clock.ElapsedMilliseconds);
+            panelFocus &= panelBox.IsKeyboardFocused;
+            trace.Add($"afterPanel{round}={Describe(PInvoke.GetForegroundWindow())}");
+            panelBox.Clear();
+            TypeText("abc");
+            PumpUntil(() => panelBox.Text.Length >= 3, TimeSpan.FromSeconds(2));
+
+            panel.Hide();
+            PInvoke.SetForegroundWindow(previous);
+            var restored = PumpUntil(() => PInvoke.GetForegroundWindow() == previous, TimeSpan.FromSeconds(2));
+            restoredPlain &= restored;
+            if (!restored) restoredTrick = ForceForeground(previous);
+            trace.Add($"afterRestore{round}={Describe(PInvoke.GetForegroundWindow())}");
+        }
+        var typed = panelBox.Text;
         PInvoke.UnregisterHotKey(message, 2);
 
         SetClipboardText("pasted-into-target");
@@ -247,8 +297,8 @@ internal static partial class Program
         var pasted = PumpUntil(() => target.ReadText().Contains("pasted-into-target"), TimeSpan.FromSeconds(3));
         panel.Close();
         return $"hotkeyRegistered={(bool)registered} targetForeground={targetForeground} previousIsTarget={previous == targetWindow} " +
-               $"panelForeground={panelForeground} panelKeyboardFocus={panelFocus} typed='{typed}' " +
-               $"restoredPlain={restoredPlain} restoredTrick={restoredTrick} pastedIntoTarget={pasted} targetText='{target.ReadText()}'";
+               $"panelForeground={panelForeground} panelKeyboardFocus={panelFocus} typed='{typed}' latenciesMs=[{string.Join(",", latencies)}] " +
+               $"restoredPlain={restoredPlain} restoredTrick={restoredTrick} pastedIntoTarget={pasted} targetText='{target.ReadText()}' trace=[{string.Join(" | ", trace)}]";
     }
 
     private static void TypeText(string text)
