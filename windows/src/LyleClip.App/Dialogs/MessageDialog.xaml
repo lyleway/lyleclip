@@ -5,6 +5,7 @@
         xmlns:p="clr-namespace:LyleClip.Presentation;assembly=LyleClip.Presentation"
         Title="{x:Static p:Strings.AppName}"
         Width="440"
+        WindowStartupLocation="CenterScreen"
         Style="{StaticResource FormWindow}">
   <StackPanel Margin="24,22,24,20">
     <TextBlock x:Name="Heading" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap" />

@@ -3,6 +3,7 @@ using LyleClip.App.Panel;
 using LyleClip.App.Preview;
 using LyleClip.Core.Clips;
 using LyleClip.Core.Settings;
+using LyleClip.DesktopKit;
 using LyleClip.Platform.Input;
 
 namespace LyleClip.App.Tests;
@@ -69,7 +70,7 @@ public class PanelRenderTests
             scenario.Model.IsPreviewing = true;
             await Wpf.IdleAsync();
             var bubble = Application.Current.Windows.OfType<PreviewWindow>().Single();
-            Assert.True(bubble.IsVisible, $"The preview of a {kind} clip is not on screen");
+            await UiThread.WaitUntilAsync(() => bubble.IsVisible, $"the preview of a {kind} clip to be on screen");
             Shots.Save($"preview-{kind.ToString().ToLowerInvariant()}-{Shots.Theme(dark)}", bubble);
         }
     });

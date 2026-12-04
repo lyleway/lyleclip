@@ -5,6 +5,7 @@ DeleteDC
 DeleteObject
 GetClassName
 GetDC
+GetDoubleClickTime
 GetForegroundWindow
 GetWindowText
 GetWindowThreadProcessId
@@ -12,4 +13,5 @@ IsWindowVisible
 ReleaseDC
 SelectObject
 SendInput
+SetCursorPos
 SetForegroundWindow

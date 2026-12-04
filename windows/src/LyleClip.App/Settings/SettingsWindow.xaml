@@ -6,6 +6,7 @@
         xmlns:s="clr-namespace:LyleClip.App.Settings"
         Title="{x:Static p:Strings.SettingsTitle}"
         Width="620"
+        WindowStartupLocation="CenterScreen"
         Style="{StaticResource FormWindow}">
 
   <!-- 窗口高度随当前页的内容变化,与 macOS 版一致;内容过高时由各页自己的滚动条接管 -->

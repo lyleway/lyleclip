@@ -49,8 +49,35 @@ public partial class ResourceTests
         Assert.True(missing.Count == 0, $"Resources are referenced but never defined:{Environment.NewLine}{string.Join(Environment.NewLine, missing)}");
     });
 
+    /// <summary>
+    /// 样式、画刷这类资源在第一次被取用时才真正创建,写错的属性名(比如给 Setter 指定了一个不是依赖属性的属性)
+    /// 要到那时才报错,而且只有用到它的窗口会崩。这里把每一项都取一遍。
+    /// </summary>
+    [Fact]
+    public Task EveryResourceCanBeCreated() => Wpf.RunAsync(() =>
+    {
+        var failures = new List<string>();
+        foreach (var (name, dictionary) in new[] { ("Palette.Light", LoadPalette("Light")), ("Palette.Dark", LoadPalette("Dark")), ("Styles", Load("Styles")) })
+        {
+            foreach (var key in dictionary.Keys.Cast<object>())
+            {
+                try
+                {
+                    Assert.NotNull(dictionary[key]);
+                }
+                catch (Exception error)
+                {
+                    failures.Add($"{name}: {key}: {(error.InnerException ?? error).Message}");
+                }
+            }
+        }
+        Assert.True(failures.Count == 0, string.Join(Environment.NewLine, failures));
+    });
+
+    private static ResourceDictionary Load(string name) => new() { Source = new Uri($"/LyleClip;component/Theming/{name}.xaml", UriKind.Relative) };
+
     private static ResourceDictionary LoadPalette(string name) =>
-        new() { Source = new Uri($"/LyleClip;component/Theming/Palette.{name}.xaml", UriKind.Relative) };
+        Load($"Palette.{name}");
 
     /// <summary>键与值的类型:换了主题,每个键仍要是同一种资源(颜色还是画刷),引用它的地方才不会出错。</summary>
     private static string[] Describe(ResourceDictionary palette) =>

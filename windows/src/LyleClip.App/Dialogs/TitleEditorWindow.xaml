@@ -6,6 +6,7 @@
                 xmlns:d="clr-namespace:LyleClip.App.Dialogs"
                 Title="{x:Static p:Strings.EditorTitle}"
                 Width="400"
+                WindowStartupLocation="CenterScreen"
                 Style="{StaticResource FormWindow}">
   <StackPanel Margin="20">
     <TextBox x:Name="Input" Padding="8,6" />

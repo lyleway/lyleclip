@@ -6,6 +6,7 @@
         xmlns:i="clr-namespace:LyleClip.App.Imaging"
         Title="{x:Static p:Strings.AppName}"
         Width="520"
+        WindowStartupLocation="CenterScreen"
         Style="{StaticResource FormWindow}">
   <StackPanel Margin="32,28">
     <Image Width="84" Height="84" Source="{x:Static i:AppLogo.Image}" RenderOptions.BitmapScalingMode="HighQuality" />

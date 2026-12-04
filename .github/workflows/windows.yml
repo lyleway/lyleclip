@@ -45,7 +45,8 @@ jobs:
         env:
           LYLECLIP_MEASUREMENTS: ${{ runner.temp }}\measurements.txt
           LYLECLIP_SHOTS: ${{ runner.temp }}\shots
-        run: dotnet test --solution LyleClip.slnx -c Release --no-build
+        # 测试进程逐个运行:界面、剪贴板、热键与前台窗口都是整个桌面共享的,两个进程同时测会互相抢走焦点
+        run: dotnet test --solution LyleClip.slnx -c Release --no-build --max-parallel-test-modules 1
 
       - name: Upload measurements
         if: always()

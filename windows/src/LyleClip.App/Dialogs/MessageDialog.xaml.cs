@@ -10,6 +10,7 @@ internal sealed partial class MessageDialog : Window
     {
         InitializeComponent();
         Owner = owner;
+        if (owner is not null) WindowStartupLocation = WindowStartupLocation.CenterOwner;
         ShowInTaskbar = owner is null;
         Heading.Text = heading;
         Body.Text = body ?? "";

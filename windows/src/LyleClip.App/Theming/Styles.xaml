@@ -124,7 +124,6 @@
     <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
     <Setter Property="ResizeMode" Value="NoResize" />
     <Setter Property="SizeToContent" Value="Height" />
-    <Setter Property="WindowStartupLocation" Value="CenterScreen" />
     <Setter Property="UseLayoutRounding" Value="True" />
   </Style>
 

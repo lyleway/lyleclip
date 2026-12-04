@@ -1,0 +1,186 @@
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Interop;
+using LyleClip.App.Controls;
+using LyleClip.App.Dialogs;
+using LyleClip.App.Settings;
+using LyleClip.Core.Settings;
+using LyleClip.DesktopKit;
+using LyleClip.Presentation;
+
+namespace LyleClip.App.Tests;
+
+/// <summary>设置窗口里的每一种控件都拨动一遍:开关、下拉框、快捷键录制、忽略规则、清空历史的确认、备份。</summary>
+public class SettingsInteractionTests
+{
+    private const int Shortcuts = 1;
+    private const int Exclusions = 2;
+    private const int Storage = 3;
+
+    [Fact]
+    public Task SwitchesWriteTheSettingsImmediately() => Wpf.RunAsync(async () =>
+    {
+        using var scenario = new Scenario();
+        var window = await OpenAsync(scenario, new SettingsActions());
+        var before = scenario.Settings.Current;
+
+        foreach (var text in new[] { Strings.GeneralShowTrayIcon, Strings.GeneralAutoPaste, Strings.GeneralPlainTextByDefault, Strings.GeneralMoveToTop, Strings.GeneralPlaySound })
+        {
+            await Ui.ClickAsync(window.CheckBoxLabeled(text));
+        }
+
+        var after = scenario.Settings.Current;
+        Assert.Equal(!before.ShowsTrayIcon, after.ShowsTrayIcon);
+        Assert.Equal(!before.AutoPaste, after.AutoPaste);
+        Assert.Equal(!before.PlainTextByDefault, after.PlainTextByDefault);
+        Assert.Equal(!before.MoveToTopAfterPasting, after.MoveToTopAfterPasting);
+        Assert.Equal(!before.PlaysSoundOnCopy, after.PlaysSoundOnCopy);
+    });
+
+    [Fact]
+    public Task DropDownsWriteTheSettingsImmediately() => Wpf.RunAsync(async () =>
+    {
+        using var scenario = new Scenario();
+        var window = await OpenAsync(scenario, new SettingsActions());
+
+        await window.ComboOf(Strings.GeneralListStyle).SelectAsync(ListStyle.Compact);
+        await window.ComboOf(Strings.GeneralPanelPosition).SelectAsync(PanelPlacement.Left);
+        await window.ComboOf(Strings.GeneralLanguage).SelectAsync(AppLanguage.SimplifiedChinese);
+
+        var settings = scenario.Settings.Current;
+        Assert.Equal(ListStyle.Compact, settings.ListStyle);
+        Assert.Equal(PanelPlacement.Left, settings.Placement);
+        Assert.Equal(AppLanguage.SimplifiedChinese, settings.Language);
+    });
+
+    [Fact]
+    public Task AFailedLaunchAtLoginChangeWarnsAndPutsTheSwitchBack() => Wpf.RunAsync(async () =>
+    {
+        using var scenario = new Scenario();
+        var window = await OpenAsync(scenario, new SettingsActions { TrySetLaunchAtLogin = _ => false });
+        var box = window.CheckBoxLabeled(Strings.GeneralLaunchAtLogin);
+        Assert.DoesNotContain(Strings.GeneralLaunchAtLoginFailed, window.Texts());
+
+        await Ui.ClickAsync(box);
+
+        Assert.Contains(Strings.GeneralLaunchAtLoginFailed, window.Texts());
+        Assert.False(box.IsChecked, "the switch must show the real state again");
+    });
+
+    [Fact]
+    public Task RecordingAShortcutStoresTheChordThatWasPressed() => Wpf.RunAsync(async () =>
+    {
+        using var scenario = new Scenario();
+        var window = await OpenAsync(scenario, new SettingsActions(), Shortcuts);
+        await Desktop.BringToFrontAsync(new WindowInteropHelper(window).Handle);
+        var box = window.Descendants<ShortcutBox>().Single(candidate => candidate.Field?.Slot == HotKeySlot.Panel);
+
+        var (x, y) = Ui.CenterOnScreen(box);
+        Pointer.Click(x, y);
+        await UiThread.WaitUntilAsync(() => box.Field!.IsRecording, "the shortcut box to start recording");
+        Assert.Equal(Strings.ShortcutTypePrompt, box.Content);
+
+        Desktop.Chord(VirtualKey.Control, VirtualKey.Alt, VirtualKey.K);
+        var expected = new HotKeySpec((uint)VirtualKey.K, HotKeyModifiers.Control | HotKeyModifiers.Alt);
+        await UiThread.WaitUntilAsync(() => scenario.Settings.Current.HotKey == expected, "the recorded chord to be stored");
+        Assert.False(box.Field!.IsRecording);
+        Assert.Equal(HotKeyDisplay.Format(expected), box.Content);
+    });
+
+    [Fact]
+    public Task EscapeStopsRecordingAndKeepsTheShortcut() => Wpf.RunAsync(async () =>
+    {
+        using var scenario = new Scenario();
+        var window = await OpenAsync(scenario, new SettingsActions(), Shortcuts);
+        await Desktop.BringToFrontAsync(new WindowInteropHelper(window).Handle);
+        var box = window.Descendants<ShortcutBox>().Single(candidate => candidate.Field?.Slot == HotKeySlot.Panel);
+        var before = scenario.Settings.Current.HotKey;
+
+        var (x, y) = Ui.CenterOnScreen(box);
+        Pointer.Click(x, y);
+        await UiThread.WaitUntilAsync(() => box.Field!.IsRecording, "the shortcut box to start recording");
+        Desktop.Chord(VirtualKey.Escape);
+
+        await UiThread.WaitUntilAsync(() => !box.Field!.IsRecording, "Escape to stop the recording");
+        Assert.Equal(before, scenario.Settings.Current.HotKey);
+        Assert.True(window.IsVisible, "Escape while recording must not close the window");
+    });
+
+    [Fact]
+    public Task AFormatCanBeAddedAndRemoved() => Wpf.RunAsync(async () =>
+    {
+        using var scenario = new Scenario();
+        var window = await OpenAsync(scenario, new SettingsActions(), Exclusions);
+        var section = window.Exclusions.Formats;
+
+        section.Input.Text = "MyCustomFormat";
+        await Wpf.IdleAsync();
+        await Ui.ClickAsync(section.AddButton);
+
+        Assert.Contains("MyCustomFormat", scenario.Settings.Current.Exclusion.ClipboardFormats);
+        Assert.Equal("", section.Input.Text);
+        Assert.Contains("MyCustomFormat", section.Texts());
+
+        await Ui.ClickAsync(section.Descendants<Button>().Single(button => button.Tag as string == "MyCustomFormat"));
+        Assert.DoesNotContain("MyCustomFormat", scenario.Settings.Current.Exclusion.ClipboardFormats);
+    });
+
+    [Fact]
+    public Task AnInvalidPatternIsFlaggedAndCannotBeAdded() => Wpf.RunAsync(async () =>
+    {
+        using var scenario = new Scenario();
+        var window = await OpenAsync(scenario, new SettingsActions(), Exclusions);
+        var section = window.Exclusions.Patterns;
+        Assert.NotEqual(Visibility.Visible, section.InvalidText.Visibility);
+
+        section.Input.Text = "[unclosed";
+        await Wpf.IdleAsync();
+        Assert.Equal(Visibility.Visible, section.InvalidText.Visibility);
+        Assert.False(section.AddButton.IsEnabled);
+
+        section.Input.Text = @"^\d{16}$";
+        await Wpf.IdleAsync();
+        Assert.NotEqual(Visibility.Visible, section.InvalidText.Visibility);
+        Assert.True(section.AddButton.IsEnabled);
+    });
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public Task ClearingTheHistoryNeedsConfirmation(bool confirm) => Wpf.RunAsync(async () =>
+    {
+        using var scenario = new Scenario();
+        var cleared = 0;
+        var window = await OpenAsync(scenario, new SettingsActions { ClearHistory = () => cleared++ }, Storage);
+
+        // 对话框是模态的:按下按钮的调用要等对话框关闭才结束,而点击经由消息队列异步送达,这里的 await 回来时对话框已经在屏幕上
+        await Ui.ClickAsync(window.ButtonLabeled(Strings.StorageClearHistory));
+        var dialog = Application.Current.Windows.OfType<MessageDialog>().Single();
+        Assert.Equal(0, cleared);
+
+        await Ui.ClickAsync(confirm ? dialog.ConfirmButton : dialog.CancelButton);
+
+        Assert.Equal(confirm ? 1 : 0, cleared);
+    });
+
+    [Fact]
+    public Task ExportingABackupShowsTheResult() => Wpf.RunAsync(async () =>
+    {
+        using var scenario = new Scenario();
+        var actions = new SettingsActions { ExportBackup = _ => Task.FromResult<TransferOutcome?>(new TransferOutcome.Exported(8)) };
+        var window = await OpenAsync(scenario, actions, Storage);
+
+        await Ui.ClickAsync(window.ButtonLabeled(Strings.StorageExportBackup));
+
+        await UiThread.WaitUntilAsync(() => window.Texts().Contains(UiText.Exported(8)), "the result of the export to be shown");
+    });
+
+    private static async Task<SettingsWindow> OpenAsync(Scenario scenario, SettingsActions actions, int page = 0)
+    {
+        var window = new SettingsWindow(new SettingsViewModel(scenario.Settings, actions), scenario.Icons);
+        await Wpf.ShowAsync(window);
+        window.Tabs.SelectedIndex = page;
+        await Wpf.IdleAsync();
+        return window;
+    }
+}

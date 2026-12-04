@@ -5,6 +5,7 @@
                 xmlns:p="clr-namespace:LyleClip.Presentation;assembly=LyleClip.Presentation"
                 xmlns:d="clr-namespace:LyleClip.App.Dialogs"
                 Width="580"
+                WindowStartupLocation="CenterScreen"
                 Style="{StaticResource FormWindow}">
   <Grid Margin="20">
     <Grid.RowDefinitions>
