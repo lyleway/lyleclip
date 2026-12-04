@@ -7,7 +7,7 @@ namespace LyleClip.Platform;
 public delegate bool MessageHandler(nuint wParam, nint lParam);
 
 /// <summary>
-/// 不可见、只收消息的窗口,承接全局热键与剪贴板变化通知。它必须在界面线程创建,并随应用一直存在:
+/// 不可见的窗口,承接全局热键、剪贴板变化与托盘图标的消息。它必须在界面线程创建,并随应用一直存在:
 /// 热键和剪贴板监听都绑定在这个窗口的句柄上。
 /// </summary>
 public sealed class MessageWindow : IDisposable
@@ -18,19 +18,29 @@ public sealed class MessageWindow : IDisposable
     /// <summary>WS_EX_NOACTIVATE:窗口永远不会被激活。</summary>
     private const int NoActivate = 0x0800_0000;
 
+    /// <summary>WS_EX_TOOLWINDOW:不出现在任务栏与 Alt+Tab 里。</summary>
+    private const int ToolWindow = 0x80;
+
+    /// <summary>WS_POPUP:不带标题栏和边框;没有 WS_VISIBLE,窗口始终不可见。</summary>
+    private const int Popup = unchecked((int)0x8000_0000);
+
     private readonly HwndSource _source;
     private readonly Dictionary<uint, MessageHandler> _handlers = [];
 
     /// <param name="name">窗口名,只用于调试时辨认。</param>
-    public MessageWindow(string name)
+    /// <param name="receivesBroadcasts">
+    /// 系统向所有顶层窗口广播的消息(任务栏重建、系统设置变化)不会送到只收消息的窗口,
+    /// 需要这些广播时窗口必须是不可见的顶层窗口。
+    /// </param>
+    public MessageWindow(string name, bool receivesBroadcasts = false)
     {
         // WPF 默认的窗口样式带 WS_VISIBLE | WS_OVERLAPPEDWINDOW:这样的窗口即使挂在 HWND_MESSAGE 下也能成为前台窗口,
         // 面板收起后系统会把键盘焦点交给它,用户的应用就拿不回焦点。样式清零并禁止激活,它就只是个收消息的壳
         _source = new HwndSource(new HwndSourceParameters(name)
         {
-            ParentWindow = MessageOnlyParent,
-            WindowStyle = 0,
-            ExtendedWindowStyle = NoActivate,
+            ParentWindow = receivesBroadcasts ? 0 : MessageOnlyParent,
+            WindowStyle = receivesBroadcasts ? Popup : 0,
+            ExtendedWindowStyle = receivesBroadcasts ? NoActivate | ToolWindow : NoActivate,
         });
         _source.AddHook(Dispatch);
     }

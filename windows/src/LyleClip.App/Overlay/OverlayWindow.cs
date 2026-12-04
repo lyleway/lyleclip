@@ -1,0 +1,73 @@
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Interop;
+using System.Windows.Media;
+using System.Windows.Media.Effects;
+using LyleClip.Core;
+using LyleClip.Platform.Shell;
+using LyleClip.Presentation;
+
+namespace LyleClip.App.Overlay;
+
+/// <summary>
+/// 浮在其他窗口之上、不抢焦点的透明窗口,预览气泡与提示条共用。位置与大小以物理像素计算并设置;
+/// 阴影画在窗口里(窗口比内容每边大出一圈 <see cref="ShadowInset"/>),而不是交给系统,阴影才与内容的形状一致。
+/// </summary>
+internal abstract class OverlayWindow : Window
+{
+    public const double ShadowInset = PreviewLayout.ShadowInset;
+
+    private const double ShadowBlur = 24;
+
+    protected OverlayWindow()
+    {
+        WindowStyle = WindowStyle.None;
+        AllowsTransparency = true;
+        Background = Brushes.Transparent;
+        ResizeMode = ResizeMode.NoResize;
+        ShowInTaskbar = false;
+        ShowActivated = false;
+        Topmost = true;
+        Focusable = false;
+        // 位置与大小由 ShowAt 直接设置;WPF 自己按内容定大小会与之打架
+        SizeToContent = SizeToContent.Manual;
+        Layout.Margin = new Thickness(ShadowInset);
+        Content = Layout;
+    }
+
+    /// <summary>窗口内容的根:子类把内容放进来,四周的阴影边距已经留好。</summary>
+    protected Grid Layout { get; } = new();
+
+    protected static DropShadowEffect CreateShadow(double opacity) => new()
+    {
+        BlurRadius = ShadowBlur,
+        ShadowDepth = 4,
+        Direction = 270,
+        Opacity = opacity,
+        Color = Colors.Black,
+    };
+
+    protected override void OnSourceInitialized(EventArgs e)
+    {
+        base.OnSourceInitialized(e);
+        WindowStyles.MakeNonActivating(new WindowInteropHelper(this).Handle);
+    }
+
+    /// <summary>内容(含阴影边距)按指定缩放比例换算成物理像素的尺寸。</summary>
+    protected (int Width, int Height) MeasurePixels(double scale)
+    {
+        Layout.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+        return (PanelGeometry.Pixels(Layout.DesiredSize.Width, scale), PanelGeometry.Pixels(Layout.DesiredSize.Height, scale));
+    }
+
+    /// <summary>把窗口摆到指定位置并显示。没有显示过的窗口先摆好再显示,免得在别处闪一下。</summary>
+    protected void ShowAt(PixelRect frame)
+    {
+        var handle = new WindowInteropHelper(this).EnsureHandle();
+        WindowPlacement.Place(handle, frame);
+        if (IsVisible) return;
+        Show();
+        // 窗口第一次显示时 WPF 会按自己的算法重设大小,再摆一次才是想要的位置
+        WindowPlacement.Place(handle, frame);
+    }
+}

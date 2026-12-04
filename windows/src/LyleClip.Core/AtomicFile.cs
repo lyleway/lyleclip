@@ -1,7 +1,7 @@
 namespace LyleClip.Core;
 
 /// <summary>先写临时文件再改名:写到一半失败或断电,目标文件要么是旧的完整内容,要么是新的完整内容,不会残缺。</summary>
-internal static class AtomicFile
+public static class AtomicFile
 {
     public static void WriteAllBytes(string path, byte[] data) => Write(path, staging => File.WriteAllBytes(staging, data));
 

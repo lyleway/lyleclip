@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>LyleClip</AssemblyName>
+    <RootNamespace>LyleClip.App</RootNamespace>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\AppIcon.ico</ApplicationIcon>
+    <!-- ThemeMode(跟随系统明暗的 Fluent 主题)在 .NET 10 里仍标为实验性 -->
+    <NoWarn>$(NoWarn);WPF0001</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- WPF 项目的隐式引用里没有这几个命名空间(为避免与 System.Windows 下的同名类型冲突) -->
+    <Using Include="System.IO" />
+    <Using Include="System.Threading" />
+    <Using Include="System.Threading.Tasks" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- 入口点是 Program.Main(要先判断有没有实例在运行再创建应用),所以 App.xaml 不作为应用程序定义,按普通 XAML 页编译 -->
+    <ApplicationDefinition Remove="App.xaml" />
+    <Page Include="App.xaml" />
+    <Resource Include="Assets\AppIcon.ico" />
+    <!-- 托盘图标要按系统给的尺寸从文件里取,所以随程序以文件形式发布 -->
+    <Content Include="Assets\TrayPaused.ico" Link="TrayPaused.ico" CopyToOutputDirectory="PreserveNewest" />
+    <ProjectReference Include="..\LyleClip.Core\LyleClip.Core.csproj" />
+    <ProjectReference Include="..\LyleClip.Platform\LyleClip.Platform.csproj" />
+    <ProjectReference Include="..\LyleClip.Presentation\LyleClip.Presentation.csproj" />
+    <InternalsVisibleTo Include="LyleClip.App.Tests" />
+  </ItemGroup>
+
+</Project>

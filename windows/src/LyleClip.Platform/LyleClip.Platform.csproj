@@ -5,6 +5,8 @@
     <RootNamespace>LyleClip.Platform</RootNamespace>
     <UseWPF>true</UseWPF>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <!-- 托盘图标、文件信息这类结构体的封装方式随位数不同;只发布 64 位版本(x64 与 arm64 的布局相同),按 x64 生成即可 -->
+    <CsWin32PlatformTarget>x64</CsWin32PlatformTarget>
   </PropertyGroup>
 
   <ItemGroup>

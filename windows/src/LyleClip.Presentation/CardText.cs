@@ -16,6 +16,13 @@ public static class CardText
             : local.ToString("yyyy/M/d", CultureInfo.InvariantCulture);
     }
 
+    /// <summary>
+    /// 卡片只显示开头一小段:交给文本控件排版的字符数因此有上限,不随条目的长短变化。
+    /// 截断点不会落在代理对中间(那会显示成乱码)。
+    /// </summary>
+    public static string Excerpt(string text, int limit) =>
+        text.Length <= limit ? text : text[..(char.IsHighSurrogate(text[limit - 1]) ? limit - 1 : limit)];
+
     /// <summary>文件条目的内容是换行分隔的路径。卡片上只放第一个文件名,其余折成 "+N"。</summary>
     public static string FileSummary(string paths)
     {

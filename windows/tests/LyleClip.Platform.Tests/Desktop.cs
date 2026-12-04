@@ -32,6 +32,22 @@ internal static partial class Desktop
     [LibraryImport("user32.dll")]
     private static partial nint GetParent(nint window);
 
+    [LibraryImport("user32.dll", EntryPoint = "SendMessageW")]
+    private static partial nint SendMessage(nint window, uint message, nuint wParam, nint lParam);
+
+    [LibraryImport("user32.dll", EntryPoint = "PostMessageW")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static partial bool PostMessage(nint window, uint message, nuint wParam, nint lParam);
+
+    /// <summary>HWND_BROADCAST:消息发给所有顶层窗口。</summary>
+    private const nint Everyone = 0xFFFF;
+
+    /// <summary>同步向窗口发消息:返回时对方已处理完。</summary>
+    public static nint Send(nint window, uint message, nuint wParam = 0, nint lParam = 0) => SendMessage(window, message, wParam, lParam);
+
+    /// <summary>向所有顶层窗口广播(异步投递,不会被无响应的窗口卡住)。</summary>
+    public static void Broadcast(uint message) => PostMessage(Everyone, message, 0, 0);
+
     public static (int Left, int Top, int Width, int Height) Bounds(nint window)
     {
         GetWindowRect(window, out var rect);

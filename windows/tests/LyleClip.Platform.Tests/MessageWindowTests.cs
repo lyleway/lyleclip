@@ -5,12 +5,14 @@ namespace LyleClip.Platform.Tests;
 
 public class MessageWindowTests
 {
-    [Fact]
-    public Task TheWindowCannotTakeTheForegroundWhenAPanelStepsAside() => UiThread.RunAsync(async () =>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public Task TheWindowCannotTakeTheForegroundWhenAPanelStepsAside(bool receivesBroadcasts) => UiThread.RunAsync(async () =>
     {
         using var target = await TargetApp.StartAsync();
         await Desktop.BringToFrontAsync(target.Window);
-        using var window = new MessageWindow("LyleClip.Tests.Silent");
+        using var window = new MessageWindow("LyleClip.Tests.Silent", receivesBroadcasts);
         using var panel = new FakePanel();
         await panel.ShowAsync();
 
@@ -20,10 +22,12 @@ public class MessageWindowTests
         await UiThread.AssertStaysAsync(() => Desktop.Foreground == window.Handle, "the invisible window must never become the foreground window");
     });
 
-    [Fact]
-    public Task TheWindowIsNeitherVisibleNorActivatable() => UiThread.RunAsync(() =>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public Task TheWindowIsNeitherVisibleNorActivatable(bool receivesBroadcasts) => UiThread.RunAsync(() =>
     {
-        using var window = new MessageWindow("LyleClip.Tests.Silent");
+        using var window = new MessageWindow("LyleClip.Tests.Silent", receivesBroadcasts);
 
         var (style, extendedStyle) = Desktop.Styles(window.Handle);
 
@@ -32,4 +36,45 @@ public class MessageWindowTests
         Assert.False(PInvoke.IsWindowVisible(new HWND(window.Handle)));
         return Task.CompletedTask;
     });
+
+    [Fact]
+    public Task BroadcastsReachOnlyTheTopLevelWindow() => UiThread.RunAsync(async () =>
+    {
+        var message = PInvoke.RegisterWindowMessage("LyleClip.Tests.Broadcast");
+        using var messageOnly = new MessageWindow("LyleClip.Tests.MessageOnly");
+        using var topLevel = new MessageWindow("LyleClip.Tests.TopLevel", receivesBroadcasts: true);
+        var reached = new List<string>();
+        messageOnly.Subscribe(message, (_, _) => Track(reached, "message-only"));
+        topLevel.Subscribe(message, (_, _) => Track(reached, "top-level"));
+
+        Desktop.Broadcast(message);
+
+        await UiThread.WaitUntilAsync(() => reached.Contains("top-level"), "the top-level window to receive the broadcast");
+        await UiThread.AssertStaysAsync(() => reached.Contains("message-only"), "a message-only window must not receive broadcasts");
+    });
+
+    [Fact]
+    public Task AMessageIsDeliveredToItsHandlerAndUnknownMessagesAreLeftAlone() => UiThread.RunAsync(() =>
+    {
+        var message = PInvoke.RegisterWindowMessage("LyleClip.Tests.Direct");
+        using var window = new MessageWindow("LyleClip.Tests.Direct");
+        (nuint wParam, nint lParam)? received = null;
+        window.Subscribe(message, (wParam, lParam) =>
+        {
+            received = (wParam, lParam);
+            return true;
+        });
+
+        Desktop.Send(window.Handle, message, 7, 9);
+        Desktop.Send(window.Handle, PInvoke.RegisterWindowMessage("LyleClip.Tests.Other"), 1, 1);
+
+        Assert.Equal(((nuint)7, (nint)9), received);
+        return Task.CompletedTask;
+    });
+
+    private static bool Track(List<string> reached, string window)
+    {
+        reached.Add(window);
+        return true;
+    }
 }

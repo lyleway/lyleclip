@@ -1,3 +1,4 @@
+using LyleClip.Core;
 using LyleClip.Platform.Shell;
 
 namespace LyleClip.Platform.Tests;

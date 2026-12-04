@@ -47,6 +47,13 @@ internal sealed class FakePanel : IDisposable
         await Desktop.BringToFrontAsync(Handle);
     }
 
+    /// <summary>显示但不激活:前台仍是别的窗口,用来验证"夺取前台"的行为。</summary>
+    public void ShowWithoutActivating()
+    {
+        _window.ShowActivated = false;
+        _window.Show();
+    }
+
     public void Hide() => _window.Hide();
 
     public void Dispose() => _window.Close();

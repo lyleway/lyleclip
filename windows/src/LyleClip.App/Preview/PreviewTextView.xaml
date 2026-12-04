@@ -1,0 +1,24 @@
+<ItemsControl x:Class="LyleClip.App.Preview.PreviewTextView"
+        x:ClassModifier="internal"
+              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+              Focusable="False"
+              VirtualizingPanel.IsVirtualizing="True"
+              VirtualizingPanel.VirtualizationMode="Recycling"
+              VirtualizingPanel.ScrollUnit="Pixel">
+
+  <!-- 只读的长文本:按段落虚拟化,只排版滚动到的部分 -->
+  <ItemsControl.Template>
+    <ControlTemplate TargetType="ItemsControl">
+      <ScrollViewer x:Name="PART_Scroller" Focusable="False" CanContentScroll="True" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+        <ItemsPresenter />
+      </ScrollViewer>
+    </ControlTemplate>
+  </ItemsControl.Template>
+
+  <ItemsControl.ItemsPanel>
+    <ItemsPanelTemplate>
+      <VirtualizingStackPanel />
+    </ItemsPanelTemplate>
+  </ItemsControl.ItemsPanel>
+</ItemsControl>

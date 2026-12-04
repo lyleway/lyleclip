@@ -16,6 +16,9 @@ internal static class WindowOwner
     /// <summary>读文件版本信息要访问磁盘,同一个程序只查一次。</summary>
     private static readonly ConcurrentDictionary<string, AppIdentity> Identities = new(StringComparer.OrdinalIgnoreCase);
 
+    /// <summary>应用标识对应的程序文件:图标要从程序文件里取,而界面与数据库里只有标识。</summary>
+    private static readonly ConcurrentDictionary<string, string> Paths = new(StringComparer.Ordinal);
+
     private static readonly Lazy<bool> SelfIsElevated = new(() => IsElevated(PInvoke.GetCurrentProcessId()));
 
     public static uint ProcessId(HWND window)
@@ -33,8 +36,14 @@ internal static class WindowOwner
     {
         if (window.IsNull) return null;
         var path = ExecutablePath(ProcessId(window));
-        return path is null ? null : Identities.GetOrAdd(path, known => new AppIdentity(Path.GetFileName(known).ToLowerInvariant(), FriendlyName(known)));
+        if (path is null) return null;
+        var identity = Identities.GetOrAdd(path, known => new AppIdentity(Path.GetFileName(known).ToLowerInvariant(), FriendlyName(known)));
+        Paths[identity.Id] = path;
+        return identity;
     }
+
+    /// <summary>本次运行中见过的应用的程序文件路径;没见过时为 null。</summary>
+    public static string? PathOf(string appId) => Paths.GetValueOrDefault(appId);
 
     /// <summary>
     /// 目标窗口的进程权限比本程序高时,系统会悄悄丢弃本程序合成的按键(界面特权隔离),

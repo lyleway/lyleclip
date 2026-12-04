@@ -83,4 +83,21 @@ public sealed class PathTextTests
     [InlineData("plain", "plain")]
     [InlineData("", "")]
     public void FileNameIsTheLastSegment(string path, string expected) => Assert.Equal(expected, PathText.FileName(path));
+
+    [Fact]
+    public void AnExcerptKeepsShortTextAndCutsLongTextAtTheLimit()
+    {
+        Assert.Equal("abc", CardText.Excerpt("abc", 3));
+        Assert.Equal("ab", CardText.Excerpt("abcdef", 2));
+        Assert.Equal("", CardText.Excerpt("", 5));
+    }
+
+    [Fact]
+    public void AnExcerptNeverEndsInTheMiddleOfAnEmoji()
+    {
+        // 😀 占两个 UTF-16 单元:从中间切开会留下半个字符,界面里显示成乱码
+        const string text = "ab😀cd";
+        Assert.Equal("ab", CardText.Excerpt(text, 3));
+        Assert.Equal("ab😀", CardText.Excerpt(text, 4));
+    }
 }

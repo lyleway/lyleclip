@@ -1,0 +1,32 @@
+<UserControl x:Class="LyleClip.App.Panel.PanelFooter"
+        x:ClassModifier="internal"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:p="clr-namespace:LyleClip.Presentation;assembly=LyleClip.Presentation"
+             Focusable="False">
+
+  <!-- 页脚:更多选项菜单 + 居中的状态。顶部一条细分隔线 -->
+  <Grid Height="30">
+    <Border Height="1" VerticalAlignment="Top" Background="{DynamicResource Divider}" />
+    <Grid Margin="14,0">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="Auto" />
+        <ColumnDefinition Width="*" />
+        <!-- 与左侧按钮大致等宽,让状态文字在整条页脚里居中 -->
+        <ColumnDefinition Width="24" />
+      </Grid.ColumnDefinitions>
+
+      <Button x:Name="MenuButton" Style="{StaticResource FlatButton}" Width="24" Height="22" VerticalAlignment="Center"
+              ToolTip="{x:Static p:Strings.PanelMoreOptions}" AutomationProperties.Name="{x:Static p:Strings.PanelMoreOptions}" Click="OnMenuClick">
+        <TextBlock x:Name="MenuGlyph" Style="{StaticResource IconGlyph}" FontSize="12" />
+      </Button>
+
+      <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+        <TextBlock x:Name="Status" FontSize="10" />
+        <Button x:Name="UndoLink" Style="{StaticResource FlatButton}" Margin="6,0,0,0" Padding="4,1" Cursor="Hand" Click="OnUndoClick">
+          <TextBlock Text="{x:Static p:Strings.Undo}" FontSize="10" Foreground="{DynamicResource AccentBrush}" Margin="4,1" />
+        </Button>
+      </StackPanel>
+    </Grid>
+  </Grid>
+</UserControl>

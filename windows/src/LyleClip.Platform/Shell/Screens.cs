@@ -1,20 +1,12 @@
+using System.Drawing;
+using System.Runtime.InteropServices;
+using LyleClip.Core;
 using Windows.Win32;
 using Windows.Win32.Foundation;
 using Windows.Win32.Graphics.Gdi;
 using Windows.Win32.UI.HiDpi;
 
 namespace LyleClip.Platform.Shell;
-
-/// <summary>物理像素坐标的矩形。</summary>
-public readonly record struct PixelRect(int Left, int Top, int Right, int Bottom)
-{
-    public int Width => Right - Left;
-
-    public int Height => Bottom - Top;
-}
-
-/// <summary>鼠标所在的显示器:可用区域(去掉任务栏)、缩放比例与鼠标位置,均为物理像素。</summary>
-public readonly record struct CursorScreen(PixelRect WorkArea, double Scale, int CursorX, int CursorY);
 
 public static class Screens
 {
@@ -27,11 +19,23 @@ public static class Screens
     public static CursorScreen UnderCursor()
     {
         PInvoke.GetCursorPos(out var cursor);
-        var monitor = PInvoke.MonitorFromPoint(cursor, MONITOR_FROM_FLAGS.MONITOR_DEFAULTTONEAREST);
-        var info = new MONITORINFO { cbSize = (uint)System.Runtime.InteropServices.Marshal.SizeOf<MONITORINFO>() };
+        return new CursorScreen(Area(PInvoke.MonitorFromPoint(cursor, MONITOR_FROM_FLAGS.MONITOR_DEFAULTTONEAREST)), cursor.X, cursor.Y);
+    }
+
+    /// <summary>包含指定屏幕坐标(物理像素)的显示器。托盘图标的点击位置、键盘唤出菜单时的位置都不一定在鼠标所在的屏幕上。</summary>
+    public static ScreenArea At(int x, int y) =>
+        Area(PInvoke.MonitorFromPoint(new Point(x, y), MONITOR_FROM_FLAGS.MONITOR_DEFAULTTONEAREST));
+
+    /// <summary>窗口所在的显示器。预览气泡跟着面板走,而面板落下之后鼠标可能已经移到了别的显示器。</summary>
+    public static ScreenArea Containing(nint window) =>
+        Area(PInvoke.MonitorFromWindow(new HWND(window), MONITOR_FROM_FLAGS.MONITOR_DEFAULTTONEAREST));
+
+    private static ScreenArea Area(HMONITOR monitor)
+    {
+        var info = new MONITORINFO { cbSize = (uint)Marshal.SizeOf<MONITORINFO>() };
         PInvoke.GetMonitorInfo(monitor, ref info);
         var work = new PixelRect(info.rcWork.left, info.rcWork.top, info.rcWork.right, info.rcWork.bottom);
         var scale = PInvoke.GetDpiForMonitor(monitor, MONITOR_DPI_TYPE.MDT_EFFECTIVE_DPI, out var dpiX, out _).Succeeded ? dpiX / DefaultDpi : 1;
-        return new CursorScreen(work, scale, cursor.X, cursor.Y);
+        return new ScreenArea(work, scale);
     }
 }

@@ -1,5 +1,6 @@
 <Solution>
   <Folder Name="/src/">
+    <Project Path="src/LyleClip.App/LyleClip.App.csproj" />
     <Project Path="src/LyleClip.Core/LyleClip.Core.csproj" />
     <Project Path="src/LyleClip.Platform/LyleClip.Platform.csproj" />
     <Project Path="src/LyleClip.Presentation/LyleClip.Presentation.csproj" />
