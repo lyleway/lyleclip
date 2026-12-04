@@ -8,6 +8,7 @@ internal sealed class TargetApp : IDisposable
 {
     private readonly string _directory;
     private readonly Process _process;
+    private bool _isDisposed;
 
     private TargetApp(string directory, Process process)
     {
@@ -57,6 +58,8 @@ internal sealed class TargetApp : IDisposable
 
     public void Dispose()
     {
+        if (_isDisposed) return;
+        _isDisposed = true;
         if (!_process.HasExited) _process.Kill();
         _process.WaitForExit();
         _process.Dispose();
@@ -74,7 +77,10 @@ internal sealed class TargetApp : IDisposable
     {
         try
         {
-            return File.ReadAllText(Path.Combine(_directory, name));
+            // 允许对方在读取期间用改名的方式替换文件
+            using var stream = new FileStream(Path.Combine(_directory, name), FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+            using var reader = new StreamReader(stream);
+            return reader.ReadToEnd();
         }
         catch (IOException)
         {

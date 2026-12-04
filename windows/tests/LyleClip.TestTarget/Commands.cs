@@ -18,6 +18,9 @@ internal static class Commands
             case "copy-text":
                 Set(new DataObject(DataFormats.UnicodeText, argument));
                 break;
+            case "copy-text-flushed":
+                Set(new DataObject(DataFormats.UnicodeText, argument), flush: true);
+                break;
             case "copy-rich":
                 Set(Rich(argument));
                 break;
@@ -121,14 +124,17 @@ internal static class Commands
         return data;
     }
 
-    /// <summary>剪贴板可能被别的程序短暂占用,重试几次。</summary>
-    private static void Set(DataObject data)
+    /// <summary>
+    /// 剪贴板可能被别的程序短暂占用,重试几次。<paramref name="flush"/> 为 true 时把数据整体刷新到系统剪贴板,
+    /// 效果是一次复制触发两次剪贴板变化(设置一次、刷新一次),不少应用就是这样工作的;默认按需提供数据,一次变化。
+    /// </summary>
+    private static void Set(DataObject data, bool flush = false)
     {
         for (var attempt = 0; ; attempt++)
         {
             try
             {
-                System.Windows.Clipboard.SetDataObject(data, copy: true);
+                System.Windows.Clipboard.SetDataObject(data, copy: flush);
                 return;
             }
             catch (COMException) when (attempt < 20)

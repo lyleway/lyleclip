@@ -70,7 +70,8 @@ public class SingleInstanceTests
         using var instance = SingleInstance.TryAcquire(name)!;
         var received = Collect(instance);
 
-        Assert.True(await SingleInstance.SendAsync(name, new string('x', 10_000)));
+        // 监听端读够长度就放弃了这个客户端,写入端因此可能收到管道已断开:是否送达不重要,重要的是只处理被截断的部分
+        _ = await SingleInstance.SendAsync(name, new string('x', 10_000));
 
         await UiThread.WaitUntilAsync(() => Snapshot(received).Length == 1, "the command to arrive");
         Assert.Equal(64, Snapshot(received)[0].Length);

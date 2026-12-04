@@ -49,10 +49,10 @@ internal static class TestImages
 
     public static void AssertPixel(byte[] expected, byte[] bgra, int index, int tolerance = 0)
     {
-        for (var channel = 0; channel < 4; channel++)
-        {
-            Assert.InRange(bgra[index * 4 + channel], expected[channel] - tolerance, expected[channel] + tolerance);
-        }
+        var matches = Enumerable.Range(0, 4).All(channel => Math.Abs(bgra[index * 4 + channel] - expected[channel]) <= tolerance);
+        Assert.True(
+            matches,
+            $"pixel {index}: expected BGRA {Convert.ToHexString(expected)} (±{tolerance}) but the image is {Convert.ToHexString(bgra)}");
     }
 
     private static byte[] Encode(BitmapEncoder encoder, int width, int height, byte[] bgra)

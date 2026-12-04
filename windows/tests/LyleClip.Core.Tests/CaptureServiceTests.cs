@@ -8,6 +8,7 @@ namespace LyleClip.Core.Tests;
 public sealed class CaptureServiceTests : IDisposable
 {
     private readonly TestWorkspace _space = new();
+    private readonly ManualClock _clock = new(DateTimeOffset.UtcNow);
 
     public void Dispose() => _space.Dispose();
 
@@ -15,7 +16,7 @@ public sealed class CaptureServiceTests : IDisposable
     {
         var store = _space.Store();
         var settings = new SettingsStore(Path.Combine(_space.Directory, "settings.json"));
-        return (new CaptureService(store, settings), store, settings);
+        return (new CaptureService(store, settings, _clock), store, settings);
     }
 
     [Fact]
@@ -76,12 +77,59 @@ public sealed class CaptureServiceTests : IDisposable
     }
 
     [Fact]
-    public void CopyingTheSameContentAgainDoesNotAddAnEntry()
+    public void CopyingTheSameContentAgainLaterDoesNotAddAnEntryButMovesItToTheTop()
     {
         var (service, store, _) = Create();
         service.Capture(new ClipboardSnapshot { Text = "again" });
-        service.Capture(new ClipboardSnapshot { Text = "  again\n" });
+        service.Capture(new ClipboardSnapshot { Text = "other" });
+        _clock.Advance(TimeSpan.FromSeconds(5));
+
+        Assert.NotNull(service.Capture(new ClipboardSnapshot { Text = "  again\n" }));
+
+        Assert.Equal(["again", "other"], All(store).Select(item => item.Preview.Trim()));
+    }
+
+    [Fact]
+    public void AnEchoOfTheSameCopyIsNeitherSavedNorAnnouncedAgain()
+    {
+        var (service, store, _) = Create();
+        var announced = 0;
+        service.Captured += _ => announced++;
+
+        Assert.NotNull(service.Capture(new ClipboardSnapshot { Text = "copied once" }));
+        _clock.Advance(TimeSpan.FromMilliseconds(200));
+        Assert.Null(service.Capture(new ClipboardSnapshot { Text = "copied once", SourceName = "refreshed by the system" }));
+
+        Assert.Equal(1, announced);
         Assert.Single(All(store));
+    }
+
+    [Fact]
+    public void TheSameContentIsCapturedAgainOnceTheEchoWindowHasPassed()
+    {
+        var (service, _, _) = Create();
+        var announced = 0;
+        service.Captured += _ => announced++;
+
+        service.Capture(new ClipboardSnapshot { Text = "repeat" });
+        _clock.Advance(TimeSpan.FromSeconds(2));
+        service.Capture(new ClipboardSnapshot { Text = "repeat" });
+
+        Assert.Equal(2, announced);
+    }
+
+    [Fact]
+    public void ADifferentCopyInBetweenMeansItIsNotAnEcho()
+    {
+        var (service, _, _) = Create();
+        var announced = 0;
+        service.Captured += _ => announced++;
+
+        service.Capture(new ClipboardSnapshot { Text = "first" });
+        service.Capture(new ClipboardSnapshot { Text = "second" });
+        service.Capture(new ClipboardSnapshot { Text = "first" });
+
+        Assert.Equal(3, announced);
     }
 
     [Fact]

@@ -61,11 +61,24 @@ internal static class App
         }
     }
 
-    /// <summary>先写临时文件再改名,读取方不会读到写了一半的内容。</summary>
+    /// <summary>
+    /// 先写临时文件再改名,读取方不会读到写了一半的内容。对方可能恰好正打开着旧文件,改名会被拒绝,稍等重试。
+    /// </summary>
     private static void Publish(string path, string content)
     {
         var staging = path + ".tmp";
         File.WriteAllText(staging, content);
-        File.Move(staging, path, overwrite: true);
+        for (var attempt = 0; ; attempt++)
+        {
+            try
+            {
+                File.Move(staging, path, overwrite: true);
+                return;
+            }
+            catch (Exception exception) when ((exception is IOException or UnauthorizedAccessException) && attempt < 40)
+            {
+                Thread.Sleep(5);
+            }
+        }
     }
 }

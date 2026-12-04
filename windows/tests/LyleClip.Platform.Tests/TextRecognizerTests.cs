@@ -89,6 +89,8 @@ public sealed class TextRecognizerTests : IDisposable
         RequireOcr();
         var recognizer = new TextRecognizer();
         var path = RenderText("Memory check 2024", 3000, 2000);
+        GC.Collect();
+        var cold = Process.GetCurrentProcess().PrivateMemorySize64;
         await recognizer.RecognizeAsync(path);
         GC.Collect();
         var before = Process.GetCurrentProcess().PrivateMemorySize64;
@@ -105,7 +107,8 @@ public sealed class TextRecognizerTests : IDisposable
         GC.Collect();
         var after = Process.GetCurrentProcess().PrivateMemorySize64;
         Measurements.Record("ocr.3000x2000.msPerImage", (timer.ElapsedMilliseconds / 20.0).ToString("F0", CultureInfo.InvariantCulture));
-        Measurements.Record("ocr.privateMemoryBeforeMB", (before / 1_048_576).ToString(CultureInfo.InvariantCulture));
+        Measurements.Record("ocr.privateMemoryBeforeFirstImageMB", (cold / 1_048_576).ToString(CultureInfo.InvariantCulture));
+        Measurements.Record("ocr.privateMemoryAfterFirstImageMB", (before / 1_048_576).ToString(CultureInfo.InvariantCulture));
         Measurements.Record("ocr.privateMemoryPeakMB", (peak / 1_048_576).ToString(CultureInfo.InvariantCulture));
         Measurements.Record("ocr.privateMemoryAfterMB", (after / 1_048_576).ToString(CultureInfo.InvariantCulture));
         // 20 张之后内存没有随图片数持续增长:允许的余量是几百 MB 的引擎缓存,而不是每张图泄漏一份
