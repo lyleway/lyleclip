@@ -18,6 +18,14 @@ internal static partial class Desktop
     [return: MarshalAs(UnmanagedType.Bool)]
     private static partial bool GetWindowRect(nint window, out Rect rect);
 
+    [LibraryImport("user32.dll", EntryPoint = "SystemParametersInfoW")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static partial bool SystemParametersInfo(uint action, uint parameter, nint value, uint flags);
+
+    [LibraryImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static partial bool GetGUIThreadInfo(uint thread, ref GuiThreadInfo info);
+
     [LibraryImport("user32.dll", EntryPoint = "GetWindowLongPtrW")]
     private static partial nint GetWindowLongPtr(nint window, int index);
 
@@ -30,9 +38,25 @@ internal static partial class Desktop
         return (rect.Left, rect.Top, rect.Right - rect.Left, rect.Bottom - rect.Top);
     }
 
+    /// <summary>
+    /// 把"前台锁"的时限设为 0:没有人在操作的机器上,系统默认拒绝后台进程切换前台。
+    /// 只作用于当前登录会话,不写入用户配置。
+    /// </summary>
+    static Desktop() => SystemParametersInfo(SetForegroundLockTimeout, 0, 0, SendChange);
+
     public static nint Foreground => PInvoke.GetForegroundWindow();
 
+    /// <summary>前台线程的输入状态:激活窗口、焦点窗口、是否处在菜单模式。</summary>
+    public static string DescribeInput()
+    {
+        var info = new GuiThreadInfo { Size = (uint)Marshal.SizeOf<GuiThreadInfo>() };
+        return GetGUIThreadInfo(0, ref info) ? $"active=0x{info.Active:X}, focus=0x{info.Focus:X}, flags=0x{info.Flags:X}" : "unavailable";
+    }
+
     public static nint Taskbar => FindWindow("Shell_TrayWnd", null);
+
+    /// <summary>窗口的样式位与扩展样式位。</summary>
+    public static (long Style, long ExtendedStyle) Styles(nint window) => (GetWindowLongPtr(window, -16), GetWindowLongPtr(window, -20));
 
     /// <summary>窗口的类名、标题与所属进程,用在失败信息里说明"当时前台是谁"。</summary>
     public static string Describe(nint window)
@@ -47,16 +71,24 @@ internal static partial class Desktop
     }
 
     /// <summary>
-    /// 没有人在操作的机器上,系统的前台锁会拒绝普通的切换请求;先按一下 Alt 是业界通行的绕过方式。
-    /// 产品代码不需要它:产品总是在用户刚刚操作过(热键、点击)之后才切换前台。
+    /// 请求系统把前台交给窗口。前台锁时限已清零,通常一次就成功;仍被拒绝时,先按一下 Alt 再请求是业界通行的绕过方式
+    /// (它会让前台应用进入菜单模式,所以不作为首选)。产品代码不需要它:产品总是在用户刚刚操作过(热键、点击)之后才切换前台。
     /// </summary>
     public static async Task BringToFrontAsync(nint window)
     {
-        const byte Alt = (byte)VIRTUAL_KEY.VK_MENU;
-        keybd_event(Alt, 0, 0, 0);
-        keybd_event(Alt, 0, (uint)KEYBD_EVENT_FLAGS.KEYEVENTF_KEYUP, 0);
         PInvoke.SetForegroundWindow(new HWND(window));
-        await UiThread.WaitUntilAsync(() => Foreground == window, "the window to become the foreground window");
+        try
+        {
+            await UiThread.WaitUntilAsync(() => Foreground == window, "the window to become the foreground window", 500);
+        }
+        catch (Xunit.Sdk.XunitException)
+        {
+            const byte Alt = (byte)VIRTUAL_KEY.VK_MENU;
+            keybd_event(Alt, 0, 0, 0);
+            keybd_event(Alt, 0, (uint)KEYBD_EVENT_FLAGS.KEYEVENTF_KEYUP, 0);
+            PInvoke.SetForegroundWindow(new HWND(window));
+            await UiThread.WaitUntilAsync(() => Foreground == window, "the window to become the foreground window");
+        }
     }
 
     /// <summary>按下所有键再倒序松开,和用户按组合键一样。</summary>
@@ -86,6 +118,23 @@ internal static partial class Desktop
             ki = new KEYBDINPUT { wVk = key, dwFlags = up ? KEYBD_EVENT_FLAGS.KEYEVENTF_KEYUP : 0 },
         },
     };
+
+    private const uint SetForegroundLockTimeout = 0x2001;
+    private const uint SendChange = 0x2;
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct GuiThreadInfo
+    {
+        public uint Size;
+        public uint Flags;
+        public nint Active;
+        public nint Focus;
+        public nint Capture;
+        public nint MenuOwner;
+        public nint MoveSize;
+        public nint Caret;
+        public Rect CaretRect;
+    }
 
     [StructLayout(LayoutKind.Sequential)]
     internal struct Rect

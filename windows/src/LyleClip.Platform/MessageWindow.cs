@@ -15,12 +15,23 @@ public sealed class MessageWindow : IDisposable
     /// <summary>HWND_MESSAGE:作为父窗口时,窗口只参与消息收发,不出现在任何窗口枚举里。</summary>
     private static readonly nint MessageOnlyParent = new(-3);
 
+    /// <summary>WS_EX_NOACTIVATE:窗口永远不会被激活。</summary>
+    private const int NoActivate = 0x0800_0000;
+
     private readonly HwndSource _source;
     private readonly Dictionary<uint, MessageHandler> _handlers = [];
 
-    public MessageWindow(string className)
+    /// <param name="name">窗口名,只用于调试时辨认。</param>
+    public MessageWindow(string name)
     {
-        _source = new HwndSource(new HwndSourceParameters(className) { ParentWindow = MessageOnlyParent });
+        // WPF 默认的窗口样式带 WS_VISIBLE | WS_OVERLAPPEDWINDOW:这样的窗口即使挂在 HWND_MESSAGE 下也能成为前台窗口,
+        // 面板收起后系统会把键盘焦点交给它,用户的应用就拿不回焦点。样式清零并禁止激活,它就只是个收消息的壳
+        _source = new HwndSource(new HwndSourceParameters(name)
+        {
+            ParentWindow = MessageOnlyParent,
+            WindowStyle = 0,
+            ExtendedWindowStyle = NoActivate,
+        });
         _source.AddHook(Dispatch);
     }
 

@@ -1,8 +1,10 @@
 using System.Diagnostics;
+using System.Runtime.InteropServices;
 using LyleClip.Core;
 using Windows.Win32;
 using Windows.Win32.Foundation;
 using Windows.Win32.UI.Accessibility;
+using Windows.Win32.UI.WindowsAndMessaging;
 
 namespace LyleClip.Platform.Input;
 
@@ -52,7 +54,10 @@ public sealed class ForegroundTracker : IDisposable
     /// </summary>
     public bool IsTargetIsolatedFromInput => Target != 0 && WindowOwner.IsIsolatedFromInput(_lastApplicationWindow);
 
-    /// <summary>把前台交还给目标窗口并等它生效。目标不存在或系统没有切换时为 false。</summary>
+    /// <summary>
+    /// 把前台交还给目标窗口,并等到键盘焦点确实落在别的应用里:按键只会送给有键盘焦点的窗口,
+    /// 焦点还在本程序(面板、消息窗口)时发出去,粘贴会落进自己的窗口。目标不存在或系统没有切换时为 false。
+    /// </summary>
     public async Task<bool> RestoreAsync()
     {
         var target = _lastApplicationWindow;
@@ -60,12 +65,17 @@ public sealed class ForegroundTracker : IDisposable
         // 调用时本程序应当还持有前台(面板尚未收起):系统只允许前台窗口把前台交给别的窗口
         var accepted = PInvoke.SetForegroundWindow(target);
         var deadline = Stopwatch.StartNew();
-        while (PInvoke.GetForegroundWindow() != target)
+        while (!HasKeyboardFocusElsewhere(target))
         {
             if (deadline.Elapsed > RestoreTimeout)
             {
-                Log.Error($"The system did not bring {Describe(target)} to the front (request accepted: {(bool)accepted}); the foreground is {Describe(PInvoke.GetForegroundWindow())}");
-                return false;
+                // 个别窗口没有焦点控件却在前台,按键照样送得到
+                var isForeground = PInvoke.GetForegroundWindow() == target;
+                if (!isForeground)
+                {
+                    Log.Error($"The system did not bring {Describe(target)} to the front (request accepted: {(bool)accepted}); the foreground is {Describe(PInvoke.GetForegroundWindow())}");
+                }
+                return isForeground;
             }
             await Task.Delay(RestorePollMs);
         }
@@ -81,6 +91,15 @@ public sealed class ForegroundTracker : IDisposable
     private void Remember(HWND window)
     {
         if (IsApplicationWindow(window)) _lastApplicationWindow = window;
+    }
+
+    /// <summary>目标在前台,且它的线程已经有了键盘焦点窗口,焦点窗口不属于本程序。</summary>
+    private static bool HasKeyboardFocusElsewhere(HWND target)
+    {
+        if (PInvoke.GetForegroundWindow() != target) return false;
+        var info = new GUITHREADINFO { cbSize = (uint)Marshal.SizeOf<GUITHREADINFO>() };
+        var thread = PInvoke.GetWindowThreadProcessId(target, out _);
+        return PInvoke.GetGUIThreadInfo(thread, ref info) && !info.hwndFocus.IsNull && WindowOwner.ProcessId(info.hwndFocus) != PInvoke.GetCurrentProcessId();
     }
 
     /// <summary>窗口类名与所属程序:足以在日志里看出是哪一类窗口,又不记下可能含隐私的标题。</summary>

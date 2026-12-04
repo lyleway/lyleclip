@@ -58,6 +58,24 @@ public class ClipboardImagesTests
     }
 
     [Fact]
+    public void ADibV5MadeByWindowsFromAWpfImageDecodesWithTheRightColors()
+    {
+        var png = ClipboardImages.DibToPng(ClipboardSamples.WpfImageDibV5);
+
+        var (width, height, bgra) = TestImages.Decode(Assert.IsType<byte[]>(png));
+
+        // 上下两行都是 红 红 蓝 蓝
+        Assert.Equal((4, 2), (width, height));
+        foreach (var row in new[] { 0, 4 })
+        {
+            TestImages.AssertPixel(TestImages.Red, bgra, row);
+            TestImages.AssertPixel(TestImages.Red, bgra, row + 1);
+            TestImages.AssertPixel(TestImages.Blue, bgra, row + 2);
+            TestImages.AssertPixel(TestImages.Blue, bgra, row + 3);
+        }
+    }
+
+    [Fact]
     public void ADibV5RoundTripKeepsOrientationColorsAndTransparency()
     {
         byte[] translucent = [0, 0, 255, 128];

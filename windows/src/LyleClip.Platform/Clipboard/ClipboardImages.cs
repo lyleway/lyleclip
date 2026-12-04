@@ -3,6 +3,7 @@ using System.Runtime.InteropServices;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using LyleClip.Core;
+using LyleClip.Core.Clips;
 
 namespace LyleClip.Platform.Clipboard;
 
@@ -17,7 +18,6 @@ internal static class ClipboardImages
     private const long MaxDibBytes = 256_000_000;
 
     private static readonly byte[] PngSignature = [0x89, (byte)'P', (byte)'N', (byte)'G', 0x0D, 0x0A, 0x1A, 0x0A];
-    private static readonly uint[] SupportedHeaderSizes = [40, 52, 56, 108, DibV5HeaderSize];
 
     /// <summary>
     /// 全局内存块按分配粒度取整,PNG 读出来会带着尾部的填充字节:截到 IEND 块结束。
@@ -88,28 +88,16 @@ internal static class ClipboardImages
 
     private static bool IsPng(byte[] data) => data.AsSpan().StartsWith(PngSignature);
 
-    /// <summary>
-    /// 给 DIB 补上 BMP 文件头,交给系统的图片解码器。像素数据的偏移要跳过信息头、颜色掩码和调色板。
-    /// </summary>
+    /// <summary>给 DIB 补上 BMP 文件头,交给系统的图片解码器。</summary>
     private static byte[]? WithFileHeader(ReadOnlySpan<byte> dib)
     {
-        if (dib.Length < 40) return null;
-        var headerSize = BinaryPrimitives.ReadUInt32LittleEndian(dib);
-        if (!SupportedHeaderSizes.Contains(headerSize)) return null;
-
-        var bitCount = BinaryPrimitives.ReadUInt16LittleEndian(dib[14..]);
-        var compression = BinaryPrimitives.ReadUInt32LittleEndian(dib[16..]);
-        var colorsUsed = BinaryPrimitives.ReadUInt32LittleEndian(dib[32..]);
-        var paletteEntries = colorsUsed != 0 ? colorsUsed : bitCount <= 8 ? 1u << bitCount : 0;
-        // 40 字节的信息头不含颜色掩码,BI_BITFIELDS 为三个、BI_ALPHABITFIELDS 为四个紧随其后;更长的信息头自带掩码
-        var maskBytes = headerSize == 40 ? compression switch { 3 => 12u, 6 => 16u, _ => 0u } : 0u;
-        var pixelOffset = FileHeaderSize + headerSize + maskBytes + paletteEntries * 4;
+        if (DibLayout.PixelOffset(dib) is not { } pixelOffset) return null;
 
         var file = new byte[FileHeaderSize + dib.Length];
         file[0] = (byte)'B';
         file[1] = (byte)'M';
         BinaryPrimitives.WriteUInt32LittleEndian(file.AsSpan(2), (uint)file.Length);
-        BinaryPrimitives.WriteUInt32LittleEndian(file.AsSpan(10), pixelOffset);
+        BinaryPrimitives.WriteUInt32LittleEndian(file.AsSpan(10), (uint)(FileHeaderSize + pixelOffset));
         dib.CopyTo(file.AsSpan(FileHeaderSize));
         return file;
     }

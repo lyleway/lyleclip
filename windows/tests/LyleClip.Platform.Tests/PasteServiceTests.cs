@@ -69,9 +69,11 @@ public class PasteServiceTests
         /// <summary>用户按下热键:先记下正在用的应用,面板出现并拿到前台。</summary>
         public async Task OpenPanelAsync()
         {
+            Mark($"before capture: foreground {Desktop.Describe(Desktop.Foreground)}; input {Desktop.DescribeInput()}");
             Foreground.Capture();
+            Mark($"captured: {Desktop.Describe(Foreground.Target)}");
             await _panel.ShowAsync();
-            Mark("panel is in front");
+            Mark($"panel is in front; input {Desktop.DescribeInput()}");
         }
 
         public void Mark(string message) => Logged.Add($"{DateTime.UtcNow:mm:ss.fff} {message}");
@@ -89,7 +91,7 @@ public class PasteServiceTests
                 throw new InvalidOperationException(
                     $"{failure.Message}\nTarget text: '{Target.Text}'\nForeground: {Desktop.Describe(Desktop.Foreground)}\nPanel: {Desktop.Describe(Panel.Handle)}"
                     + $"\nMessage window: {Desktop.Describe(Owner.Handle)}\nTracker target: {Desktop.Describe(Foreground.Target)}\nTarget window: {Desktop.Describe(Target.Window)}"
-                    + $"\nTest log: {string.Join(" | ", Logged)}\nTarget journal: {journal}", failure);
+                    + $"\nInput now: {Desktop.DescribeInput()}\nTest log: {string.Join(" | ", Logged)}\nPanel journal: {Panel.Journal}\nTarget journal: {journal}", failure);
             }
         }
 

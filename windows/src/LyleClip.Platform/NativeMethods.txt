@@ -17,6 +17,7 @@ GetCurrentProcessId
 GetCursorPos
 GetDpiForMonitor
 GetForegroundWindow
+GetGUIThreadInfo
 GetMonitorInfo
 GetTokenInformation
 GetWindow
