@@ -1,0 +1,15 @@
+BitBlt
+CreateCompatibleBitmap
+CreateCompatibleDC
+DeleteDC
+DeleteObject
+GetClassName
+GetDC
+GetForegroundWindow
+GetWindowText
+GetWindowThreadProcessId
+IsWindowVisible
+ReleaseDC
+SelectObject
+SendInput
+SetForegroundWindow

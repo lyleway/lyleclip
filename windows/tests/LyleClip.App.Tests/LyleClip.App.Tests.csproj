@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    界面层测试:在真实的 WPF 运行时里创建应用的窗口,渲染成截图并操作其中的控件。
+    需要交互式的 Windows 桌面(GitHub 的 windows-latest 就是),不要在正在使用的电脑上随手运行。
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>LyleClip.App.Tests</RootNamespace>
+    <IsPackable>false</IsPackable>
+    <!-- 测试要在运行时切换 Fluent 主题的明暗(ThemeMode 在 .NET 10 里仍标为实验性) -->
+    <NoWarn>$(NoWarn);WPF0001</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Using Include="System.IO" />
+    <Using Include="System.Threading" />
+    <Using Include="System.Threading.Tasks" />
+    <Using Include="Xunit" />
+    <Using Include="LyleClip.TestKit" />
+    <Using Include="LyleClip.DesktopKit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <ProjectReference Include="..\..\src\LyleClip.App\LyleClip.App.csproj" />
+    <ProjectReference Include="..\LyleClip.TestKit\LyleClip.TestKit.csproj" />
+    <ProjectReference Include="..\LyleClip.DesktopKit\LyleClip.DesktopKit.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    操作真实桌面的测试辅助:前台窗口、合成按键、屏幕截图、另一个应用(TestTarget)的遥控。
+    平台层测试与界面层测试共用;它们都需要交互式的 Windows 桌面。
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <RootNamespace>LyleClip.DesktopKit</RootNamespace>
+    <CsWin32PlatformTarget>x64</CsWin32PlatformTarget>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Using Include="System.IO" />
+    <Using Include="System.Threading" />
+    <Using Include="System.Threading.Tasks" />
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Windows.CsWin32" PrivateAssets="all" />
+    <PackageReference Include="xunit.v3.assert" />
+    <!-- 只要求它先被构建:测试按路径启动它的可执行文件 -->
+    <ProjectReference Include="..\LyleClip.TestTarget\LyleClip.TestTarget.csproj" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+</Project>

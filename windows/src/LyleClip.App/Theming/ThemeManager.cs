@@ -14,7 +14,6 @@ internal sealed class ThemeManager
     private static readonly Uri Light = new("/LyleClip;component/Theming/Palette.Light.xaml", UriKind.Relative);
     private static readonly Uri Dark = new("/LyleClip;component/Theming/Palette.Dark.xaml", UriKind.Relative);
 
-    private readonly SystemTheme _system;
     private readonly ResourceDictionary _resources;
 
     /// <summary>当前生效的调色板。系统主题的字典也合并在同一个集合里,不能靠固定下标找它。</summary>
@@ -22,24 +21,25 @@ internal sealed class ThemeManager
 
     public ThemeManager(SystemTheme system, ResourceDictionary resources)
     {
-        _system = system;
         _resources = resources;
         _palette = resources.MergedDictionaries.Single(dictionary => dictionary.Source?.OriginalString.Contains("Palette.", StringComparison.Ordinal) == true);
-        system.Changed += Apply;
-        Apply();
+        system.Changed += () => Apply(system.IsDark, system.Accent);
+        Apply(system.IsDark, system.Accent);
     }
 
-    public bool IsDark => _system.IsDark;
+    public bool IsDark { get; private set; }
 
     /// <summary>主题或强调色换过之后触发;已经按旧色值生成的内容(位图、画刷快照)借此重新生成。</summary>
     public event Action? Changed;
 
-    private void Apply()
+    /// <summary>按给定的明暗与强调色换调色板。启动与系统主题变化时取自系统;测试直接指定,才能覆盖两种主题。</summary>
+    public void Apply(bool isDark, RgbaColor accentColor)
     {
-        var next = new ResourceDictionary { Source = _system.IsDark ? Dark : Light };
+        IsDark = isDark;
+        var next = new ResourceDictionary { Source = isDark ? Dark : Light };
         _resources.MergedDictionaries[_resources.MergedDictionaries.IndexOf(_palette)] = next;
         _palette = next;
-        var accent = Color.FromRgb(Channel(_system.Accent.Red), Channel(_system.Accent.Green), Channel(_system.Accent.Blue));
+        var accent = Color.FromRgb(Channel(accentColor.Red), Channel(accentColor.Green), Channel(accentColor.Blue));
         _resources["AccentColor"] = accent;
         _resources["AccentBrush"] = Frozen(accent);
         Changed?.Invoke();

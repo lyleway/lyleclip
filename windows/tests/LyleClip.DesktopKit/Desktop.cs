@@ -1,12 +1,13 @@
+using System.Diagnostics;
 using System.Runtime.InteropServices;
 using Windows.Win32;
 using Windows.Win32.Foundation;
 using Windows.Win32.UI.Input.KeyboardAndMouse;
 
-namespace LyleClip.Platform.Tests;
+namespace LyleClip.DesktopKit;
 
 /// <summary>桌面层面的测试操作:前台窗口、合成按键、窗口位置。</summary>
-internal static partial class Desktop
+public static partial class Desktop
 {
     [LibraryImport("user32.dll")]
     private static partial void keybd_event(byte virtualKey, byte scanCode, uint flags, nuint extraInfo);
@@ -83,7 +84,21 @@ internal static partial class Desktop
         var className = new string(text[..PInvoke.GetClassName(handle, text)]);
         var title = new string(text[..PInvoke.GetWindowText(handle, text)]);
         const int Style = -16;
-        return $"0x{window:X} {className} '{title}' of {WindowOwner.Identity(handle)?.Id ?? "an unknown process"}, visible={PInvoke.IsWindowVisible(handle)}, style=0x{GetWindowLongPtr(window, Style):X}, parent=0x{GetParent(window):X}";
+        return $"0x{window:X} {className} '{title}' of {OwnerOf(handle)}, visible={PInvoke.IsWindowVisible(handle)}, style=0x{GetWindowLongPtr(window, Style):X}, parent=0x{GetParent(window):X}";
+    }
+
+    private static unsafe string OwnerOf(HWND window)
+    {
+        uint processId;
+        _ = PInvoke.GetWindowThreadProcessId(window, &processId);
+        try
+        {
+            return Process.GetProcessById((int)processId).ProcessName;
+        }
+        catch (ArgumentException)
+        {
+            return "an unknown process";
+        }
     }
 
     /// <summary>
@@ -99,7 +114,7 @@ internal static partial class Desktop
         }
         catch (Xunit.Sdk.XunitException)
         {
-            const byte Alt = (byte)VIRTUAL_KEY.VK_MENU;
+            const byte Alt = (byte)VirtualKey.Alt;
             keybd_event(Alt, 0, 0, 0);
             keybd_event(Alt, 0, (uint)KEYBD_EVENT_FLAGS.KEYEVENTF_KEYUP, 0);
             PInvoke.SetForegroundWindow(new HWND(window));
@@ -108,13 +123,13 @@ internal static partial class Desktop
     }
 
     /// <summary>按下所有键再倒序松开,和用户按组合键一样。</summary>
-    public static void Chord(params VIRTUAL_KEY[] keys) => Chord(1, keys);
+    public static void Chord(params VirtualKey[] keys) => Chord(1, keys);
 
     /// <summary>
-    /// 同 <see cref="Chord(VIRTUAL_KEY[])"/>,但最后一个键按下 <paramref name="keyDowns"/> 次再松开:
+    /// 同 <see cref="Chord(VirtualKey[])"/>,但最后一个键按下 <paramref name="keyDowns"/> 次再松开:
     /// 按住不放时键盘会连续发出"按下",用来验证热键不会因此重复触发。
     /// </summary>
-    public static void Chord(int keyDowns, params VIRTUAL_KEY[] keys)
+    public static void Chord(int keyDowns, params VirtualKey[] keys)
     {
         var inputs = keys.Select(key => KeyEvent(key, up: false))
             .Concat(Enumerable.Repeat(KeyEvent(keys[^1], up: false), keyDowns - 1))
@@ -124,14 +139,30 @@ internal static partial class Desktop
     }
 
     /// <summary>单独按下或松开一个键,用来模拟"用户还按着修饰键"。</summary>
-    public static void Key(VIRTUAL_KEY key, bool up) => PInvoke.SendInput([KeyEvent(key, up)], Marshal.SizeOf<INPUT>());
+    public static void Key(VirtualKey key, bool up) => PInvoke.SendInput([KeyEvent(key, up)], Marshal.SizeOf<INPUT>());
 
-    private static INPUT KeyEvent(VIRTUAL_KEY key, bool up) => new()
+    /// <summary>像用户敲字一样输入文本:目标窗口收到的是字符消息,与键盘布局无关。</summary>
+    public static void Type(string text)
+    {
+        var inputs = text.SelectMany(character => new[] { CharacterEvent(character, up: false), CharacterEvent(character, up: true) }).ToArray();
+        PInvoke.SendInput(inputs, Marshal.SizeOf<INPUT>());
+    }
+
+    private static INPUT CharacterEvent(char character, bool up) => new()
     {
         type = INPUT_TYPE.INPUT_KEYBOARD,
         Anonymous = new INPUT._Anonymous_e__Union
         {
-            ki = new KEYBDINPUT { wVk = key, dwFlags = up ? KEYBD_EVENT_FLAGS.KEYEVENTF_KEYUP : 0 },
+            ki = new KEYBDINPUT { wScan = character, dwFlags = KEYBD_EVENT_FLAGS.KEYEVENTF_UNICODE | (up ? KEYBD_EVENT_FLAGS.KEYEVENTF_KEYUP : 0) },
+        },
+    };
+
+    private static INPUT KeyEvent(VirtualKey key, bool up) => new()
+    {
+        type = INPUT_TYPE.INPUT_KEYBOARD,
+        Anonymous = new INPUT._Anonymous_e__Union
+        {
+            ki = new KEYBDINPUT { wVk = (VIRTUAL_KEY)key, dwFlags = up ? KEYBD_EVENT_FLAGS.KEYEVENTF_KEYUP : 0 },
         },
     };
 
@@ -153,7 +184,7 @@ internal static partial class Desktop
     }
 
     [StructLayout(LayoutKind.Sequential)]
-    internal struct Rect
+    private struct Rect
     {
         public int Left;
         public int Top;

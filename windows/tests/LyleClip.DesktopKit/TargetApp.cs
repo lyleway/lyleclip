@@ -1,10 +1,10 @@
 using System.Diagnostics;
 using System.Globalization;
 
-namespace LyleClip.Platform.Tests;
+namespace LyleClip.DesktopKit;
 
 /// <summary>另一个应用(<c>LyleClip.TestTarget</c>)的遥控:它有自己的窗口、文本框与剪贴板持有人窗口。</summary>
-internal sealed class TargetApp : IDisposable
+public sealed class TargetApp : IDisposable
 {
     private readonly string _directory;
     private readonly Process _process;
@@ -30,9 +30,7 @@ internal sealed class TargetApp : IDisposable
     {
         var directory = Path.Combine(Path.GetTempPath(), $"lyleclip-target-{Guid.NewGuid():N}");
         Directory.CreateDirectory(directory);
-        // 测试项目与目标项目并排构建:同一配置、同一目标框架
-        var executable = AppContext.BaseDirectory.Replace("LyleClip.Platform.Tests", "LyleClip.TestTarget", StringComparison.Ordinal) + "LyleClip.TestTarget.exe";
-        var process = Process.Start(new ProcessStartInfo(executable, $"\"{directory}\"") { UseShellExecute = false })
+        var process = Process.Start(new ProcessStartInfo(ExecutablePath(), $"\"{directory}\"") { UseShellExecute = false })
             ?? throw new InvalidOperationException("The test target did not start");
         var target = new TargetApp(directory, process);
         await UiThread.WaitUntilAsync(() => target.Read("ready.txt").Length > 0, "the test target to open its window", 20_000);
@@ -71,6 +69,16 @@ internal sealed class TargetApp : IDisposable
         {
             // 临时目录残留不影响结果
         }
+    }
+
+    /// <summary>测试项目与目标项目并排构建(同一配置、同一目标框架),输出目录的路径只差在项目所在的目录。</summary>
+    private static string ExecutablePath()
+    {
+        var output = AppContext.BaseDirectory;
+        var separator = Path.DirectorySeparatorChar;
+        var binStart = output.LastIndexOf($"{separator}bin{separator}", StringComparison.Ordinal);
+        var testsRoot = Path.GetDirectoryName(output[..binStart])!;
+        return $"{Path.Combine(testsRoot, "LyleClip.TestTarget")}{output[binStart..]}LyleClip.TestTarget.exe";
     }
 
     private string Read(string name)

@@ -1,15 +1,12 @@
 using System.Windows.Threading;
 
-// 全局热键、剪贴板与前台窗口都是进程级的共享资源,测试必须逐个运行
-[assembly: Xunit.v3.Parallelization(Mode = Xunit.Sdk.ParallelMode.None)]
-
-namespace LyleClip.Platform.Tests;
+namespace LyleClip.DesktopKit;
 
 /// <summary>
 /// 在一个带消息循环的 STA 线程上运行测试主体,与产品的界面线程一致:消息窗口、热键、剪贴板通知都依赖它的消息循环,
 /// <c>await</c> 之后也回到这个线程。
 /// </summary>
-internal static class UiThread
+public static class UiThread
 {
     public static Task RunAsync(Func<Task> body)
     {

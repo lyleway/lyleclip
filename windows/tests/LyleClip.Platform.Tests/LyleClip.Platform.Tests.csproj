@@ -19,14 +19,14 @@
     <Using Include="System.Threading.Tasks" />
     <Using Include="Xunit" />
     <Using Include="LyleClip.TestKit" />
+    <Using Include="LyleClip.DesktopKit" />
   </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="xunit.v3" />
     <ProjectReference Include="..\..\src\LyleClip.Platform\LyleClip.Platform.csproj" />
     <ProjectReference Include="..\LyleClip.TestKit\LyleClip.TestKit.csproj" />
-    <!-- 只要求它先被构建:测试按路径启动它的可执行文件 -->
-    <ProjectReference Include="..\LyleClip.TestTarget\LyleClip.TestTarget.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\LyleClip.DesktopKit\LyleClip.DesktopKit.csproj" />
   </ItemGroup>
 
 </Project>

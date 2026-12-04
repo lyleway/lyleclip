@@ -4,7 +4,6 @@ using LyleClip.Core.Settings;
 using LyleClip.Core.Storage;
 using LyleClip.Platform.Clipboard;
 using LyleClip.Platform.Input;
-using Windows.Win32.UI.Input.KeyboardAndMouse;
 using static LyleClip.TestKit.Samples;
 
 namespace LyleClip.Platform.Tests;
@@ -223,7 +222,7 @@ public class PasteServiceTests
         await rig.OpenPanelAsync();
 
         // 用户按着 Shift 触发了热键:此时发出去的若是 Ctrl+Shift+V,文本框不会粘贴
-        Desktop.Key(VIRTUAL_KEY.VK_LSHIFT, up: false);
+        Desktop.Key(VirtualKey.LeftShift, up: false);
         try
         {
             rig.Service.Paste([item], PasteMode.Original);
@@ -231,7 +230,7 @@ public class PasteServiceTests
         }
         finally
         {
-            Desktop.Key(VIRTUAL_KEY.VK_LSHIFT, up: true);
+            Desktop.Key(VirtualKey.LeftShift, up: true);
         }
 
         await rig.WaitForTargetTextAsync("clean paste");
