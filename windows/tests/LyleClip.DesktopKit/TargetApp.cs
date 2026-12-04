@@ -6,6 +6,11 @@ namespace LyleClip.DesktopKit;
 /// <summary>另一个应用(<c>LyleClip.TestTarget</c>)的遥控:它有自己的窗口、文本框与剪贴板持有人窗口。</summary>
 public sealed class TargetApp : IDisposable
 {
+    /// <summary>共享的测试机偶尔会卡住几十秒;超时只在真的出了问题时才用上,放宽它不会拖慢通过的测试。</summary>
+    private const int StartTimeoutMs = 60_000;
+
+    private const int CommandTimeoutMs = 15_000;
+
     private readonly string _directory;
     private readonly Process _process;
     private bool _isDisposed;
@@ -33,7 +38,17 @@ public sealed class TargetApp : IDisposable
         var process = Process.Start(new ProcessStartInfo(ExecutablePath(), $"\"{directory}\"") { UseShellExecute = false })
             ?? throw new InvalidOperationException("The test target did not start");
         var target = new TargetApp(directory, process);
-        await UiThread.WaitUntilAsync(() => target.Read("ready.txt").Length > 0, "the test target to open its window", 20_000);
+        try
+        {
+            await UiThread.WaitUntilAsync(() => process.HasExited || target.Read("ready.txt").Length > 0, "the test target to open its window", StartTimeoutMs);
+            Assert.False(process.HasExited, $"The test target exited with code {process.ExitCode} before it opened its window");
+        }
+        catch
+        {
+            // 没有起来的目标不能留在后台:它迟到的窗口会抢走之后各个测试的前台与剪贴板
+            target.Dispose();
+            throw;
+        }
         return target;
     }
 
@@ -45,7 +60,7 @@ public sealed class TargetApp : IDisposable
         var staging = Path.Combine(_directory, "cmd.tmp");
         File.WriteAllText(staging, $"{command}\n{argument}");
         File.Move(staging, Path.Combine(_directory, "cmd.txt"), overwrite: true);
-        await UiThread.WaitUntilAsync(() => Read("ack.txt") == command, $"the test target to run '{command}'");
+        await UiThread.WaitUntilAsync(() => Read("ack.txt") == command, $"the test target to run '{command}'", CommandTimeoutMs);
         var result = Read("result.txt");
         return result.StartsWith("error:", StringComparison.Ordinal) ? throw new InvalidOperationException($"The test target failed '{command}': {result}") : result;
     }
