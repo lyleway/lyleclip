@@ -232,8 +232,7 @@ internal static partial class Program
     private static string HotkeyActivationPaste(TargetProcess target)
     {
         var targetWindow = new HWND((nint)target.Hwnd);
-        var targetForeground = ForceForeground(targetWindow);
-        var trace = new List<string> { $"target={Describe(targetWindow)}", $"afterForce={Describe(PInvoke.GetForegroundWindow())}" };
+        var trace = new List<string>();
 
         // 与产品的面板同形:无边框、逐像素透明、圆角边框里放一个文本框
         var panelBox = new System.Windows.Controls.TextBox { FontSize = 20, Margin = new Thickness(20) };
@@ -261,6 +260,10 @@ internal static partial class Program
         var message = new HWND(source.Handle);
         var modifiers = HOT_KEY_MODIFIERS.MOD_CONTROL | HOT_KEY_MODIFIERS.MOD_ALT | HOT_KEY_MODIFIERS.MOD_SHIFT | HOT_KEY_MODIFIERS.MOD_NOREPEAT;
         var registered = PInvoke.RegisterHotKey(message, 2, modifiers, (uint)VIRTUAL_KEY.VK_F10);
+        trace.Add($"messageWindow visible={(bool)PInvoke.IsWindowVisible(message)} foreground={PInvoke.GetForegroundWindow() == message}");
+        var targetForeground = ForceForeground(targetWindow);
+        trace.Add($"target={Describe(targetWindow)}");
+        trace.Add($"afterForce={Describe(PInvoke.GetForegroundWindow())}");
 
         // 同一个面板连续呼出两次:第一次含 XAML 解析与 JIT,第二次是日常手感
         var latencies = new List<long>();
