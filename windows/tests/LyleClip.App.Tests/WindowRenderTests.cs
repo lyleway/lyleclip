@@ -23,23 +23,21 @@ public class WindowRenderTests
     ];
 
     [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public Task WelcomeWindowRenders(bool dark) => Wpf.RunAsync(async () =>
+    [MemberData(nameof(Appearance.All), MemberType = typeof(Appearance))]
+    public Task WelcomeWindowRenders(bool dark, string language) => Wpf.RunAsync(async () =>
     {
-        Wpf.UseTheme(dark);
+        Wpf.Use(dark, language);
         var window = new WelcomeWindow("Win + Alt + V");
         await Wpf.ShowAsync(window);
         Assert.Contains("Win + Alt + V", window.Message.Text, StringComparison.Ordinal);
-        Shots.Save($"welcome-{Shots.Theme(dark)}", window);
+        Shots.Save($"welcome-{Appearance.Name(dark, language)}", window);
     });
 
     [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public Task SettingsWindowRendersEveryPage(bool dark) => Wpf.RunAsync(async () =>
+    [MemberData(nameof(Appearance.All), MemberType = typeof(Appearance))]
+    public Task SettingsWindowRendersEveryPage(bool dark, string language) => Wpf.RunAsync(async () =>
     {
-        Wpf.UseTheme(dark);
+        Wpf.Use(dark, language);
         using var scenario = new Scenario();
         var actions = new SettingsActions { RunningApps = () => Apps, KnownApps = () => Apps };
         var window = new SettingsWindow(new SettingsViewModel(scenario.Settings, actions), scenario.Icons);
@@ -49,69 +47,72 @@ public class WindowRenderTests
         {
             window.Tabs.SelectedIndex = index;
             await Wpf.IdleAsync();
-            Shots.Save($"settings-{pages[index]}-{Shots.Theme(dark)}", window);
+            LayoutClipping.AssertNone($"settings page {pages[index]}");
+            Shots.Save($"settings-{pages[index]}-{Appearance.Name(dark, language)}", window);
         }
     });
 
     [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public Task EditorsRender(bool dark) => Wpf.RunAsync(async () =>
+    [MemberData(nameof(Appearance.All), MemberType = typeof(Appearance))]
+    public Task EditorsRender(bool dark, string language) => Wpf.RunAsync(async () =>
     {
-        Wpf.UseTheme(dark);
+        Wpf.Use(dark, language);
         using var scenario = new Scenario();
         var windows = new (string Name, Window Window)[]
         {
-            ("editor-new-text", new TextEditorWindow("New text clip", TextEditorModel.ForNewClip(), _ => { })),
-            ("editor-text", new TextEditorWindow("Edit text", TextEditorModel.ForExistingText(Scenario.LongText), _ => { })),
+            ("editor-new-text", new TextEditorWindow(Strings.EditorNewTextClip, TextEditorModel.ForNewClip(), _ => { })),
+            ("editor-text", new TextEditorWindow(Strings.EditorEditText, TextEditorModel.ForExistingText(Scenario.LongText), _ => { })),
             ("editor-title", new TitleEditorWindow("Release checklist", _ => { })),
-            ("editor-list", new ListEditorWindow("New list", new ListEditorModel("Work", ListColor.Blue), () => { })),
-            ("editor-smart-list", new ListEditorWindow("New smart list", SmartList(scenario), () => { })),
+            ("editor-list", new ListEditorWindow(Strings.EditorNewList, new ListEditorModel("Work", ListColor.Blue), () => { })),
+            ("editor-smart-list", new ListEditorWindow(Strings.EditorNewSmartList, SmartList(scenario), () => { })),
         };
         foreach (var (name, window) in windows)
         {
             await Wpf.ShowAsync(window);
-            Shots.Save($"{name}-{Shots.Theme(dark)}", window);
+            LayoutClipping.AssertNone(name);
+            Shots.Save($"{name}-{Appearance.Name(dark, language)}", window);
             window.Close();
         }
     });
 
     [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public Task ConfirmationDialogRenders(bool dark) => Wpf.RunAsync(async () =>
+    [MemberData(nameof(Appearance.All), MemberType = typeof(Appearance))]
+    public Task ConfirmationDialogRenders(bool dark, string language) => Wpf.RunAsync(async () =>
     {
-        Wpf.UseTheme(dark);
+        Wpf.Use(dark, language);
         // 对话框是模态的:显示它的调用在关闭之前不会返回,所以不等待
-        _ = Wpf.Dispatcher.InvokeAsync(() => MessageDialog.Confirm(null, "Delete all history?", "This cannot be undone.", "Delete"));
+        _ = Wpf.Dispatcher.InvokeAsync(() => MessageDialog.Confirm(null, Strings.ClearHistoryTitle, Strings.ClearHistoryMessage, Strings.ClearHistoryConfirm));
         await Wpf.IdleAsync();
         var dialog = Application.Current.Windows.OfType<MessageDialog>().Single();
-        Shots.Save($"dialog-confirm-{Shots.Theme(dark)}", dialog);
-        Assert.Contains("Delete all history?", dialog.Texts());
+        Shots.Save($"dialog-confirm-{Appearance.Name(dark, language)}", dialog);
+        Assert.Contains(Strings.ClearHistoryTitle, dialog.Texts());
     });
 
     [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public Task ClipboardViewerRenders(bool dark) => Wpf.RunAsync(async () =>
+    [MemberData(nameof(Appearance.All), MemberType = typeof(Appearance))]
+    public Task ClipboardViewerRenders(bool dark, string language) => Wpf.RunAsync(async () =>
     {
-        Wpf.UseTheme(dark);
+        Wpf.Use(dark, language);
         Clipboard.SetText("Hello from the clipboard viewer test");
         var window = new ClipboardViewerWindow();
         await Wpf.ShowAsync(window);
-        Shots.Save($"viewer-{Shots.Theme(dark)}", window);
+        Shots.Save($"viewer-{Appearance.Name(dark, language)}", window);
     });
 
     [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public Task ToastRenders(bool dark) => Wpf.RunAsync(async () =>
+    [MemberData(nameof(Appearance.All), MemberType = typeof(Appearance))]
+    public Task ToastRenders(bool dark, string language) => Wpf.RunAsync(async () =>
     {
-        Wpf.UseTheme(dark);
+        Wpf.Use(dark, language);
         var toast = new ToastWindow();
-        toast.Display("The paste could not be sent. Press Ctrl+V to paste.");
-        await Wpf.IdleAsync();
-        Shots.Save($"toast-{Shots.Theme(dark)}", toast);
+        // 一条要折成两行的长提示,与一条一行放得下的短提示
+        foreach (var (name, message) in new[] { ("long", Strings.PanelManualPasteNeeded), ("short", Strings.PanelPasteFailed) })
+        {
+            toast.Display(message);
+            await Wpf.IdleAsync();
+            LayoutClipping.AssertNone($"{name} toast");
+            Shots.Save($"toast-{name}-{Appearance.Name(dark, language)}", toast);
+        }
     });
 
     private static SmartListEditorModel SmartList(Scenario scenario)

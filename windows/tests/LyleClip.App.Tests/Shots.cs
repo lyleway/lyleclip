@@ -18,8 +18,6 @@ internal static class Shots
         ? custom
         : Path.Combine(AppContext.BaseDirectory, "shots");
 
-    public static string Theme(bool dark) => dark ? "dark" : "light";
-
     /// <summary>保存窗口的渲染图;窗口已显示在屏幕上时再保存一张屏幕截图。</summary>
     public static void Save(string name, Window window)
     {

@@ -17,6 +17,17 @@ internal static class VisualTree
         }
     }
 
+    /// <summary>逻辑树里的后代。窗口还没显示时视觉树是空的,逻辑树已经在了。</summary>
+    public static IEnumerable<T> LogicalDescendants<T>(this DependencyObject root)
+        where T : DependencyObject
+    {
+        foreach (var child in LogicalTreeHelper.GetChildren(root).OfType<DependencyObject>())
+        {
+            if (child is T match) yield return match;
+            foreach (var nested in child.LogicalDescendants<T>()) yield return nested;
+        }
+    }
+
     /// <summary>某个窗口里正在显示的所有文字。</summary>
     public static IReadOnlyList<string> Texts(this DependencyObject root) =>
     [

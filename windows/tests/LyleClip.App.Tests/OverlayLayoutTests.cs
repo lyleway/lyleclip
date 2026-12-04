@@ -1,5 +1,6 @@
 using System.Windows.Controls;
 using LyleClip.App.Overlay;
+using LyleClip.Presentation;
 
 namespace LyleClip.App.Tests;
 
@@ -10,18 +11,18 @@ namespace LyleClip.App.Tests;
 public class OverlayLayoutTests
 {
     [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public Task AToastIsLargeEnoughForItsWholeMessage(bool dark) => Wpf.RunAsync(async () =>
+    [MemberData(nameof(Appearance.All), MemberType = typeof(Appearance))]
+    public Task AToastIsLargeEnoughForItsWholeMessage(bool dark, string language) => Wpf.RunAsync(async () =>
     {
-        Wpf.UseTheme(dark);
+        Wpf.Use(dark, language);
         var toast = new ToastWindow();
-        toast.Display("The paste could not be sent. Press Ctrl+V to paste.");
+        var text = toast.LogicalDescendants<TextBlock>().Single();
+        var fontWhenMeasured = $"{text.FontFamily.Source} {text.FontSize}";
+        toast.Display(Strings.PanelPasteFailed);
         await Wpf.IdleAsync();
 
-        var text = toast.Descendants<TextBlock>().Single();
         Assert.True(
             text.ActualHeight < text.FontSize * 2,
-            $"The message wrapped onto a second line and was cut off: text is {text.ActualWidth:0.0} x {text.ActualHeight:0.0} in {text.FontFamily.Source} {text.FontSize}, window is {toast.ActualWidth:0.0} x {toast.ActualHeight:0.0}");
+            $"The message wrapped onto a second line and was cut off: text is {text.ActualWidth:0.0} x {text.ActualHeight:0.0}, window is {toast.ActualWidth:0.0} x {toast.ActualHeight:0.0}; font when measured: {fontWhenMeasured}, font when shown: {text.FontFamily.Source} {text.FontSize}");
     });
 }

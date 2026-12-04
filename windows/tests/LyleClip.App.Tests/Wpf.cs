@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Windows;
 using System.Windows.Threading;
 using LyleClip.App.Hosting;
@@ -26,11 +27,15 @@ internal static class Wpf
     public static ThemeManager Theme => Shared.Theme;
 
     /// <summary>
-    /// 在界面线程上运行测试主体。结束时检查界面有没有悄悄出错:绑定失败、资源键不存在(控件显示成空白或默认色),
+    /// 在界面线程上运行测试主体。每个测试都从英文、明亮的主题开始,结果不随开发机的系统语言、也不受上一个测试留下的主题影响。
+    /// 结束时检查界面有没有悄悄出错:绑定失败、资源键不存在(控件显示成空白或默认色)、内容被布局裁掉,
     /// 以及界面事件里抛出的异常(产品会记录日志后吞掉,测试里要让它现形);然后关掉测试打开的所有窗口。
     /// </summary>
     public static Task RunAsync(Func<Task> body) => Shared.Dispatcher.InvokeAsync(async () =>
     {
+        // 离开时还原线程原来的语言,测试中用 Use 切换的语言也随之还原
+        using var culture = LyleClip.TestKit.UiCulture.Use(Appearance.English);
+        UseTheme(dark: false);
         UiDiagnostics.Clear();
         UnhandledErrors.Clear();
         try
@@ -39,6 +44,7 @@ internal static class Wpf
             await IdleAsync();
             UiDiagnostics.AssertNone();
             Assert.Empty(UnhandledErrors.Select(error => error.ToString()));
+            LayoutClipping.AssertNone();
         }
         finally
         {
@@ -53,8 +59,17 @@ internal static class Wpf
         return Task.CompletedTask;
     });
 
-    /// <summary>应用 Windows 的明暗主题:我们自绘的调色板与 Fluent 主题的标准控件一起切换。</summary>
-    public static void UseTheme(bool dark)
+    /// <summary>
+    /// 切换外观:Windows 的明暗主题(我们自绘的调色板与 Fluent 主题的标准控件一起切换)与界面语言。
+    /// 语言要在窗口创建之前切换:文字在窗口创建时读取。
+    /// </summary>
+    public static void Use(bool dark, string language)
+    {
+        UseTheme(dark);
+        CultureInfo.CurrentCulture = CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(language);
+    }
+
+    private static void UseTheme(bool dark)
     {
         Application.Current.ThemeMode = dark ? ThemeMode.Dark : ThemeMode.Light;
         Shared.Theme.Apply(dark, Accent);
