@@ -40,9 +40,15 @@ jobs:
         working-directory: windows
         run: dotnet build LyleClip.slnx -c Release
 
+      # 与发布版同样的发布方式:冒烟测试运行的就是将交给用户的程序
+      - name: Publish
+        working-directory: windows
+        run: dotnet publish src/LyleClip.App -c Release -r win-x64 -o ${{ runner.temp }}\publish
+
       - name: Test
         working-directory: windows
         env:
+          LYLECLIP_EXE: ${{ runner.temp }}\publish\LyleClip.exe
           LYLECLIP_MEASUREMENTS: ${{ runner.temp }}\measurements.txt
           LYLECLIP_SHOTS: ${{ runner.temp }}\shots
         # 测试进程逐个运行:界面、剪贴板、热键与前台窗口都是整个桌面共享的,两个进程同时测会互相抢走焦点

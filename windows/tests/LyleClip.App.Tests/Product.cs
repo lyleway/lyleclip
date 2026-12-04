@@ -66,6 +66,7 @@ internal sealed class Product : IDisposable
     {
         _host.Dispose();
         _instance.Dispose();
+        Assert.Empty(Application.Current.Windows.OfType<PanelWindow>());
     }
 
     /// <summary>删除这次运行的数据目录(只删我们自己创建的临时目录)。</summary>

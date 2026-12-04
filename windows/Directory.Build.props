@@ -16,6 +16,14 @@
     <!-- 让 macOS / Linux 上的 dotnet build 也能编译 Windows 专属项目,编译期就能发现 XAML 与接口错误 -->
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
     <SatelliteResourceLanguages>en;zh-Hans</SatelliteResourceLanguages>
+    <!-- 调试符号嵌在程序集里:发布时不会多出一堆 .pdb 文件,日志里的错误堆栈也带得上行号 -->
+    <DebugType>embedded</DebugType>
+  </PropertyGroup>
+
+  <!-- 发布出来的程序(指定了运行时标识才是发布):自包含,用户不必先装 .NET;我们自己的代码预先编译好,第一次唤出面板更快 -->
+  <PropertyGroup Condition="'$(RuntimeIdentifier)' != ''">
+    <SelfContained>true</SelfContained>
+    <PublishReadyToRun>true</PublishReadyToRun>
   </PropertyGroup>
 
 </Project>

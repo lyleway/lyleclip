@@ -87,13 +87,19 @@ public static partial class Desktop
         return $"0x{window:X} {className} '{title}' of {OwnerOf(handle)}, visible={PInvoke.IsWindowVisible(handle)}, style=0x{GetWindowLongPtr(window, Style):X}, parent=0x{GetParent(window):X}";
     }
 
-    private static unsafe string OwnerOf(HWND window)
+    /// <summary>窗口所属进程的标识。</summary>
+    public static unsafe int ProcessIdOf(nint window)
     {
         uint processId;
-        _ = PInvoke.GetWindowThreadProcessId(window, &processId);
+        _ = PInvoke.GetWindowThreadProcessId(new HWND(window), &processId);
+        return (int)processId;
+    }
+
+    private static string OwnerOf(HWND window)
+    {
         try
         {
-            return Process.GetProcessById((int)processId).ProcessName;
+            return Process.GetProcessById(ProcessIdOf(window)).ProcessName;
         }
         catch (ArgumentException)
         {
@@ -135,17 +141,17 @@ public static partial class Desktop
             .Concat(Enumerable.Repeat(KeyEvent(keys[^1], up: false), keyDowns - 1))
             .Concat(keys.Reverse().Select(key => KeyEvent(key, up: true)))
             .ToArray();
-        PInvoke.SendInput(inputs, Marshal.SizeOf<INPUT>());
+        SyntheticInput.Send(inputs);
     }
 
     /// <summary>单独按下或松开一个键,用来模拟"用户还按着修饰键"。</summary>
-    public static void Key(VirtualKey key, bool up) => PInvoke.SendInput([KeyEvent(key, up)], Marshal.SizeOf<INPUT>());
+    public static void Key(VirtualKey key, bool up) => SyntheticInput.Send(KeyEvent(key, up));
 
     /// <summary>像用户敲字一样输入文本:目标窗口收到的是字符消息,与键盘布局无关。</summary>
     public static void Type(string text)
     {
         var inputs = text.SelectMany(character => new[] { CharacterEvent(character, up: false), CharacterEvent(character, up: true) }).ToArray();
-        PInvoke.SendInput(inputs, Marshal.SizeOf<INPUT>());
+        SyntheticInput.Send(inputs);
     }
 
     private static INPUT CharacterEvent(char character, bool up) => new()

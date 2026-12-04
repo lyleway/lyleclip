@@ -1,4 +1,4 @@
-using System.Runtime.InteropServices;
+using System.Drawing;
 using Windows.Win32;
 using Windows.Win32.UI.Input.KeyboardAndMouse;
 
@@ -8,6 +8,9 @@ namespace LyleClip.DesktopKit;
 public static class Pointer
 {
     public static void MoveTo(int x, int y) => PInvoke.SetCursorPos(x, y);
+
+    /// <summary>屏幕坐标 (x, y) 处最上层的窗口:点击实际会落在谁身上。</summary>
+    public static nint WindowAt(int x, int y) => PInvoke.WindowFromPoint(new Point(x, y));
 
     /// <summary>
     /// 等到上一次点击不会再与下一次点击连成双击为止。系统按点击间隔与位置判定双击,
@@ -22,7 +25,7 @@ public static class Pointer
         var (down, up) = right
             ? (MOUSE_EVENT_FLAGS.MOUSEEVENTF_RIGHTDOWN, MOUSE_EVENT_FLAGS.MOUSEEVENTF_RIGHTUP)
             : (MOUSE_EVENT_FLAGS.MOUSEEVENTF_LEFTDOWN, MOUSE_EVENT_FLAGS.MOUSEEVENTF_LEFTUP);
-        PInvoke.SendInput([Button(down), Button(up)], Marshal.SizeOf<INPUT>());
+        SyntheticInput.Send(Button(down), Button(up));
     }
 
     /// <summary>

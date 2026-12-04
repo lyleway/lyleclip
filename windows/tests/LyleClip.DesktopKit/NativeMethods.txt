@@ -15,3 +15,4 @@ SelectObject
 SendInput
 SetCursorPos
 SetForegroundWindow
+WindowFromPoint

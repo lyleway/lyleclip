@@ -8,7 +8,7 @@ namespace LyleClip.App;
 internal static class Program
 {
     /// <summary>区分本程序的单实例标识,命令也经由它转交给正在运行的实例。</summary>
-    private const string InstanceName = "LyleClip";
+    internal const string InstanceName = "LyleClip";
 
     [STAThread]
     private static int Main(string[] arguments)

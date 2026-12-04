@@ -33,9 +33,7 @@ internal static class Wpf
     /// </summary>
     public static Task RunAsync(Func<Task> body) => Shared.Dispatcher.InvokeAsync(async () =>
     {
-        // 离开时还原线程原来的语言,测试中用 Use 切换的语言也随之还原
-        using var culture = LyleClip.TestKit.UiCulture.Use(Appearance.English);
-        UseTheme(dark: false);
+        Use(dark: false, Appearance.English);
         UiDiagnostics.Clear();
         UnhandledErrors.Clear();
         try
@@ -50,6 +48,8 @@ internal static class Wpf
         {
             foreach (var window in Application.Current.Windows.OfType<Window>().ToList()) window.Close();
         }
+        // 下一个测试要从一个干净的应用开始:窗口没关干净,它找到的就可能是这一个测试留下的
+        Assert.Empty(Application.Current.Windows.OfType<Window>().Select(window => window.GetType().Name));
     }).Task.Unwrap();
 
     /// <summary>同 <see cref="RunAsync(Func{Task})"/>,主体是同步的。</summary>
@@ -61,12 +61,15 @@ internal static class Wpf
 
     /// <summary>
     /// 切换外观:Windows 的明暗主题(我们自绘的调色板与 Fluent 主题的标准控件一起切换)与界面语言。
-    /// 语言要在窗口创建之前切换:文字在窗口创建时读取。
+    /// 语言要在窗口创建之前切换:文字在窗口创建时读取。与产品一样把语言设为线程的默认值:
+    /// 排进消息队列的回调不继承测试的执行上下文,没有默认值就会回到系统语言。
     /// </summary>
     public static void Use(bool dark, string language)
     {
         UseTheme(dark);
-        CultureInfo.CurrentCulture = CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(language);
+        var culture = CultureInfo.GetCultureInfo(language);
+        CultureInfo.DefaultThreadCurrentCulture = CultureInfo.DefaultThreadCurrentUICulture = culture;
+        CultureInfo.CurrentCulture = CultureInfo.CurrentUICulture = culture;
     }
 
     private static void UseTheme(bool dark)
