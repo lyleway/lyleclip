@@ -16,6 +16,22 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # dotnet build 查不出命名规则(IDE1006)和 using 的顺序,只有 dotnet format 查得出。
+  # 在 Linux 上跑:检出的换行符与 .editorconfig 一致,不必等 Windows 上的完整测试
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: windows/global.json
+
+      - name: Format
+        working-directory: windows
+        run: dotnet format LyleClip.slnx --verify-no-changes
+
   # 完整验证:全部单元测试 + 在真实桌面上进行的剪贴板、热键、跨进程粘贴测试 + 界面渲染与操作测试(截图作为产物保存)
   test-x64:
     runs-on: windows-latest
