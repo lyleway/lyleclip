@@ -28,11 +28,17 @@ internal static class Wpf
 
     /// <summary>
     /// 在界面线程上运行测试主体。每个测试都从英文、明亮的主题开始,结果不随开发机的系统语言、也不受上一个测试留下的主题影响。
-    /// 结束时检查界面有没有悄悄出错:绑定失败、资源键不存在(控件显示成空白或默认色)、内容被布局裁掉,
-    /// 以及界面事件里抛出的异常(产品会记录日志后吞掉,测试里要让它现形);然后关掉测试打开的所有窗口。
+    /// 结束时检查界面有没有悄悄出错:绑定失败、资源键不存在(控件显示成空白或默认色)、内容被布局裁掉、
+    /// 中文界面里漏出英文,以及界面事件里抛出的异常(产品会记录日志后吞掉,测试里要让它现形);然后关掉测试打开的所有窗口。
     /// </summary>
     public static Task RunAsync(Func<Task> body) => Shared.Dispatcher.InvokeAsync(async () =>
     {
+        // 上一个测试没清理干净的窗口会被这个测试当成自己的,出错时指向错误的地方:只让这一个测试失败,并清掉它们
+        if (OpenWindows() is { Length: > 0 } leftovers)
+        {
+            CloseAllWindows();
+            Assert.Fail($"The test starts while windows are still open: {leftovers}");
+        }
         Use(dark: false, Appearance.English);
         UiDiagnostics.Clear();
         UnhandledErrors.Clear();
@@ -42,15 +48,23 @@ internal static class Wpf
             await IdleAsync();
             UiDiagnostics.AssertNone();
             Assert.Empty(UnhandledErrors.Select(error => error.ToString()));
-            LayoutClipping.AssertNone();
+            Display.AssertSound();
         }
         finally
         {
-            foreach (var window in Application.Current.Windows.OfType<Window>().ToList()) window.Close();
+            CloseAllWindows();
         }
-        // 下一个测试要从一个干净的应用开始:窗口没关干净,它找到的就可能是这一个测试留下的
-        Assert.Empty(Application.Current.Windows.OfType<Window>().Select(window => window.GetType().Name));
+        Assert.True(OpenWindows().Length == 0, $"The test left windows open: {OpenWindows()}");
     }).Task.Unwrap();
+
+    private static void CloseAllWindows()
+    {
+        foreach (var window in Application.Current.Windows.OfType<Window>().ToList()) window.Close();
+    }
+
+    /// <summary>应用里此刻存在的窗口,出错信息里用来指认谁没有被关掉。</summary>
+    public static string OpenWindows() =>
+        string.Join(", ", Application.Current.Windows.OfType<Window>().Select(window => $"{window.GetType().Name} (visible: {window.IsVisible}, loaded: {window.IsLoaded})"));
 
     /// <summary>同 <see cref="RunAsync(Func{Task})"/>,主体是同步的。</summary>
     public static Task RunAsync(Action body) => RunAsync(() =>
@@ -112,7 +126,9 @@ internal static class Wpf
                 IsBackground = true,
             };
             thread.SetApartmentState(ApartmentState.STA);
-            thread.Start();
+            // 不继承创建者的执行上下文:上下文里若已显式设置过界面语言,线程的默认语言(Use 里设置的)
+            // 对排进消息队列的回调就不再生效,它们会一直停在创建者当时的语言上
+            thread.UnsafeStart();
             return ready.Task.GetAwaiter().GetResult();
         }
 

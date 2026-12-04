@@ -140,7 +140,8 @@ public class PanelInteractionTests
         await Task.Delay(80);
         events.Add($"before the second click the window under the pointer is [{Desktop.Describe(Pointer.WindowAt(x, y))}], the panel is [{Desktop.Describe(window.Handle)}], capture={System.Windows.Input.Mouse.Captured?.GetType().Name}");
         Pointer.Click(x, y);
-        await UiThread.WaitUntilAsync(() => harness.Pasted.Count > 0, $"the double-clicked clip to be pasted (events: {string.Join("; ", events)})");
+        events.Add($"second click sent at {clock.ElapsedMilliseconds} ms");
+        await UiThread.WaitUntilAsync(() => harness.Pasted.Count > 0, () => $"the double-clicked clip to be pasted (events: {string.Join("; ", events)})");
         await UiThread.AssertStaysAsync(() => harness.Pasted.Count > 1, "a double click must paste exactly once");
         Assert.Equal(model.Items[2].Id, harness.Pasted.Single().Items.Single().Id);
     });

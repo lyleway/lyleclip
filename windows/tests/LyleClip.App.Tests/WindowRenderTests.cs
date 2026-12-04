@@ -47,7 +47,7 @@ public class WindowRenderTests
         {
             window.Tabs.SelectedIndex = index;
             await Wpf.IdleAsync();
-            LayoutClipping.AssertNone($"settings page {pages[index]}");
+            Display.AssertSound($"settings page {pages[index]}");
             Shots.Save($"settings-{pages[index]}-{Appearance.Name(dark, language)}", window);
         }
     });
@@ -69,7 +69,7 @@ public class WindowRenderTests
         foreach (var (name, window) in windows)
         {
             await Wpf.ShowAsync(window);
-            LayoutClipping.AssertNone(name);
+            Display.AssertSound(name);
             Shots.Save($"{name}-{Appearance.Name(dark, language)}", window);
             window.Close();
         }
@@ -110,7 +110,7 @@ public class WindowRenderTests
         {
             toast.Display(message);
             await Wpf.IdleAsync();
-            LayoutClipping.AssertNone($"{name} toast");
+            Display.AssertSound($"{name} toast");
             Shots.Save($"toast-{name}-{Appearance.Name(dark, language)}", toast);
         }
     });

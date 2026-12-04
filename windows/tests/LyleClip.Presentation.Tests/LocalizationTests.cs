@@ -31,6 +31,49 @@ public sealed partial class LocalizationTests
         Assert.Empty(chinese.Keys.Except(english.Keys));
     }
 
+    /// <summary>
+    /// 两种语言里本来就一样的文字:快捷键与单位的写法、语言自己的名字、示例占位。
+    /// 其余的条目中文与英文相同,就是把英文原文抄了进来,没有翻译。
+    /// </summary>
+    private static readonly HashSet<string> SameInBothLanguages =
+    [
+        nameof(Strings.AppName),
+        nameof(Strings.EditorExtensionPlaceholder),
+        nameof(Strings.ExclusionFormatPlaceholder),
+        nameof(Strings.ExclusionPatternPlaceholder),
+        nameof(Strings.GeneralLanguageEnglish),
+        nameof(Strings.GeneralLanguageChinese),
+        nameof(Strings.KeysSelectAll),
+        nameof(Strings.KeysCycleLists),
+        nameof(Strings.KeysEnter),
+        nameof(Strings.KeysShiftEnter),
+        nameof(Strings.KeysQuickPaste),
+        nameof(Strings.KeysCopy),
+        nameof(Strings.KeysFind),
+        nameof(Strings.KeysSettings),
+        nameof(Strings.KeysPin),
+        nameof(Strings.KeysListStyle),
+        nameof(Strings.KeysNewText),
+        nameof(Strings.KeysDelete),
+        nameof(Strings.KeysUndo),
+        nameof(Strings.KeysEscape),
+        nameof(Strings.SizeKilobytes),
+        nameof(Strings.SizeMegabytes),
+        nameof(Strings.SizeGigabytes),
+    ];
+
+    [Fact]
+    public void ChineseTextIsTranslatedNotCopiedFromEnglish()
+    {
+        var chinese = Entries(Chinese);
+
+        var copied = Entries(CultureInfo.InvariantCulture)
+            .Where(entry => chinese[entry.Key] == entry.Value && !SameInBothLanguages.Contains(entry.Key))
+            .Select(entry => $"{entry.Key}: {entry.Value}");
+
+        Assert.Empty(copied);
+    }
+
     [Fact]
     public void NoTextIsBlank()
     {

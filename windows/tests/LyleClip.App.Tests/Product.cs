@@ -52,10 +52,7 @@ internal sealed class Product : IDisposable
     /// <summary>应用的面板窗口:同一时刻只有一个应用在运行,按窗口类型找到它。</summary>
     public static PanelWindow Panel => Application.Current.Windows.OfType<PanelWindow>().ToList() is [var panel]
         ? panel
-        : throw new InvalidOperationException($"The application must have exactly one panel window; its windows are: {OpenWindows()}");
-
-    private static string OpenWindows() =>
-        string.Join(", ", Application.Current.Windows.OfType<Window>().Select(window => $"{window.GetType().Name} (visible: {window.IsVisible})"));
+        : throw new InvalidOperationException($"The application must have exactly one panel window; its windows are: {Wpf.OpenWindows()}");
 
     /// <summary>像用户一样按下某个快捷键。</summary>
     public static void Press(VirtualKey key) => Desktop.Chord(VirtualKey.Control, VirtualKey.Alt, VirtualKey.Shift, key);
@@ -66,7 +63,6 @@ internal sealed class Product : IDisposable
     {
         _host.Dispose();
         _instance.Dispose();
-        Assert.Empty(Application.Current.Windows.OfType<PanelWindow>());
     }
 
     /// <summary>删除这次运行的数据目录(只删我们自己创建的临时目录)。</summary>

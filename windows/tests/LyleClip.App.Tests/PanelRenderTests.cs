@@ -78,7 +78,7 @@ public class PanelRenderTests
             await Wpf.IdleAsync();
             var bubble = Application.Current.Windows.OfType<PreviewWindow>().Single();
             await UiThread.WaitUntilAsync(() => bubble.IsVisible, $"the preview of a {kind} clip to be on screen");
-            LayoutClipping.AssertNone($"preview of a {kind} clip");
+            Display.AssertSound($"preview of a {kind} clip");
             Shots.Save($"preview-{kind.ToString().ToLowerInvariant()}-{Appearance.Name(dark, language)}", bubble);
         }
 
@@ -87,7 +87,7 @@ public class PanelRenderTests
         await Wpf.IdleAsync();
         var longBubble = Application.Current.Windows.OfType<PreviewWindow>().Single();
         await UiThread.WaitUntilAsync(() => longBubble.IsVisible, "the preview of the long text to be on screen");
-        LayoutClipping.AssertNone("preview of the long text");
+        Display.AssertSound("preview of the long text");
         Shots.Save($"preview-longtext-{Appearance.Name(dark, language)}", longBubble);
     });
 }

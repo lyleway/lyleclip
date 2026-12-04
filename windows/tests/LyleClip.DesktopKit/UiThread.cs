@@ -39,12 +39,16 @@ public static class UiThread
     }
 
     /// <summary>每隔一小会儿检查一次条件(检查期间消息循环照常运行);超时则失败并给出说明。</summary>
-    public static async Task WaitUntilAsync(Func<bool> condition, string description, int timeoutMs = 5000)
+    public static Task WaitUntilAsync(Func<bool> condition, string description, int timeoutMs = 5000) =>
+        WaitUntilAsync(condition, () => description, timeoutMs);
+
+    /// <summary>同上;说明在超时的那一刻才生成,可以带上等待期间才发生的事。</summary>
+    public static async Task WaitUntilAsync(Func<bool> condition, Func<string> describe, int timeoutMs = 5000)
     {
         var deadline = DateTime.UtcNow.AddMilliseconds(timeoutMs);
         while (!condition())
         {
-            if (DateTime.UtcNow > deadline) Assert.Fail($"Timed out after {timeoutMs} ms waiting for: {description}");
+            if (DateTime.UtcNow > deadline) Assert.Fail($"Timed out after {timeoutMs} ms waiting for: {describe()}");
             await Task.Delay(15);
         }
     }
