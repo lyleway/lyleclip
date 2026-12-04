@@ -1,0 +1,30 @@
+[
+  {
+    "json" : "{\"conditions\":[],\"match\":\"all\"}",
+    "name" : "empty"
+  },
+  {
+    "json" : "{\"conditions\":[{\"creationDate\":{\"_0\":\"today\"}},{\"creationDate\":{\"_0\":\"yesterday\"}},{\"creationDate\":{\"_0\":\"last7Days\"}},{\"creationDate\":{\"_0\":\"last30Days\"}},{\"sourceApp\":{\"bundleID\":\"com.apple.Safari\"}},{\"contentType\":{\"_0\":\"link\"}},{\"contentType\":{\"_0\":\"image\"}},{\"textContains\":{\"_0\":\"invoice\"}},{\"fileExtension\":{\"_0\":\"pdf\"}}],\"match\":\"all\"}",
+    "name" : "all-conditions"
+  },
+  {
+    "json" : "{\"conditions\":[{\"contentType\":{\"_0\":\"code\"}},{\"contentType\":{\"_0\":\"color\"}},{\"contentType\":{\"_0\":\"file\"}},{\"contentType\":{\"_0\":\"text\"}}],\"match\":\"any\"}",
+    "name" : "any-match"
+  },
+  {
+    "json" : "{\"conditions\":[{\"textContains\":{\"_0\":\"https:\\/\\/example.com\\/a?b=\\\"c\\\"\"}},{\"fileExtension\":{\"_0\":\"a\\\\b\"}}],\"match\":\"all\"}",
+    "name" : "slashes-and-quotes"
+  },
+  {
+    "json" : "{\"conditions\":[{\"textContains\":{\"_0\":\"中文 émoji 😀 é\"}},{\"sourceApp\":{\"bundleID\":\"应用.exe\"}}],\"match\":\"all\"}",
+    "name" : "unicode"
+  },
+  {
+    "json" : "{\"conditions\":[{\"textContains\":{\"_0\":\"tab\\tnl\\ncr\\rbs\\bff\\fctl\\u0001\\u001fdelnul\\u0000x\"}}],\"match\":\"all\"}",
+    "name" : "control-characters"
+  },
+  {
+    "json" : "{\"conditions\":[{\"textContains\":{\"_0\":\"  <>&'\"}}],\"match\":\"all\"}",
+    "name" : "line-separators"
+  }
+]

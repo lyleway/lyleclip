@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/LyleClip.Core/LyleClip.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/LyleClip.Core.Tests/LyleClip.Core.Tests.csproj" />
+  </Folder>
+</Solution>
