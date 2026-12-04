@@ -22,7 +22,16 @@ internal static class LayoutClipping
     }
 
     private static IEnumerable<string> Find(Window window) =>
-        window.Descendants<FrameworkElement>().Where(element => element.IsVisible && IsClipped(element)).Select(element => $"{window.GetType().Name}: {Describe(element)}");
+        window.Descendants<FrameworkElement>().Where(element => element.IsVisible && IsClipped(element)).Select(element => $"{window.GetType().Name}: {Describe(element)}")
+            .Concat(OutsideTheWindow(window));
+
+    /// <summary>浮层窗口的内容放在不限制大小的画布里:窗口比内容小时内容不会被压扁,而是被窗口的边界裁掉。</summary>
+    private static IEnumerable<string> OutsideTheWindow(Window window) =>
+        window.Content is Canvas canvas
+            ? canvas.Children.OfType<FrameworkElement>()
+                .Where(root => root.DesiredSize.Width > window.ActualWidth + Tolerance || root.DesiredSize.Height > window.ActualHeight + Tolerance)
+                .Select(root => $"{window.GetType().Name}: its content needs {root.DesiredSize.Width:0.#} x {root.DesiredSize.Height:0.#} but the window is only {window.ActualWidth:0.#} x {window.ActualHeight:0.#}")
+            : [];
 
     private static bool IsClipped(FrameworkElement element)
     {

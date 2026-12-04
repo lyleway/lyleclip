@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
+using LyleClip.App.Overlay;
 using LyleClip.App.Preview;
 
 namespace LyleClip.App.Tests;
@@ -7,7 +8,7 @@ namespace LyleClip.App.Tests;
 /// <summary>
 /// 预览气泡的窗口大小是按内容量出来的,所以它必须刚好容下内容:
 /// 小了,工具栏之类就被窗口裁掉;大了,说明还留着上一条预览的尺寸。
-/// 布局裁剪检查看不出前一种:父元素按窗口大小压低了子元素"想要的大小",它们看上去并不缺空间。
+/// 并且内容本身的排版要符合设计:宽度固定,工具栏紧贴正文下方,内边距四周一致。
 /// </summary>
 internal static class PreviewFit
 {
@@ -23,10 +24,15 @@ internal static class PreviewFit
         var toolbarBottom = toolbar.TranslatePoint(new Point(0, toolbar.ActualHeight), body).Y;
         var spareBelow = body.ActualHeight - PreviewWindow.ContentPadding - toolbarBottom;
         var expectedWidth = PreviewContent.ContentWidth + (2 * PreviewWindow.ContentPadding) + BubbleShape.ArrowWidth;
+        // 窗口比内容每边大出一圈阴影边距
+        var spareWindowWidth = bubble.ActualWidth - body.ActualWidth - (2 * OverlayWindow.ShadowInset);
+        var spareWindowHeight = bubble.ActualHeight - body.ActualHeight - (2 * OverlayWindow.ShadowInset);
 
-        if (Math.Abs(spareBelow) <= Tolerance && Math.Abs(body.ActualWidth - expectedWidth) <= Tolerance) return null;
+        if (Math.Abs(spareBelow) <= Tolerance && Math.Abs(body.ActualWidth - expectedWidth) <= Tolerance
+            && Math.Abs(spareWindowWidth) <= Tolerance && Math.Abs(spareWindowHeight) <= Tolerance) return null;
         return $"The preview bubble of {state} does not fit its content: it is {body.ActualWidth:0.#} x {body.ActualHeight:0.#} (expected width {expectedWidth:0.#}); " +
-            $"the toolbar ends at {toolbarBottom:0.#}, which leaves {spareBelow:0.#} of spare room below it (expected 0). {Content(bubble, body)}";
+            $"the toolbar ends at {toolbarBottom:0.#}, which leaves {spareBelow:0.#} of spare room below it (expected 0); " +
+            $"the window has {spareWindowWidth:0.#} x {spareWindowHeight:0.#} of spare room around the bubble (expected 0 x 0). {Content(bubble, body)}";
     }
 
     private static string Content(PreviewWindow bubble, FrameworkElement body)
