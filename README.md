@@ -29,7 +29,7 @@ The macOS and Windows apps share these features. The shortcuts and a few details
 - **Preview and edit.** Press Space to preview, with syntax highlighting for code. Edit text, add titles, create text clips by hand, drag clips into other apps or onto a list.
 - **Privacy rules.** Password managers, and anything an app marks as concealed or transient ([nspasteboard.org](https://nspasteboard.org)), are skipped by default. Add your own apps, pasteboard types or text patterns (regular expressions), or ignore Universal Clipboard content.
 - **Automation.** `lyleclip://show`, `show-cursor`, `toggle`, `settings`, `viewer`, `pause` and `resume` work from Shortcuts, Alfred, Raycast or the terminal (`open lyleclip://pause`).
-- **Backup and import.** Export history, lists and images as a single `.lyleclip` file. Import history from PasteNow or Maccy.
+- **Backup and import.** Export history, lists and images as a single `.lyleclip` file. Import history from PasteNow or Maccy; the original data is never modified.
 - English and Simplified Chinese interface.
 
 ## Install
@@ -39,7 +39,7 @@ These instructions are for macOS; for Windows see [Windows](#windows). LyleClip 
 ### Download
 
 1. Download `LyleClip-<version>.zip` from the [latest release](https://github.com/lyleway/lyleclip/releases/latest), unzip it and move `LyleClip.app` to `/Applications`.
-2. Open it. The app is not notarized (see [Status](#status)), so macOS blocks the first launch: click **Done**, open **System Settings → Privacy & Security**, scroll down to **Security**, click **Open Anyway** and confirm with your password or Touch ID. This is needed once for each version you download.
+2. Open it. The app is not notarized, so macOS blocks the first launch: click **Done**, open **System Settings → Privacy & Security**, scroll down to **Security**, click **Open Anyway** and confirm with your password or Touch ID. This is needed once for each version you download.
 
 To check that a download was built from this repository by its release workflow, run `gh attestation verify LyleClip-<version>.zip --repo lyleway/lyleclip`.
 
@@ -85,7 +85,7 @@ Optional global shortcuts for *Paste Latest as Plain Text* and *Pause or Resume 
 
 - Your history stays on your Mac, in `~/Library/Application Support/LyleClip`: a SQLite database and an `Images` folder. Set `LYLECLIP_DATA_DIR` to keep it somewhere else.
 - There is no analytics, telemetry, crash reporting, update check or sync. The sources contain no networking code, which you can check with `rg 'URLSession|NWConnection' Sources`. The app hands a URL to the system only when you open a link you copied, or the Accessibility settings pane.
-- Text in images is recognized on-device with the system Vision framework.
+- The app is not sandboxed.
 
 ## Windows
 
@@ -96,7 +96,7 @@ LyleClip for Windows is a native port written in C# with WPF on .NET 10; its sou
 LyleClip runs on Windows 10 (version 2004) or later, on x64 and ARM64 PCs. It lives in the notification area; turn on **Start with Windows** in Settings if you like.
 
 1. Download `LyleClip-<version>-win-x64.zip` (or `win-arm64`) from the [Windows releases](https://github.com/lyleway/lyleclip/releases?q=windows-v), unzip it anywhere and run `LyleClip.exe`. Everything it needs is in the zip: there is no installer, and .NET does not have to be installed.
-2. The program is not code-signed (see [Status](#status)), so Windows SmartScreen may warn on the first launch: click **More info**, then **Run anyway**.
+2. The program is not code-signed, so Windows SmartScreen may warn on the first launch: click **More info**, then **Run anyway**.
 
 To check that a download was built from this repository by its release workflow, run `gh attestation verify LyleClip-<version>-win-x64.zip --repo lyleway/lyleclip`. Each release also lists SHA-256 checksums in `SHA256SUMS.txt`.
 
@@ -133,7 +133,7 @@ For automation, pass a command to `LyleClip.exe`: `--show`, `--show-cursor`, `--
 - Your history stays on your PC, in `%LOCALAPPDATA%\LyleClip`: a SQLite database, an `Images` folder, your settings and a log of errors. Set `LYLECLIP_DATA_DIR` to keep it somewhere else.
 - Password managers (1Password, Bitwarden, KeePass, KeePassXC, Dashlane, NordPass, Enpass) and anything that marks its clipboard content with `ExcludeClipboardContentFromMonitorProcessing`, `Clipboard Viewer Ignore` or `CanIncludeInClipboardHistory = 0` are skipped by default. Add your own apps, clipboard formats or text patterns (regular expressions) in Settings.
 - There is no analytics, telemetry, crash reporting, update check or sync. The sources contain no networking code, which you can check with `rg 'HttpClient|WebRequest|WebClient|Socket' windows/src`. The app hands a link to Windows only when you open one you copied (`http`, `https`, `ftp`, `ftps` or `mailto`).
-- Text in images is recognized on-device with the Windows OCR engine, in the languages installed under Settings → Time & language.
+- The app is not sandboxed.
 
 ### How Windows differs from macOS
 
@@ -177,21 +177,11 @@ There is no Xcode project or Swift package; plain `swiftc` does the work. This s
 | `Sources/App` | Application delegate, windows and the menu bar item that wire everything together |
 | `Tests` | Swift Testing suites, including offscreen UI snapshots |
 
-Bug reports and pull requests are welcome. Please run `scripts/test.sh` before sending one.
+Bug reports and pull requests are welcome. Please read [CONTRIBUTING.md](CONTRIBUTING.md) before sending one, and report security issues privately as described in [SECURITY.md](SECURITY.md).
 
 Releases are built by GitHub Actions. Raise `CFBundleShortVersionString` and `CFBundleVersion` in `Resources/Info.plist`, commit, then push a tag such as `v1.2.0`. The workflow tests both architectures, builds the universal app, verifies the zip, launches both slices, attests its provenance and publishes the release.
 
 The Windows sources are laid out the same way. `windows/src` holds `LyleClip.Core` (models, SQLite storage, rules, backup; no UI), `LyleClip.Presentation` (view models and texts, independent of any UI framework), `LyleClip.Platform` (clipboard, global shortcuts, paste injection, text recognition) and `LyleClip.App` (WPF windows and the tray icon); `windows/tests` holds the test projects. Windows releases have their own tags: set `<Version>` in `windows/Directory.Build.props`, commit, then push a tag such as `windows-v0.1.0`, which must match it. The *Release (Windows)* workflow tests, builds the x64 and ARM64 packages, launches both, attests their provenance and publishes the release. Versions below 1.0 are marked as pre-releases, and a Windows release never becomes the "latest" release that the macOS download link points to.
-
-## Status
-
-LyleClip is young. Releases are ad-hoc signed rather than notarized, because notarization needs a paid Apple Developer Program membership; that is why macOS asks you to confirm the first launch (see [Download](#download)). The app is not sandboxed.
-
-The Windows app is newer still and has had little use on real machines. Its releases are not code-signed, because that needs a paid certificate; that is why SmartScreen may ask you to confirm the first launch (see [Install on Windows](#install-on-windows)).
-
-## Affiliation
-
-LyleClip began as a learning project and takes design inspiration from PasteNow. It is an independent project and is not affiliated with or endorsed by PasteNow or Maccy. All product names are trademarks of their respective owners. The importers read PasteNow's and Maccy's history from a temporary copy; the original data is never modified.
 
 ## License
 
