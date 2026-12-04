@@ -121,14 +121,17 @@ public class PanelInteractionTests
         using var harness = await PanelHarness.OpenAsync();
         var model = harness.Model;
         var (x, y) = Ui.CenterOnScreen(harness.CardOf(2));
+        List<int> clickCounts = [];
+        harness.Panel.Window.PreviewMouseLeftButtonUp += (_, e) => clickCounts.Add(e.ClickCount);
 
         Pointer.Click(x, y);
         await UiThread.WaitUntilAsync(() => model.SelectedId == model.Items[2].Id, "the clicked card to be selected");
         Assert.Empty(harness.Pasted);
 
         await Pointer.WaitOutDoubleClickAsync();
-        Pointer.Click(x, y, clicks: 2);
-        await UiThread.WaitUntilAsync(() => harness.Pasted.Count > 0, "the double-clicked clip to be pasted");
+        clickCounts.Clear();
+        await Pointer.DoubleClickAsync(x, y);
+        await UiThread.WaitUntilAsync(() => harness.Pasted.Count > 0, $"the double-clicked clip to be pasted (click counts seen by the window: {string.Join(", ", clickCounts)})");
         await UiThread.AssertStaysAsync(() => harness.Pasted.Count > 1, "a double click must paste exactly once");
         Assert.Equal(model.Items[2].Id, harness.Pasted.Single().Items.Single().Id);
     });

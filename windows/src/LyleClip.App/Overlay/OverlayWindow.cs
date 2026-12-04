@@ -53,11 +53,14 @@ internal abstract class OverlayWindow : Window
         WindowStyles.MakeNonActivating(new WindowInteropHelper(this).Handle);
     }
 
-    /// <summary>内容(含阴影边距)按指定缩放比例换算成物理像素的尺寸。</summary>
+    /// <summary>
+    /// 内容(含阴影边距)按指定缩放比例换算成物理像素的尺寸。零头只进不舍:窗口哪怕只比内容窄一点点,
+    /// 自动换行的文字就会多折出一行,而窗口的高度已经定死,多出的那一行会被裁掉。
+    /// </summary>
     protected (int Width, int Height) MeasurePixels(double scale)
     {
         Layout.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
-        return (PanelGeometry.Pixels(Layout.DesiredSize.Width, scale), PanelGeometry.Pixels(Layout.DesiredSize.Height, scale));
+        return ((int)Math.Ceiling(Layout.DesiredSize.Width * scale), (int)Math.Ceiling(Layout.DesiredSize.Height * scale));
     }
 
     /// <summary>把窗口摆到指定位置并显示。没有显示过的窗口先摆好再显示,免得在别处闪一下。</summary>

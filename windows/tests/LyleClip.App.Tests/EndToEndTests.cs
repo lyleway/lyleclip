@@ -1,0 +1,145 @@
+using System.Windows;
+using LyleClip.App.Dialogs;
+using LyleClip.App.Settings;
+using LyleClip.Core;
+using LyleClip.DesktopKit;
+using LyleClip.Presentation;
+
+namespace LyleClip.App.Tests;
+
+/// <summary>
+/// 完整的应用对着真实的另一个应用:别的程序复制,用全局快捷键唤出面板,选中后粘贴回去,
+/// 键盘、剪贴板、前台窗口全部是真的。
+/// </summary>
+public class EndToEndTests
+{
+    [Fact]
+    public Task ACopyFromAnotherApplicationCanBePastedBackFromThePanel() => RunAsync(async (_, target) =>
+    {
+        await target.SendAsync("copy-text", "copied elsewhere");
+
+        Product.Press(VirtualKey.F13);
+        await UiThread.WaitUntilAsync(() => Product.Panel.IsVisible, "the hot key to bring up the panel");
+        await UiThread.WaitUntilAsync(() => Product.Panel.Texts().Contains("copied elsewhere"), "the copied text to be listed in the panel");
+        Desktop.Chord(VirtualKey.Enter);
+
+        await UiThread.WaitUntilAsync(() => target.Text == "copied elsewhere", "the text to be pasted into the other application", 10_000);
+        Assert.False(Product.Panel.IsVisible, "the panel must close after pasting");
+        Assert.Equal(target.Window, Desktop.Foreground);
+    });
+
+    [Fact]
+    public Task TheHotKeyOfThePanelTogglesIt() => RunAsync(async (_, _) =>
+    {
+        Product.Press(VirtualKey.F13);
+        await UiThread.WaitUntilAsync(() => Product.Panel.IsVisible, "the hot key to bring up the panel");
+
+        Product.Press(VirtualKey.F13);
+
+        await UiThread.WaitUntilAsync(() => !Product.Panel.IsVisible, "the same hot key to close the panel again");
+    });
+
+    [Fact]
+    public Task ThePasteLatestHotKeyTypesTheNewestCopyWithoutOpeningThePanel() => RunAsync(async (_, target) =>
+    {
+        await target.SendAsync("copy-text", "latest copy");
+
+        Product.Press(VirtualKey.F15);
+
+        await UiThread.WaitUntilAsync(() => target.Text == "latest copy", "the newest copy to be typed into the other application", 10_000);
+        Assert.False(Product.Panel.IsVisible);
+    });
+
+    [Fact]
+    public Task PausingStopsRecordingUntilItIsResumed() => RunAsync(async (_, target) =>
+    {
+        await CopyAndOpenPanelAsync(target, "one");
+        await CloseAndFocusAsync(target);
+
+        Product.Press(VirtualKey.F16);
+        await target.SendAsync("copy-text", "two");
+        // 剪贴板变化通知是异步送达的:给"本该被记下"的那一次足够的时间,没有出现才算真的没有记
+        await Task.Delay(1000);
+        Product.Press(VirtualKey.F13);
+        await UiThread.WaitUntilAsync(() => Product.Panel.Texts().Contains("one"), "the panel to list the clip copied before pausing");
+        Assert.DoesNotContain("two", Product.Panel.Texts());
+        await CloseAndFocusAsync(target);
+
+        Product.Press(VirtualKey.F16);
+        await CopyAndOpenPanelAsync(target, "three");
+        Assert.DoesNotContain("two", Product.Panel.Texts());
+    });
+
+    [Fact]
+    public Task CommandsFromASecondLaunchReachTheRunningApplication() => RunAsync(async (product, _) =>
+    {
+        Assert.True(await product.SendCommandAsync(AppCommand.Show));
+        await UiThread.WaitUntilAsync(() => Product.Panel.IsVisible, "--show to bring up the panel");
+
+        Assert.True(await product.SendCommandAsync(AppCommand.Settings));
+        await UiThread.WaitUntilAsync(() => Application.Current.Windows.OfType<SettingsWindow>().Any(window => window.IsVisible), "--settings to open the settings window");
+        await UiThread.WaitUntilAsync(() => !Product.Panel.IsVisible, "the panel to make way for the settings window");
+
+        Assert.True(await product.SendCommandAsync(AppCommand.Viewer));
+        await UiThread.WaitUntilAsync(() => Application.Current.Windows.OfType<ClipboardViewerWindow>().Any(window => window.IsVisible), "--viewer to open the clipboard viewer");
+    });
+
+    [Fact]
+    public Task TheWelcomeWindowAppearsOnlyOnTheFirstLaunch() => Wpf.RunAsync(async () =>
+    {
+        var directory = Path.Combine(Path.GetTempPath(), $"lyleclip-e2e-{Guid.NewGuid():N}");
+        try
+        {
+            using (Product.Start(directory))
+            {
+                await Wpf.IdleAsync();
+                var welcome = Application.Current.Windows.OfType<WelcomeWindow>().Single();
+                Assert.Contains(HotKeyDisplay.Format(Product.Spec(VirtualKey.F13)), welcome.Message.Text, StringComparison.Ordinal);
+                welcome.Close();
+            }
+            using (Product.Start(directory))
+            {
+                await Wpf.IdleAsync();
+                Assert.Empty(Application.Current.Windows.OfType<WelcomeWindow>());
+            }
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    });
+
+    /// <summary>另一个应用在前台、完整的应用在运行;结束时清理数据目录。</summary>
+    private static Task RunAsync(Func<Product, TargetApp, Task> body) => Wpf.RunAsync(async () =>
+    {
+        using var target = await TargetApp.StartAsync();
+        await Desktop.BringToFrontAsync(target.Window);
+        var product = Product.Start();
+        try
+        {
+            // 欢迎窗口是全新安装的第一件事,它会抢走前台;这里关心的是平时的使用
+            foreach (var welcome in Application.Current.Windows.OfType<WelcomeWindow>().ToList()) welcome.Close();
+            await Desktop.BringToFrontAsync(target.Window);
+            await body(product, target);
+        }
+        finally
+        {
+            product.Dispose();
+            product.Delete();
+        }
+    });
+
+    private static async Task CopyAndOpenPanelAsync(TargetApp target, string text)
+    {
+        await target.SendAsync("copy-text", text);
+        Product.Press(VirtualKey.F13);
+        await UiThread.WaitUntilAsync(() => Product.Panel.IsVisible && Product.Panel.Texts().Contains(text), $"the panel to list '{text}'");
+    }
+
+    private static async Task CloseAndFocusAsync(TargetApp target)
+    {
+        Desktop.Chord(VirtualKey.Escape);
+        await UiThread.WaitUntilAsync(() => !Product.Panel.IsVisible, "Escape to close the panel");
+        await Desktop.BringToFrontAsync(target.Window);
+    }
+}

@@ -28,5 +28,7 @@ public enum VirtualKey : ushort
     LeftWin = 0x5B,
     F13 = 0x7C,
     F14 = 0x7D,
+    F15 = 0x7E,
+    F16 = 0x7F,
     LeftShift = 0xA0,
 }

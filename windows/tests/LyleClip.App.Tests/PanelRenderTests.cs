@@ -73,5 +73,12 @@ public class PanelRenderTests
             await UiThread.WaitUntilAsync(() => bubble.IsVisible, $"the preview of a {kind} clip to be on screen");
             Shots.Save($"preview-{kind.ToString().ToLowerInvariant()}-{Shots.Theme(dark)}", bubble);
         }
+
+        // 一整段长文字:气泡要在最大尺寸内排下它,多出的部分可以滚动
+        scenario.Model.Select(scenario.Model.Items.First(item => item.Preview.StartsWith("Meeting notes", StringComparison.Ordinal)));
+        await Wpf.IdleAsync();
+        var longBubble = Application.Current.Windows.OfType<PreviewWindow>().Single();
+        await UiThread.WaitUntilAsync(() => longBubble.IsVisible, "the preview of the long text to be on screen");
+        Shots.Save($"preview-longtext-{Shots.Theme(dark)}", longBubble);
     });
 }

@@ -114,7 +114,8 @@ public class EditorInteractionTests
         await Ui.ClickAsync(Rows(window)[0].Descendants<Button>().Single(button => button.ToolTip as string == Strings.EditorAddCondition));
         Assert.Equal(2, Rows(window).Count);
         Assert.All(Rows(window), row => Assert.True(row.RemoveButton.IsEnabled));
-        Assert.Equal(new SmartCondition[] { new SmartCondition.TextContains("release") }, model.Rules.Conditions);
+        // 新加的一行带着默认条件(创建日期 = 今天),它是完整的,所以也算数
+        Assert.Equal(new SmartCondition[] { new SmartCondition.TextContains("release"), new SmartCondition.CreationDate(DatePeriod.Today) }, model.Rules.Conditions);
 
         await Ui.ClickAsync(Rows(window)[1].RemoveButton);
         Assert.Single(Rows(window));

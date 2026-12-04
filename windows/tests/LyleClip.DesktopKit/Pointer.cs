@@ -15,18 +15,25 @@ public static class Pointer
     /// </summary>
     public static Task WaitOutDoubleClickAsync() => Task.Delay((int)PInvoke.GetDoubleClickTime() + 100);
 
-    /// <summary>
-    /// 在屏幕坐标 (x, y) 点击。<paramref name="clicks"/> 为 2 时是双击:两次点击紧挨着发出,
-    /// 间隔远小于系统的双击时限,目标窗口收到的点击次数是 2。
-    /// </summary>
-    public static void Click(int x, int y, int clicks = 1, bool right = false)
+    /// <summary>在屏幕坐标 (x, y) 点击一次。</summary>
+    public static void Click(int x, int y, bool right = false)
     {
         MoveTo(x, y);
         var (down, up) = right
             ? (MOUSE_EVENT_FLAGS.MOUSEEVENTF_RIGHTDOWN, MOUSE_EVENT_FLAGS.MOUSEEVENTF_RIGHTUP)
             : (MOUSE_EVENT_FLAGS.MOUSEEVENTF_LEFTDOWN, MOUSE_EVENT_FLAGS.MOUSEEVENTF_LEFTUP);
-        var inputs = Enumerable.Repeat(new[] { Button(down), Button(up) }, clicks).SelectMany(pair => pair).ToArray();
-        PInvoke.SendInput(inputs, Marshal.SizeOf<INPUT>());
+        PInvoke.SendInput([Button(down), Button(up)], Marshal.SizeOf<INPUT>());
+    }
+
+    /// <summary>
+    /// 双击:两次点击之间隔一小会儿,和手指连点两下的节奏一样,间隔远小于系统的双击时限,
+    /// 目标窗口收到的点击次数依次是 1、2。
+    /// </summary>
+    public static async Task DoubleClickAsync(int x, int y)
+    {
+        Click(x, y);
+        await Task.Delay(80);
+        Click(x, y);
     }
 
     private static INPUT Button(MOUSE_EVENT_FLAGS flags) => new()
