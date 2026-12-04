@@ -235,6 +235,8 @@ public class PasteServiceTests
         }
 
         await rig.WaitForTargetTextAsync("clean paste");
+        // 应用看到的按键就是不带其他修饰键的 Ctrl+V
+        Assert.Contains("key V down, modifiers Control |", await rig.Target.SendAsync("describe-journal") + " |");
     });
 
     [Fact]

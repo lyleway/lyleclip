@@ -78,7 +78,6 @@ public class ClipboardMonitorTests
 
         await rig.Target.SendAsync("copy-image");
         await rig.WaitForSnapshotsAsync(1);
-        Measurements.Record("diagnostic.copiedImageFormats", ClipboardDiagnostics.DescribeFormats());
 
         var snapshot = rig.Snapshots[0];
         Assert.Null(snapshot.Text);

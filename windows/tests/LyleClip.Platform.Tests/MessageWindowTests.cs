@@ -21,7 +21,7 @@ public class MessageWindowTests
     });
 
     [Fact]
-    public void TheWindowIsNeitherVisibleNorActivatable()
+    public Task TheWindowIsNeitherVisibleNorActivatable() => UiThread.RunAsync(() =>
     {
         using var window = new MessageWindow("LyleClip.Tests.Silent");
 
@@ -30,5 +30,6 @@ public class MessageWindowTests
         Assert.Equal(0, style & 0x1000_0000);
         Assert.NotEqual(0, extendedStyle & 0x0800_0000);
         Assert.False(PInvoke.IsWindowVisible(new HWND(window.Handle)));
-    }
+        return Task.CompletedTask;
+    });
 }
