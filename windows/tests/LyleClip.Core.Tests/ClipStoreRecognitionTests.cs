@@ -1,5 +1,5 @@
 using LyleClip.Core.Clips;
-using static LyleClip.Core.Tests.Samples;
+using static LyleClip.TestKit.Samples;
 
 namespace LyleClip.Core.Tests;
 

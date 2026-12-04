@@ -2,7 +2,7 @@ using LyleClip.Core.Clips;
 using LyleClip.Core.Settings;
 using LyleClip.Core.Storage;
 using static LyleClip.Core.Tests.Archives;
-using static LyleClip.Core.Tests.Samples;
+using static LyleClip.TestKit.Samples;
 
 namespace LyleClip.Core.Tests;
 

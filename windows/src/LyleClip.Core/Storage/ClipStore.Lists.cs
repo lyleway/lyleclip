@@ -77,16 +77,20 @@ public sealed partial class ClipStore
         });
     }
 
-    /// <summary>一次查询取回一批条目的列表归属,供界面渲染"加入列表"菜单的勾选状态。</summary>
+    /// <summary>取回一批条目的列表归属,供界面渲染"加入列表"菜单的勾选状态。条目再多也按 <see cref="ChunkSize"/> 分批查询,不会超出 SQLite 的变量个数上限。</summary>
     public IReadOnlyDictionary<long, IReadOnlySet<long>> Memberships(IReadOnlyList<long> clipIds)
     {
-        if (clipIds.Count == 0) return new Dictionary<long, IReadOnlySet<long>>();
-        var placeholders = string.Join(",", clipIds.Select(_ => "?"));
-        var pairs = Db.Query(
-            $"SELECT clip_id, list_id FROM list_items WHERE clip_id IN ({placeholders})",
-            [.. clipIds.Select(SqlValue.Integer)],
-            row => (Clip: row.Integer(0), List: row.Integer(1)));
-        return pairs.GroupBy(pair => pair.Clip).ToDictionary(group => group.Key, group => (IReadOnlySet<long>)group.Select(pair => pair.List).ToHashSet());
+        var result = new Dictionary<long, IReadOnlySet<long>>();
+        foreach (var chunk in clipIds.Chunk(ChunkSize))
+        {
+            var marks = string.Join(",", chunk.Select(_ => "?"));
+            var pairs = Db.Query(
+                $"SELECT clip_id, list_id FROM list_items WHERE clip_id IN ({marks})",
+                [.. chunk.Select(SqlValue.Integer)],
+                row => (Clip: row.Integer(0), List: row.Integer(1)));
+            foreach (var group in pairs.GroupBy(pair => pair.Clip)) result[group.Key] = group.Select(pair => pair.List).ToHashSet();
+        }
+        return result;
     }
 
     /// <summary>新加入的条目按它自己的时间排位(越新越靠前),与是谁、以什么顺序加入无关。</summary>

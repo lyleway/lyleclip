@@ -1,6 +1,6 @@
 using LyleClip.Core.Clips;
 using LyleClip.Core.Storage;
-using static LyleClip.Core.Tests.Samples;
+using static LyleClip.TestKit.Samples;
 
 namespace LyleClip.Core.Tests;
 
@@ -287,5 +287,20 @@ public sealed class ClipStoreTests : IDisposable
             Assert.Null(store.ImagePath(item));
         }
         Assert.NotNull(store.ImagePath(new ClipItem(1, ClipKind.Image, "", null, null, null, Base, "0123abcd.png", 1)));
+    }
+
+    [Fact]
+    public void MembershipsOfManyItemsAreReadInBatchesBeneathTheVariableLimit()
+    {
+        var store = _space.Store();
+        var list = store.CreateList("Work", ListColor.Blue);
+        var ids = store.Batch(() => Enumerable.Range(0, 1_200).Select(index => store.Save(Make.Draft($"clip {index}"))).ToList());
+        store.SetMembership(ids.Where((_, index) => index % 7 == 0).ToList(), list.Id, isMember: true);
+
+        var memberships = store.Memberships(ids);
+
+        Assert.Equal(ids.Where((_, index) => index % 7 == 0).Order(), memberships.Keys.Order());
+        Assert.All(memberships.Values, lists => Assert.Equal([list.Id], lists));
+        Assert.Empty(store.Memberships([.. Enumerable.Range(1_000_000, 100_000).Select(value => (long)value)]));
     }
 }

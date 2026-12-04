@@ -9,6 +9,7 @@
 
   <ItemGroup>
     <Using Include="Xunit" />
+    <Using Include="LyleClip.TestKit" />
   </ItemGroup>
 
   <ItemGroup>
@@ -19,6 +20,7 @@
   <ItemGroup>
     <PackageReference Include="xunit.v3" />
     <ProjectReference Include="..\..\src\LyleClip.Core\LyleClip.Core.csproj" />
+    <ProjectReference Include="..\LyleClip.TestKit\LyleClip.TestKit.csproj" />
   </ItemGroup>
 
 </Project>

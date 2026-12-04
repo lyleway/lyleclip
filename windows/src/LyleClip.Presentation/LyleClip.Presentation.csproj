@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>LyleClip.Presentation</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\LyleClip.Core\LyleClip.Core.csproj" />
+    <InternalsVisibleTo Include="LyleClip.Presentation.Tests" />
+  </ItemGroup>
+
+</Project>
