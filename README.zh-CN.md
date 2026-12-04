@@ -153,7 +153,7 @@ dotnet run --project src\LyleClip.App
 dotnet test --solution LyleClip.slnx --max-parallel-test-modules 1
 ```
 
-测试里有真正显示、点击、输入的窗口,需要可交互的桌面。这个解决方案也可以在 macOS 和 Linux 上构建(只适用于 Windows 的项目也能编译,但界面测试无法在那里运行)。
+测试里有真正显示、点击、输入的窗口,需要可交互的桌面。在 macOS 上这个解决方案仍可构建(只适用于 Windows 的项目也能编译),Core 与 Presentation 的测试也能运行,界面测试则不能。
 
 ## 开发
 

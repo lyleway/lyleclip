@@ -24,7 +24,7 @@ scripts/build.sh   # debug build at build/LyleClip.app
 scripts/test.sh    # all tests; add --filter <name> to run a subset
 ```
 
-**Windows** needs the .NET SDK named in [`windows/global.json`](windows/global.json). The UI tests open real windows, so they need a Windows desktop; the solution also builds on macOS and Linux, but those tests cannot run there.
+**Windows** needs the .NET SDK named in [`windows/global.json`](windows/global.json). The UI tests open real windows, so they need a Windows desktop; on macOS the solution still builds and the `LyleClip.Core` and `LyleClip.Presentation` tests run, but the UI tests cannot.
 
 ```powershell
 git clone https://github.com/lyleway/lyleclip.git

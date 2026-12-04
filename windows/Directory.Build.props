@@ -13,7 +13,7 @@
     <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <Deterministic>true</Deterministic>
-    <!-- 让 macOS / Linux 上的 dotnet build 也能编译 Windows 专属项目,编译期就能发现 XAML 与接口错误 -->
+    <!-- 让 macOS 上的 dotnet build 也能编译 Windows 专属项目,编译期就能发现 XAML 与接口错误 -->
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
     <SatelliteResourceLanguages>en;zh-Hans</SatelliteResourceLanguages>
     <!-- 调试符号嵌在程序集里:发布时不会多出一堆 .pdb 文件,日志里的错误堆栈也带得上行号 -->

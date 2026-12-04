@@ -153,7 +153,7 @@ dotnet run --project src\LyleClip.App
 dotnet test --solution LyleClip.slnx --max-parallel-test-modules 1
 ```
 
-The tests include windows that are shown, clicked and typed into; they need an interactive desktop. The solution also builds on macOS and Linux (the Windows-only projects compile, but the interface tests cannot run there).
+The tests include windows that are shown, clicked and typed into; they need an interactive desktop. On macOS the solution still builds (the Windows-only projects compile) and the Core and Presentation tests run; the interface tests cannot.
 
 ## Development
 
