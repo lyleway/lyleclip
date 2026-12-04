@@ -10,4 +10,18 @@
     <InternalsVisibleTo Include="LyleClip.Presentation.Tests" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- 界面文字:英文为默认语言,简体中文在卫星程序集里。构建时生成强类型的 Strings 类,缺键会在编译期报错 -->
+    <EmbeddedResource Update="Resources\Strings.resx">
+      <Generator>MSBuild:Compile</Generator>
+      <StronglyTypedFileName>$(IntermediateOutputPath)Strings.g.cs</StronglyTypedFileName>
+      <StronglyTypedLanguage>CSharp</StronglyTypedLanguage>
+      <StronglyTypedNamespace>LyleClip.Presentation</StronglyTypedNamespace>
+      <!-- 嵌入程序集时的资源名带有目录:RootNamespace.Resources.Strings -->
+      <StronglyTypedManifestPrefix>LyleClip.Presentation.Resources</StronglyTypedManifestPrefix>
+      <StronglyTypedClassName>Strings</StronglyTypedClassName>
+      <PublicClass>true</PublicClass>
+    </EmbeddedResource>
+  </ItemGroup>
+
 </Project>

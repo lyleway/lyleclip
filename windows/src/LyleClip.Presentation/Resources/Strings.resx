@@ -1,0 +1,295 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <!-- 通用 -->
+  <data name="AppName" xml:space="preserve"><value>LyleClip</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Save" xml:space="preserve"><value>Save</value></data>
+  <data name="Add" xml:space="preserve"><value>Add</value></data>
+  <data name="Close" xml:space="preserve"><value>Close</value></data>
+  <data name="Copy" xml:space="preserve"><value>Copy</value></data>
+  <data name="Paste" xml:space="preserve"><value>Paste</value></data>
+  <data name="Delete" xml:space="preserve"><value>Delete</value></data>
+  <data name="Undo" xml:space="preserve"><value>Undo</value></data>
+  <data name="Image" xml:space="preserve"><value>Image</value></data>
+  <!-- 内容类型 -->
+  <data name="KindText" xml:space="preserve"><value>Text</value></data>
+  <data name="KindLink" xml:space="preserve"><value>Link</value></data>
+  <data name="KindCode" xml:space="preserve"><value>Code</value></data>
+  <data name="KindColor" xml:space="preserve"><value>Color</value></data>
+  <data name="KindImage" xml:space="preserve"><value>Image</value></data>
+  <data name="KindFile" xml:space="preserve"><value>File</value></data>
+  <!-- 面板 -->
+  <data name="PanelSearchPlaceholder" xml:space="preserve"><value>Type to Search...</value></data>
+  <data name="PanelKeepOnTop" xml:space="preserve"><value>Keep on Top</value></data>
+  <data name="PanelSettings" xml:space="preserve"><value>Settings</value></data>
+  <data name="PanelMoreOptions" xml:space="preserve"><value>More Options</value></data>
+  <data name="PanelNewList" xml:space="preserve"><value>New List</value></data>
+  <data name="PanelListStyle" xml:space="preserve"><value>List Style</value></data>
+  <data name="ListStyleCards" xml:space="preserve"><value>Cards</value></data>
+  <data name="ListStyleCompact" xml:space="preserve"><value>Compact</value></data>
+  <data name="ListStyleGrid" xml:space="preserve"><value>Grid</value></data>
+  <data name="TabAll" xml:space="preserve"><value>All</value></data>
+  <data name="ListEdit" xml:space="preserve"><value>Edit List…</value></data>
+  <data name="ListMoveLeft" xml:space="preserve"><value>Move Left</value></data>
+  <data name="ListMoveRight" xml:space="preserve"><value>Move Right</value></data>
+  <data name="ListSortByTime" xml:space="preserve"><value>Sort by Time</value></data>
+  <data name="ListDelete" xml:space="preserve"><value>Delete List</value></data>
+  <data name="ListNew" xml:space="preserve"><value>New List…</value></data>
+  <data name="ListNewSmart" xml:space="preserve"><value>New Smart List…</value></data>
+  <data name="StatusItemsOne" xml:space="preserve"><value>1 item</value></data>
+  <data name="StatusItemsOther" xml:space="preserve"><value>{0} items</value></data>
+  <data name="StatusSelected" xml:space="preserve"><value>{0} selected</value></data>
+  <data name="StatusDeletedOne" xml:space="preserve"><value>1 item deleted</value></data>
+  <data name="StatusDeletedOther" xml:space="preserve"><value>{0} items deleted</value></data>
+  <data name="MenuNewTextClip" xml:space="preserve"><value>New Text Clip…</value></data>
+  <data name="MenuPauseRecording" xml:space="preserve"><value>Pause Recording</value></data>
+  <data name="MenuResumeRecording" xml:space="preserve"><value>Resume Recording</value></data>
+  <data name="MenuClipboardViewer" xml:space="preserve"><value>Clipboard Viewer</value></data>
+  <data name="MenuClearHistory" xml:space="preserve"><value>Clear History…</value></data>
+  <data name="MenuQuit" xml:space="preserve"><value>Quit LyleClip</value></data>
+  <data name="EmptyNothingCopiedTitle" xml:space="preserve"><value>Nothing copied yet</value></data>
+  <data name="EmptyNoResultsTitle" xml:space="preserve"><value>No results</value></data>
+  <data name="EmptyListTitle" xml:space="preserve"><value>This list is empty</value></data>
+  <data name="EmptyListHint" xml:space="preserve"><value>From All, right-click a clip and choose Add to List, or drag it onto this list's name.</value></data>
+  <data name="EmptySmartListTitle" xml:space="preserve"><value>Nothing matches this smart list</value></data>
+  <data name="EmptySmartListHint" xml:space="preserve"><value>Clips that match its conditions appear here automatically.</value></data>
+  <data name="PanelManualPasteNeeded" xml:space="preserve"><value>Copied. Press Ctrl+V to paste: this app is running as administrator, so LyleClip can't type into it.</value></data>
+  <data name="PanelPasteFailed" xml:space="preserve"><value>Couldn't paste. The item is on your clipboard: press Ctrl+V.</value></data>
+  <!-- 卡片菜单 -->
+  <data name="ItemAddTitle" xml:space="preserve"><value>Add Title</value></data>
+  <data name="ItemEditTitle" xml:space="preserve"><value>Edit Title</value></data>
+  <data name="ItemEditText" xml:space="preserve"><value>Edit Text</value></data>
+  <data name="ItemAddToList" xml:space="preserve"><value>Add to List</value></data>
+  <data name="ItemPaste" xml:space="preserve"><value>Paste</value></data>
+  <data name="ItemPastePlain" xml:space="preserve"><value>Paste as Plain Text</value></data>
+  <data name="ItemCopy" xml:space="preserve"><value>Copy</value></data>
+  <data name="ItemDelete" xml:space="preserve"><value>Delete</value></data>
+  <data name="ItemPasteMany" xml:space="preserve"><value>Paste {0} Items</value></data>
+  <data name="ItemCopyMany" xml:space="preserve"><value>Copy {0} Items</value></data>
+  <data name="ItemDeleteMany" xml:space="preserve"><value>Delete {0} Items</value></data>
+  <data name="ItemPasteAsList" xml:space="preserve"><value>Paste as List</value></data>
+  <data name="PasteListDash" xml:space="preserve"><value>- Dash</value></data>
+  <data name="PasteListStar" xml:space="preserve"><value>* Star</value></data>
+  <data name="PasteListNumbered" xml:space="preserve"><value>1. 2. 3. Numbered</value></data>
+  <data name="ActionOpenLink" xml:space="preserve"><value>Open Link</value></data>
+  <data name="ActionShowInExplorer" xml:space="preserve"><value>Show in File Explorer</value></data>
+  <data name="ActionSaveToFile" xml:space="preserve"><value>Save as File…</value></data>
+  <data name="SaveFileFailed" xml:space="preserve"><value>The file could not be saved.</value></data>
+  <data name="SaveTextFileName" xml:space="preserve"><value>Text</value></data>
+  <data name="SaveImageFileName" xml:space="preserve"><value>Image</value></data>
+  <!-- 预览 -->
+  <data name="PreviewCopied" xml:space="preserve"><value>Copied</value></data>
+  <data name="PreviewCopyFailed" xml:space="preserve"><value>Couldn't copy</value></data>
+  <data name="PreviewImageUnavailable" xml:space="preserve"><value>Image unavailable</value></data>
+  <data name="PreviewMore" xml:space="preserve"><value>+{0} more</value></data>
+  <!-- 托盘 -->
+  <data name="TrayTooltip" xml:space="preserve"><value>Open LyleClip (right-click for more options)</value></data>
+  <data name="TrayTooltipPaused" xml:space="preserve"><value>LyleClip: recording is paused</value></data>
+  <data name="TrayShowPanel" xml:space="preserve"><value>Show Panel</value></data>
+  <data name="TraySettings" xml:space="preserve"><value>Settings…</value></data>
+  <!-- 编辑器 -->
+  <data name="EditorEditText" xml:space="preserve"><value>Edit Text</value></data>
+  <data name="EditorNewTextClip" xml:space="preserve"><value>New Text Clip</value></data>
+  <data name="EditorTitle" xml:space="preserve"><value>Title</value></data>
+  <data name="EditorNewList" xml:space="preserve"><value>New List</value></data>
+  <data name="EditorEditList" xml:space="preserve"><value>Edit List</value></data>
+  <data name="EditorNewSmartList" xml:space="preserve"><value>New Smart List</value></data>
+  <data name="EditorEditSmartList" xml:space="preserve"><value>Edit Smart List</value></data>
+  <data name="EditorListName" xml:space="preserve"><value>List Name</value></data>
+  <data name="EditorSaveHint" xml:space="preserve"><value>Ctrl+Enter to save</value></data>
+  <data name="EditorChooseApp" xml:space="preserve"><value>Choose App…</value></data>
+  <data name="EditorContainsMatch" xml:space="preserve"><value>Contains items that match</value></data>
+  <data name="EditorOfConditions" xml:space="preserve"><value>of the following conditions:</value></data>
+  <data name="EditorTextPlaceholder" xml:space="preserve"><value>Text</value></data>
+  <data name="EditorExtensionPlaceholder" xml:space="preserve"><value>pdf</value></data>
+  <data name="EditorAddCondition" xml:space="preserve"><value>Add condition</value></data>
+  <data name="EditorRemoveCondition" xml:space="preserve"><value>Remove condition</value></data>
+  <data name="MatchAll" xml:space="preserve"><value>All</value></data>
+  <data name="MatchAny" xml:space="preserve"><value>Any</value></data>
+  <data name="ConditionCreationDate" xml:space="preserve"><value>Creation Date</value></data>
+  <data name="ConditionFromApp" xml:space="preserve"><value>From the App</value></data>
+  <data name="ConditionContentType" xml:space="preserve"><value>Content Type</value></data>
+  <data name="ConditionTextContains" xml:space="preserve"><value>Text Contains</value></data>
+  <data name="ConditionFileExtension" xml:space="preserve"><value>File Extension</value></data>
+  <data name="PeriodToday" xml:space="preserve"><value>is Today</value></data>
+  <data name="PeriodYesterday" xml:space="preserve"><value>is Yesterday</value></data>
+  <data name="PeriodLast7Days" xml:space="preserve"><value>is in the Last 7 Days</value></data>
+  <data name="PeriodLast30Days" xml:space="preserve"><value>is in the Last 30 Days</value></data>
+  <data name="ColorCyan" xml:space="preserve"><value>Cyan</value></data>
+  <data name="ColorBlue" xml:space="preserve"><value>Blue</value></data>
+  <data name="ColorPurple" xml:space="preserve"><value>Purple</value></data>
+  <data name="ColorPink" xml:space="preserve"><value>Pink</value></data>
+  <data name="ColorRed" xml:space="preserve"><value>Red</value></data>
+  <data name="ColorOrange" xml:space="preserve"><value>Orange</value></data>
+  <data name="ColorGreen" xml:space="preserve"><value>Green</value></data>
+  <data name="ColorGray" xml:space="preserve"><value>Gray</value></data>
+  <!-- 设置:窗口与分页 -->
+  <data name="SettingsTitle" xml:space="preserve"><value>LyleClip Settings</value></data>
+  <data name="SettingsGeneral" xml:space="preserve"><value>General</value></data>
+  <data name="SettingsShortcuts" xml:space="preserve"><value>Shortcuts</value></data>
+  <data name="SettingsExclusions" xml:space="preserve"><value>Exclusions</value></data>
+  <data name="SettingsStorage" xml:space="preserve"><value>Storage</value></data>
+  <data name="SettingsAbout" xml:space="preserve"><value>About</value></data>
+  <!-- 设置:通用 -->
+  <data name="GeneralStartup" xml:space="preserve"><value>Startup</value></data>
+  <data name="GeneralLaunchAtLogin" xml:space="preserve"><value>Launch at Login</value></data>
+  <data name="GeneralLaunchAtLoginFailed" xml:space="preserve"><value>Windows didn't allow this change. Check whether your organization restricts startup apps.</value></data>
+  <data name="GeneralAppearance" xml:space="preserve"><value>Appearance</value></data>
+  <data name="GeneralShowTrayIcon" xml:space="preserve"><value>Show Tray Icon</value></data>
+  <data name="GeneralTrayIconHint" xml:space="preserve"><value>When hidden, use your shortcut to open the panel, or start LyleClip again to get to Settings. The icon still appears while recording is paused.</value></data>
+  <data name="GeneralPanelPosition" xml:space="preserve"><value>Panel Position</value></data>
+  <data name="GeneralRightEdge" xml:space="preserve"><value>Right Edge</value></data>
+  <data name="GeneralLeftEdge" xml:space="preserve"><value>Left Edge</value></data>
+  <data name="GeneralListStyle" xml:space="preserve"><value>List Style</value></data>
+  <data name="GeneralLanguage" xml:space="preserve"><value>Language</value></data>
+  <data name="GeneralSystemDefault" xml:space="preserve"><value>System Default</value></data>
+  <data name="GeneralLanguageEnglish" xml:space="preserve"><value>English</value></data>
+  <data name="GeneralLanguageChinese" xml:space="preserve"><value>简体中文</value></data>
+  <data name="GeneralLanguageHint" xml:space="preserve"><value>Language changes take effect after restarting LyleClip.</value></data>
+  <data name="GeneralPasting" xml:space="preserve"><value>Pasting</value></data>
+  <data name="GeneralAutoPaste" xml:space="preserve"><value>Paste Automatically After Selecting</value></data>
+  <data name="GeneralPlainTextByDefault" xml:space="preserve"><value>Paste as Plain Text by Default</value></data>
+  <data name="GeneralMoveToTop" xml:space="preserve"><value>Move Items to the Top After Pasting</value></data>
+  <data name="GeneralAutoPasteHint" xml:space="preserve"><value>Apps running as administrator can't receive automatic pasting. LyleClip copies the item instead, and you press Ctrl+V.</value></data>
+  <data name="GeneralCopying" xml:space="preserve"><value>Copying</value></data>
+  <data name="GeneralPlaySound" xml:space="preserve"><value>Play a Sound When Something Is Copied</value></data>
+  <!-- 设置:快捷键 -->
+  <data name="ShortcutShowPanel" xml:space="preserve"><value>Show Panel</value></data>
+  <data name="ShortcutShowPanelAtCursor" xml:space="preserve"><value>Show Panel at Mouse Cursor</value></data>
+  <data name="ShortcutPasteLatestPlain" xml:space="preserve"><value>Paste Latest as Plain Text</value></data>
+  <data name="ShortcutPauseResume" xml:space="preserve"><value>Pause or Resume Recording</value></data>
+  <data name="ShortcutNotSet" xml:space="preserve"><value>Not Set</value></data>
+  <data name="ShortcutTypePrompt" xml:space="preserve"><value>Type shortcut…</value></data>
+  <data name="ShortcutHint" xml:space="preserve"><value>Click a field, then press the new key combination. It must include Ctrl, Alt or Win. Press Backspace to clear an optional shortcut.</value></data>
+  <data name="ShortcutTaken" xml:space="preserve"><value>{0} is already used by another LyleClip shortcut.</value></data>
+  <data name="ShortcutInUse" xml:space="preserve"><value>{0} is used by Windows or another program. Choose a different shortcut in Settings → Shortcuts.</value></data>
+  <data name="ShortcutInPanel" xml:space="preserve"><value>In the Panel</value></data>
+  <data name="ShortcutRestoreDefaults" xml:space="preserve"><value>Restore Default Shortcuts</value></data>
+  <data name="KeysClick" xml:space="preserve"><value>Click</value></data>
+  <data name="KeysDoubleClick" xml:space="preserve"><value>Double-click</value></data>
+  <data name="KeysModifierClick" xml:space="preserve"><value>Shift+Click / Ctrl+Click</value></data>
+  <data name="KeysUpDown" xml:space="preserve"><value>Up / Down</value></data>
+  <data name="KeysShiftUpDown" xml:space="preserve"><value>Shift+Up / Shift+Down</value></data>
+  <data name="KeysSelectAll" xml:space="preserve"><value>Ctrl+A</value></data>
+  <data name="KeysCycleLists" xml:space="preserve"><value>Ctrl+Tab / Ctrl+Shift+Tab</value></data>
+  <data name="KeysEnter" xml:space="preserve"><value>Enter</value></data>
+  <data name="KeysShiftEnter" xml:space="preserve"><value>Shift+Enter</value></data>
+  <data name="KeysQuickPaste" xml:space="preserve"><value>Ctrl+1 – Ctrl+9</value></data>
+  <data name="KeysSpace" xml:space="preserve"><value>Space</value></data>
+  <data name="KeysCopy" xml:space="preserve"><value>Ctrl+C</value></data>
+  <data name="KeysFind" xml:space="preserve"><value>Ctrl+F</value></data>
+  <data name="KeysSettings" xml:space="preserve"><value>Ctrl+,</value></data>
+  <data name="KeysPin" xml:space="preserve"><value>Ctrl+P</value></data>
+  <data name="KeysListStyle" xml:space="preserve"><value>Ctrl+L</value></data>
+  <data name="KeysNewText" xml:space="preserve"><value>Ctrl+N</value></data>
+  <data name="KeysDelete" xml:space="preserve"><value>Ctrl+Delete</value></data>
+  <data name="KeysUndo" xml:space="preserve"><value>Ctrl+Z</value></data>
+  <data name="KeysEscape" xml:space="preserve"><value>Esc</value></data>
+  <data name="HelpSelectItem" xml:space="preserve"><value>Select an item</value></data>
+  <data name="HelpPasteItem" xml:space="preserve"><value>Paste the item</value></data>
+  <data name="HelpSelectSeveral" xml:space="preserve"><value>Select several items</value></data>
+  <data name="HelpSelectAll" xml:space="preserve"><value>Select all items</value></data>
+  <data name="HelpCycleLists" xml:space="preserve"><value>Next / previous list</value></data>
+  <data name="HelpPasteSelected" xml:space="preserve"><value>Paste the selected items</value></data>
+  <data name="HelpPasteAlternate" xml:space="preserve"><value>Paste as Plain Text</value></data>
+  <data name="HelpPasteOriginal" xml:space="preserve"><value>Paste with Original Formatting</value></data>
+  <data name="HelpQuickPaste" xml:space="preserve"><value>Paste the Nth item</value></data>
+  <data name="HelpPreview" xml:space="preserve"><value>Preview the selected item</value></data>
+  <data name="HelpCopySelected" xml:space="preserve"><value>Copy the selected items</value></data>
+  <data name="HelpFind" xml:space="preserve"><value>Search</value></data>
+  <data name="HelpSettings" xml:space="preserve"><value>Open Settings</value></data>
+  <data name="HelpPin" xml:space="preserve"><value>Pin or unpin the panel</value></data>
+  <data name="HelpListStyle" xml:space="preserve"><value>Switch list style</value></data>
+  <data name="HelpNewText" xml:space="preserve"><value>New text clip</value></data>
+  <data name="HelpDelete" xml:space="preserve"><value>Delete the selected items</value></data>
+  <data name="HelpUndo" xml:space="preserve"><value>Undo delete</value></data>
+  <data name="HelpEscape" xml:space="preserve"><value>Clear selection and search, then close</value></data>
+  <data name="ShortcutAutomation" xml:space="preserve"><value>Automation</value></data>
+  <data name="ShortcutAutomationHint" xml:space="preserve"><value>Scripts, AutoHotkey and Task Scheduler can control LyleClip by running it with these options:</value></data>
+  <!-- 设置:忽略规则 -->
+  <data name="ExclusionApps" xml:space="preserve"><value>Ignored Apps</value></data>
+  <data name="ExclusionAppsHint" xml:space="preserve"><value>Nothing copied from these apps is recorded. Password managers are ignored by default.</value></data>
+  <data name="ExclusionAddApp" xml:space="preserve"><value>Add App…</value></data>
+  <data name="ExclusionChooseApp" xml:space="preserve"><value>Choose Application…</value></data>
+  <data name="ExclusionFormats" xml:space="preserve"><value>Ignored Clipboard Formats</value></data>
+  <data name="ExclusionFormatsHint" xml:space="preserve"><value>Apps mark secrets with formats such as ExcludeClipboardContentFromMonitorProcessing.</value></data>
+  <data name="ExclusionFormatPlaceholder" xml:space="preserve"><value>ExampleFormat</value></data>
+  <data name="ExclusionPatterns" xml:space="preserve"><value>Ignored Text Patterns</value></data>
+  <data name="ExclusionPatternsHint" xml:space="preserve"><value>Copied text matching any regular expression is not recorded.</value></data>
+  <data name="ExclusionPatternPlaceholder" xml:space="preserve"><value>^sk-[A-Za-z0-9]+$</value></data>
+  <data name="ExclusionInvalidPattern" xml:space="preserve"><value>Invalid pattern</value></data>
+  <data name="ExclusionRestoreDefaults" xml:space="preserve"><value>Restore Default Rules</value></data>
+  <data name="ExclusionRemove" xml:space="preserve"><value>Remove</value></data>
+  <!-- 设置:存储 -->
+  <data name="StorageHistory" xml:space="preserve"><value>History</value></data>
+  <data name="StorageKeepUpTo" xml:space="preserve"><value>Keep up to</value></data>
+  <data name="StorageItemsLimit" xml:space="preserve"><value>{0:N0} items</value></data>
+  <data name="StorageUnlimited" xml:space="preserve"><value>Unlimited</value></data>
+  <data name="StorageDeleteOlderThan" xml:space="preserve"><value>Delete items older than</value></data>
+  <data name="StorageNever" xml:space="preserve"><value>Never</value></data>
+  <data name="StorageOneDay" xml:space="preserve"><value>1 day</value></data>
+  <data name="StorageDays" xml:space="preserve"><value>{0} days</value></data>
+  <data name="StorageOneYear" xml:space="preserve"><value>1 year</value></data>
+  <data name="StorageListsKept" xml:space="preserve"><value>Items added to a list are never deleted automatically.</value></data>
+  <data name="StorageBackup" xml:space="preserve"><value>Backup</value></data>
+  <data name="StorageExportBackup" xml:space="preserve"><value>Export Backup…</value></data>
+  <data name="StorageImportBackup" xml:space="preserve"><value>Import Backup…</value></data>
+  <data name="StorageBackupHint" xml:space="preserve"><value>A backup is one file with your history, lists and images. Import it on another computer to pick up where you left off.</value></data>
+  <data name="StorageData" xml:space="preserve"><value>Data</value></data>
+  <data name="StorageShowDataFolder" xml:space="preserve"><value>Show Data Folder in File Explorer</value></data>
+  <data name="StorageClearHistory" xml:space="preserve"><value>Clear History…</value></data>
+  <data name="ClearHistoryTitle" xml:space="preserve"><value>Clear all clipboard history?</value></data>
+  <data name="ClearHistoryMessage" xml:space="preserve"><value>Items added to a list are kept.</value></data>
+  <data name="ClearHistoryConfirm" xml:space="preserve"><value>Clear History</value></data>
+  <data name="BackupFileFilter" xml:space="preserve"><value>LyleClip Backup</value></data>
+  <data name="BackupFileName" xml:space="preserve"><value>LyleClip Backup {0}</value></data>
+  <data name="ImportBackupPrompt" xml:space="preserve"><value>Import</value></data>
+  <data name="TransferExporting" xml:space="preserve"><value>Exporting…</value></data>
+  <data name="TransferImporting" xml:space="preserve"><value>Importing…</value></data>
+  <data name="TransferImportedOne" xml:space="preserve"><value>Imported 1 item</value></data>
+  <data name="TransferImportedOther" xml:space="preserve"><value>Imported {0} items</value></data>
+  <data name="TransferExportedOne" xml:space="preserve"><value>Exported 1 item</value></data>
+  <data name="TransferExportedOther" xml:space="preserve"><value>Exported {0} items</value></data>
+  <data name="TransferSkipped" xml:space="preserve"><value>{0} skipped: already in your history, excluded by your settings, or not supported</value></data>
+  <data name="TransferLeftOut" xml:space="preserve"><value>{0} didn't fit your history limits. Loosen “Keep up to” or “Delete items older than” in Settings → Storage, then import again.</value></data>
+  <data name="TransferExportFailed" xml:space="preserve"><value>The backup could not be saved.</value></data>
+  <data name="TransferWrongFormat" xml:space="preserve"><value>This is not a LyleClip backup.</value></data>
+  <data name="TransferUnreadable" xml:space="preserve"><value>Couldn't read the backup file.</value></data>
+  <data name="TransferNewerVersion" xml:space="preserve"><value>This backup was made by a newer version of LyleClip. Update LyleClip and try again.</value></data>
+  <data name="TransferFailed" xml:space="preserve"><value>The import failed.</value></data>
+  <!-- 设置:关于、欢迎、查看器 -->
+  <data name="AboutVersion" xml:space="preserve"><value>Version {0}</value></data>
+  <data name="AboutDescription" xml:space="preserve"><value>A native clipboard manager built for learning. Its design is inspired by PasteNow; it is an independent project and is not affiliated with PasteNow.</value></data>
+  <data name="WelcomeTitle" xml:space="preserve"><value>Welcome to LyleClip</value></data>
+  <data name="WelcomeMessage" xml:space="preserve"><value>Copy as usual. Press {0} or click the tray icon any time to see everything you've copied.</value></data>
+  <data name="WelcomeGetStarted" xml:space="preserve"><value>Get Started</value></data>
+  <data name="ViewerTitle" xml:space="preserve"><value>Clipboard Viewer</value></data>
+  <data name="ViewerBinary" xml:space="preserve"><value>Binary data</value></data>
+  <data name="ViewerEmpty" xml:space="preserve"><value>The clipboard is empty</value></data>
+  <data name="StartupFailedTitle" xml:space="preserve"><value>LyleClip can't open your clipboard history</value></data>
+  <data name="StartupFailedMessage" xml:space="preserve"><value>Make sure your disk has free space and no other copy of LyleClip is running, then start LyleClip again.</value></data>
+</root>

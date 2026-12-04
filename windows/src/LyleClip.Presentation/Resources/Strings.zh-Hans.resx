@@ -1,0 +1,295 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <!-- 通用 -->
+  <data name="AppName" xml:space="preserve"><value>LyleClip</value></data>
+  <data name="Cancel" xml:space="preserve"><value>取消</value></data>
+  <data name="Save" xml:space="preserve"><value>保存</value></data>
+  <data name="Add" xml:space="preserve"><value>添加</value></data>
+  <data name="Close" xml:space="preserve"><value>关闭</value></data>
+  <data name="Copy" xml:space="preserve"><value>拷贝</value></data>
+  <data name="Paste" xml:space="preserve"><value>粘贴</value></data>
+  <data name="Delete" xml:space="preserve"><value>删除</value></data>
+  <data name="Undo" xml:space="preserve"><value>撤销</value></data>
+  <data name="Image" xml:space="preserve"><value>图片</value></data>
+  <!-- 内容类型 -->
+  <data name="KindText" xml:space="preserve"><value>文本</value></data>
+  <data name="KindLink" xml:space="preserve"><value>链接</value></data>
+  <data name="KindCode" xml:space="preserve"><value>代码</value></data>
+  <data name="KindColor" xml:space="preserve"><value>颜色</value></data>
+  <data name="KindImage" xml:space="preserve"><value>图片</value></data>
+  <data name="KindFile" xml:space="preserve"><value>文件</value></data>
+  <!-- 面板 -->
+  <data name="PanelSearchPlaceholder" xml:space="preserve"><value>输入以搜索...</value></data>
+  <data name="PanelKeepOnTop" xml:space="preserve"><value>保持置顶</value></data>
+  <data name="PanelSettings" xml:space="preserve"><value>设置</value></data>
+  <data name="PanelMoreOptions" xml:space="preserve"><value>更多选项</value></data>
+  <data name="PanelNewList" xml:space="preserve"><value>新建列表</value></data>
+  <data name="PanelListStyle" xml:space="preserve"><value>列表样式</value></data>
+  <data name="ListStyleCards" xml:space="preserve"><value>卡片</value></data>
+  <data name="ListStyleCompact" xml:space="preserve"><value>紧凑</value></data>
+  <data name="ListStyleGrid" xml:space="preserve"><value>网格</value></data>
+  <data name="TabAll" xml:space="preserve"><value>全部</value></data>
+  <data name="ListEdit" xml:space="preserve"><value>编辑列表…</value></data>
+  <data name="ListMoveLeft" xml:space="preserve"><value>左移</value></data>
+  <data name="ListMoveRight" xml:space="preserve"><value>右移</value></data>
+  <data name="ListSortByTime" xml:space="preserve"><value>按时间排序</value></data>
+  <data name="ListDelete" xml:space="preserve"><value>删除列表</value></data>
+  <data name="ListNew" xml:space="preserve"><value>新建列表…</value></data>
+  <data name="ListNewSmart" xml:space="preserve"><value>新建智能列表…</value></data>
+  <data name="StatusItemsOne" xml:space="preserve"><value>1 项</value></data>
+  <data name="StatusItemsOther" xml:space="preserve"><value>{0} 项</value></data>
+  <data name="StatusSelected" xml:space="preserve"><value>已选 {0} 项</value></data>
+  <data name="StatusDeletedOne" xml:space="preserve"><value>已删除 1 项</value></data>
+  <data name="StatusDeletedOther" xml:space="preserve"><value>已删除 {0} 项</value></data>
+  <data name="MenuNewTextClip" xml:space="preserve"><value>新建文本剪贴…</value></data>
+  <data name="MenuPauseRecording" xml:space="preserve"><value>暂停记录</value></data>
+  <data name="MenuResumeRecording" xml:space="preserve"><value>继续记录</value></data>
+  <data name="MenuClipboardViewer" xml:space="preserve"><value>剪贴板查看器</value></data>
+  <data name="MenuClearHistory" xml:space="preserve"><value>清除历史记录…</value></data>
+  <data name="MenuQuit" xml:space="preserve"><value>退出 LyleClip</value></data>
+  <data name="EmptyNothingCopiedTitle" xml:space="preserve"><value>还没有复制任何内容</value></data>
+  <data name="EmptyNoResultsTitle" xml:space="preserve"><value>无结果</value></data>
+  <data name="EmptyListTitle" xml:space="preserve"><value>这个列表还是空的</value></data>
+  <data name="EmptyListHint" xml:space="preserve"><value>在「全部」里右键点击条目并选择「添加到列表」,或把条目拖到这个列表的名称上。</value></data>
+  <data name="EmptySmartListTitle" xml:space="preserve"><value>没有符合条件的条目</value></data>
+  <data name="EmptySmartListHint" xml:space="preserve"><value>符合条件的条目会自动出现在这里。</value></data>
+  <data name="PanelManualPasteNeeded" xml:space="preserve"><value>已拷贝。请按 Ctrl+V 粘贴:对方以管理员身份运行,LyleClip 无法向它输入。</value></data>
+  <data name="PanelPasteFailed" xml:space="preserve"><value>无法粘贴。内容已在剪贴板上,请按 Ctrl+V。</value></data>
+  <!-- 卡片菜单 -->
+  <data name="ItemAddTitle" xml:space="preserve"><value>添加标题</value></data>
+  <data name="ItemEditTitle" xml:space="preserve"><value>编辑标题</value></data>
+  <data name="ItemEditText" xml:space="preserve"><value>编辑文本</value></data>
+  <data name="ItemAddToList" xml:space="preserve"><value>添加到列表</value></data>
+  <data name="ItemPaste" xml:space="preserve"><value>粘贴</value></data>
+  <data name="ItemPastePlain" xml:space="preserve"><value>以纯文本粘贴</value></data>
+  <data name="ItemCopy" xml:space="preserve"><value>拷贝</value></data>
+  <data name="ItemDelete" xml:space="preserve"><value>删除</value></data>
+  <data name="ItemPasteMany" xml:space="preserve"><value>粘贴 {0} 项</value></data>
+  <data name="ItemCopyMany" xml:space="preserve"><value>拷贝 {0} 项</value></data>
+  <data name="ItemDeleteMany" xml:space="preserve"><value>删除 {0} 项</value></data>
+  <data name="ItemPasteAsList" xml:space="preserve"><value>粘贴为列表</value></data>
+  <data name="PasteListDash" xml:space="preserve"><value>- 短横线</value></data>
+  <data name="PasteListStar" xml:space="preserve"><value>* 星号</value></data>
+  <data name="PasteListNumbered" xml:space="preserve"><value>1. 2. 3. 编号</value></data>
+  <data name="ActionOpenLink" xml:space="preserve"><value>打开链接</value></data>
+  <data name="ActionShowInExplorer" xml:space="preserve"><value>在资源管理器中显示</value></data>
+  <data name="ActionSaveToFile" xml:space="preserve"><value>存储为文件…</value></data>
+  <data name="SaveFileFailed" xml:space="preserve"><value>无法存储文件。</value></data>
+  <data name="SaveTextFileName" xml:space="preserve"><value>文本</value></data>
+  <data name="SaveImageFileName" xml:space="preserve"><value>图片</value></data>
+  <!-- 预览 -->
+  <data name="PreviewCopied" xml:space="preserve"><value>已拷贝</value></data>
+  <data name="PreviewCopyFailed" xml:space="preserve"><value>无法拷贝</value></data>
+  <data name="PreviewImageUnavailable" xml:space="preserve"><value>图片不可用</value></data>
+  <data name="PreviewMore" xml:space="preserve"><value>另外 {0} 项</value></data>
+  <!-- 托盘 -->
+  <data name="TrayTooltip" xml:space="preserve"><value>打开 LyleClip(右键查看更多选项)</value></data>
+  <data name="TrayTooltipPaused" xml:space="preserve"><value>LyleClip:已暂停记录</value></data>
+  <data name="TrayShowPanel" xml:space="preserve"><value>显示面板</value></data>
+  <data name="TraySettings" xml:space="preserve"><value>设置…</value></data>
+  <!-- 编辑器 -->
+  <data name="EditorEditText" xml:space="preserve"><value>编辑文本</value></data>
+  <data name="EditorNewTextClip" xml:space="preserve"><value>新建文本剪贴</value></data>
+  <data name="EditorTitle" xml:space="preserve"><value>标题</value></data>
+  <data name="EditorNewList" xml:space="preserve"><value>新建列表</value></data>
+  <data name="EditorEditList" xml:space="preserve"><value>编辑列表</value></data>
+  <data name="EditorNewSmartList" xml:space="preserve"><value>新建智能列表</value></data>
+  <data name="EditorEditSmartList" xml:space="preserve"><value>编辑智能列表</value></data>
+  <data name="EditorListName" xml:space="preserve"><value>列表名称</value></data>
+  <data name="EditorSaveHint" xml:space="preserve"><value>Ctrl+Enter 保存</value></data>
+  <data name="EditorChooseApp" xml:space="preserve"><value>选择应用…</value></data>
+  <data name="EditorContainsMatch" xml:space="preserve"><value>包含符合</value></data>
+  <data name="EditorOfConditions" xml:space="preserve"><value>以下条件的条目:</value></data>
+  <data name="EditorTextPlaceholder" xml:space="preserve"><value>文本</value></data>
+  <data name="EditorExtensionPlaceholder" xml:space="preserve"><value>pdf</value></data>
+  <data name="EditorAddCondition" xml:space="preserve"><value>添加条件</value></data>
+  <data name="EditorRemoveCondition" xml:space="preserve"><value>删除条件</value></data>
+  <data name="MatchAll" xml:space="preserve"><value>全部</value></data>
+  <data name="MatchAny" xml:space="preserve"><value>任一</value></data>
+  <data name="ConditionCreationDate" xml:space="preserve"><value>创建日期</value></data>
+  <data name="ConditionFromApp" xml:space="preserve"><value>来源应用</value></data>
+  <data name="ConditionContentType" xml:space="preserve"><value>内容类型</value></data>
+  <data name="ConditionTextContains" xml:space="preserve"><value>文本包含</value></data>
+  <data name="ConditionFileExtension" xml:space="preserve"><value>文件扩展名</value></data>
+  <data name="PeriodToday" xml:space="preserve"><value>是今天</value></data>
+  <data name="PeriodYesterday" xml:space="preserve"><value>是昨天</value></data>
+  <data name="PeriodLast7Days" xml:space="preserve"><value>在最近 7 天内</value></data>
+  <data name="PeriodLast30Days" xml:space="preserve"><value>在最近 30 天内</value></data>
+  <data name="ColorCyan" xml:space="preserve"><value>青色</value></data>
+  <data name="ColorBlue" xml:space="preserve"><value>蓝色</value></data>
+  <data name="ColorPurple" xml:space="preserve"><value>紫色</value></data>
+  <data name="ColorPink" xml:space="preserve"><value>粉色</value></data>
+  <data name="ColorRed" xml:space="preserve"><value>红色</value></data>
+  <data name="ColorOrange" xml:space="preserve"><value>橙色</value></data>
+  <data name="ColorGreen" xml:space="preserve"><value>绿色</value></data>
+  <data name="ColorGray" xml:space="preserve"><value>灰色</value></data>
+  <!-- 设置:窗口与分页 -->
+  <data name="SettingsTitle" xml:space="preserve"><value>LyleClip 设置</value></data>
+  <data name="SettingsGeneral" xml:space="preserve"><value>通用</value></data>
+  <data name="SettingsShortcuts" xml:space="preserve"><value>快捷键</value></data>
+  <data name="SettingsExclusions" xml:space="preserve"><value>忽略规则</value></data>
+  <data name="SettingsStorage" xml:space="preserve"><value>存储</value></data>
+  <data name="SettingsAbout" xml:space="preserve"><value>关于</value></data>
+  <!-- 设置:通用 -->
+  <data name="GeneralStartup" xml:space="preserve"><value>启动</value></data>
+  <data name="GeneralLaunchAtLogin" xml:space="preserve"><value>登录时启动</value></data>
+  <data name="GeneralLaunchAtLoginFailed" xml:space="preserve"><value>Windows 不允许这项更改。请检查你的组织是否限制了启动应用。</value></data>
+  <data name="GeneralAppearance" xml:space="preserve"><value>外观</value></data>
+  <data name="GeneralShowTrayIcon" xml:space="preserve"><value>显示托盘图标</value></data>
+  <data name="GeneralTrayIconHint" xml:space="preserve"><value>隐藏后,用快捷键唤出面板,或再次启动 LyleClip 进入设置。暂停记录时图标仍会显示。</value></data>
+  <data name="GeneralPanelPosition" xml:space="preserve"><value>面板位置</value></data>
+  <data name="GeneralRightEdge" xml:space="preserve"><value>屏幕右侧</value></data>
+  <data name="GeneralLeftEdge" xml:space="preserve"><value>屏幕左侧</value></data>
+  <data name="GeneralListStyle" xml:space="preserve"><value>列表样式</value></data>
+  <data name="GeneralLanguage" xml:space="preserve"><value>语言</value></data>
+  <data name="GeneralSystemDefault" xml:space="preserve"><value>跟随系统</value></data>
+  <data name="GeneralLanguageEnglish" xml:space="preserve"><value>English</value></data>
+  <data name="GeneralLanguageChinese" xml:space="preserve"><value>简体中文</value></data>
+  <data name="GeneralLanguageHint" xml:space="preserve"><value>语言更改将在重新启动 LyleClip 后生效。</value></data>
+  <data name="GeneralPasting" xml:space="preserve"><value>粘贴选项</value></data>
+  <data name="GeneralAutoPaste" xml:space="preserve"><value>选择后自动粘贴</value></data>
+  <data name="GeneralPlainTextByDefault" xml:space="preserve"><value>默认以纯文本粘贴</value></data>
+  <data name="GeneralMoveToTop" xml:space="preserve"><value>粘贴后将条目移到最前</value></data>
+  <data name="GeneralAutoPasteHint" xml:space="preserve"><value>以管理员身份运行的应用无法接收自动粘贴。LyleClip 会改为只拷贝,由你按 Ctrl+V 粘贴。</value></data>
+  <data name="GeneralCopying" xml:space="preserve"><value>复制</value></data>
+  <data name="GeneralPlaySound" xml:space="preserve"><value>复制内容时播放提示音</value></data>
+  <!-- 设置:快捷键 -->
+  <data name="ShortcutShowPanel" xml:space="preserve"><value>显示面板</value></data>
+  <data name="ShortcutShowPanelAtCursor" xml:space="preserve"><value>在鼠标位置显示面板</value></data>
+  <data name="ShortcutPasteLatestPlain" xml:space="preserve"><value>以纯文本粘贴最新内容</value></data>
+  <data name="ShortcutPauseResume" xml:space="preserve"><value>暂停或继续记录</value></data>
+  <data name="ShortcutNotSet" xml:space="preserve"><value>未设置</value></data>
+  <data name="ShortcutTypePrompt" xml:space="preserve"><value>请按下快捷键…</value></data>
+  <data name="ShortcutHint" xml:space="preserve"><value>点击输入框,然后按下新的组合键。必须包含 Ctrl、Alt 或 Win。按 Backspace 可清除可选的快捷键。</value></data>
+  <data name="ShortcutTaken" xml:space="preserve"><value>{0} 已被 LyleClip 的另一个快捷键使用。</value></data>
+  <data name="ShortcutInUse" xml:space="preserve"><value>{0} 已被 Windows 或其他程序占用。请在「设置 → 快捷键」里换一个。</value></data>
+  <data name="ShortcutInPanel" xml:space="preserve"><value>面板内</value></data>
+  <data name="ShortcutRestoreDefaults" xml:space="preserve"><value>恢复默认快捷键</value></data>
+  <data name="KeysClick" xml:space="preserve"><value>单击</value></data>
+  <data name="KeysDoubleClick" xml:space="preserve"><value>双击</value></data>
+  <data name="KeysModifierClick" xml:space="preserve"><value>Shift+单击 / Ctrl+单击</value></data>
+  <data name="KeysUpDown" xml:space="preserve"><value>上 / 下</value></data>
+  <data name="KeysShiftUpDown" xml:space="preserve"><value>Shift+上 / Shift+下</value></data>
+  <data name="KeysSelectAll" xml:space="preserve"><value>Ctrl+A</value></data>
+  <data name="KeysCycleLists" xml:space="preserve"><value>Ctrl+Tab / Ctrl+Shift+Tab</value></data>
+  <data name="KeysEnter" xml:space="preserve"><value>Enter</value></data>
+  <data name="KeysShiftEnter" xml:space="preserve"><value>Shift+Enter</value></data>
+  <data name="KeysQuickPaste" xml:space="preserve"><value>Ctrl+1 – Ctrl+9</value></data>
+  <data name="KeysSpace" xml:space="preserve"><value>空格</value></data>
+  <data name="KeysCopy" xml:space="preserve"><value>Ctrl+C</value></data>
+  <data name="KeysFind" xml:space="preserve"><value>Ctrl+F</value></data>
+  <data name="KeysSettings" xml:space="preserve"><value>Ctrl+,</value></data>
+  <data name="KeysPin" xml:space="preserve"><value>Ctrl+P</value></data>
+  <data name="KeysListStyle" xml:space="preserve"><value>Ctrl+L</value></data>
+  <data name="KeysNewText" xml:space="preserve"><value>Ctrl+N</value></data>
+  <data name="KeysDelete" xml:space="preserve"><value>Ctrl+Delete</value></data>
+  <data name="KeysUndo" xml:space="preserve"><value>Ctrl+Z</value></data>
+  <data name="KeysEscape" xml:space="preserve"><value>Esc</value></data>
+  <data name="HelpSelectItem" xml:space="preserve"><value>选择条目</value></data>
+  <data name="HelpPasteItem" xml:space="preserve"><value>粘贴该条目</value></data>
+  <data name="HelpSelectSeveral" xml:space="preserve"><value>选择多个条目</value></data>
+  <data name="HelpSelectAll" xml:space="preserve"><value>全选条目</value></data>
+  <data name="HelpCycleLists" xml:space="preserve"><value>下一个 / 上一个列表</value></data>
+  <data name="HelpPasteSelected" xml:space="preserve"><value>粘贴所选条目</value></data>
+  <data name="HelpPasteAlternate" xml:space="preserve"><value>以纯文本粘贴</value></data>
+  <data name="HelpPasteOriginal" xml:space="preserve"><value>保留原格式粘贴</value></data>
+  <data name="HelpQuickPaste" xml:space="preserve"><value>粘贴第 N 条</value></data>
+  <data name="HelpPreview" xml:space="preserve"><value>预览所选条目</value></data>
+  <data name="HelpCopySelected" xml:space="preserve"><value>拷贝所选条目</value></data>
+  <data name="HelpFind" xml:space="preserve"><value>搜索</value></data>
+  <data name="HelpSettings" xml:space="preserve"><value>打开设置</value></data>
+  <data name="HelpPin" xml:space="preserve"><value>置顶或取消置顶面板</value></data>
+  <data name="HelpListStyle" xml:space="preserve"><value>切换列表样式</value></data>
+  <data name="HelpNewText" xml:space="preserve"><value>新建文本剪贴</value></data>
+  <data name="HelpDelete" xml:space="preserve"><value>删除所选条目</value></data>
+  <data name="HelpUndo" xml:space="preserve"><value>撤销删除</value></data>
+  <data name="HelpEscape" xml:space="preserve"><value>先取消多选、清除搜索,再关闭面板</value></data>
+  <data name="ShortcutAutomation" xml:space="preserve"><value>自动化</value></data>
+  <data name="ShortcutAutomationHint" xml:space="preserve"><value>脚本、AutoHotkey 和任务计划程序可以用下面的参数运行 LyleClip 来控制它:</value></data>
+  <!-- 设置:忽略规则 -->
+  <data name="ExclusionApps" xml:space="preserve"><value>忽略的应用</value></data>
+  <data name="ExclusionAppsHint" xml:space="preserve"><value>不会记录从这些应用复制的任何内容。默认已忽略密码管理器。</value></data>
+  <data name="ExclusionAddApp" xml:space="preserve"><value>添加应用…</value></data>
+  <data name="ExclusionChooseApp" xml:space="preserve"><value>选择应用程序…</value></data>
+  <data name="ExclusionFormats" xml:space="preserve"><value>忽略的剪贴板格式</value></data>
+  <data name="ExclusionFormatsHint" xml:space="preserve"><value>应用会用 ExcludeClipboardContentFromMonitorProcessing 等格式标记敏感内容。</value></data>
+  <data name="ExclusionFormatPlaceholder" xml:space="preserve"><value>ExampleFormat</value></data>
+  <data name="ExclusionPatterns" xml:space="preserve"><value>忽略的文本模式</value></data>
+  <data name="ExclusionPatternsHint" xml:space="preserve"><value>匹配任一正则表达式的复制文本不会被记录。</value></data>
+  <data name="ExclusionPatternPlaceholder" xml:space="preserve"><value>^sk-[A-Za-z0-9]+$</value></data>
+  <data name="ExclusionInvalidPattern" xml:space="preserve"><value>无效的正则表达式</value></data>
+  <data name="ExclusionRestoreDefaults" xml:space="preserve"><value>恢复默认规则</value></data>
+  <data name="ExclusionRemove" xml:space="preserve"><value>移除</value></data>
+  <!-- 设置:存储 -->
+  <data name="StorageHistory" xml:space="preserve"><value>历史记录</value></data>
+  <data name="StorageKeepUpTo" xml:space="preserve"><value>最多保留</value></data>
+  <data name="StorageItemsLimit" xml:space="preserve"><value>{0:N0} 项</value></data>
+  <data name="StorageUnlimited" xml:space="preserve"><value>不限</value></data>
+  <data name="StorageDeleteOlderThan" xml:space="preserve"><value>删除早于以下时间的条目</value></data>
+  <data name="StorageNever" xml:space="preserve"><value>从不</value></data>
+  <data name="StorageOneDay" xml:space="preserve"><value>1 天</value></data>
+  <data name="StorageDays" xml:space="preserve"><value>{0} 天</value></data>
+  <data name="StorageOneYear" xml:space="preserve"><value>1 年</value></data>
+  <data name="StorageListsKept" xml:space="preserve"><value>已加入列表的条目不会被自动删除。</value></data>
+  <data name="StorageBackup" xml:space="preserve"><value>备份</value></data>
+  <data name="StorageExportBackup" xml:space="preserve"><value>导出备份…</value></data>
+  <data name="StorageImportBackup" xml:space="preserve"><value>导入备份…</value></data>
+  <data name="StorageBackupHint" xml:space="preserve"><value>备份是一个包含历史记录、列表和图片的文件。在另一台电脑上导入它,即可接着使用。</value></data>
+  <data name="StorageData" xml:space="preserve"><value>数据</value></data>
+  <data name="StorageShowDataFolder" xml:space="preserve"><value>在资源管理器中显示数据文件夹</value></data>
+  <data name="StorageClearHistory" xml:space="preserve"><value>清除历史记录…</value></data>
+  <data name="ClearHistoryTitle" xml:space="preserve"><value>清除全部剪贴板历史记录?</value></data>
+  <data name="ClearHistoryMessage" xml:space="preserve"><value>已加入列表的条目会保留。</value></data>
+  <data name="ClearHistoryConfirm" xml:space="preserve"><value>清除历史记录</value></data>
+  <data name="BackupFileFilter" xml:space="preserve"><value>LyleClip 备份</value></data>
+  <data name="BackupFileName" xml:space="preserve"><value>LyleClip 备份 {0}</value></data>
+  <data name="ImportBackupPrompt" xml:space="preserve"><value>导入</value></data>
+  <data name="TransferExporting" xml:space="preserve"><value>正在导出…</value></data>
+  <data name="TransferImporting" xml:space="preserve"><value>正在导入…</value></data>
+  <data name="TransferImportedOne" xml:space="preserve"><value>已导入 1 项</value></data>
+  <data name="TransferImportedOther" xml:space="preserve"><value>已导入 {0} 项</value></data>
+  <data name="TransferExportedOne" xml:space="preserve"><value>已导出 1 项</value></data>
+  <data name="TransferExportedOther" xml:space="preserve"><value>已导出 {0} 项</value></data>
+  <data name="TransferSkipped" xml:space="preserve"><value>已跳过 {0} 项:历史中已有、被你的设置排除或不受支持</value></data>
+  <data name="TransferLeftOut" xml:space="preserve"><value>有 {0} 项超出了历史保留的限制。在「设置 → 存储」里放宽「最多保留」或「删除早于以下时间的条目」后,再导入一次即可。</value></data>
+  <data name="TransferExportFailed" xml:space="preserve"><value>无法存储备份。</value></data>
+  <data name="TransferWrongFormat" xml:space="preserve"><value>这不是 LyleClip 的备份文件。</value></data>
+  <data name="TransferUnreadable" xml:space="preserve"><value>无法读取备份文件。</value></data>
+  <data name="TransferNewerVersion" xml:space="preserve"><value>这份备份由更新版本的 LyleClip 创建。请更新 LyleClip 后重试。</value></data>
+  <data name="TransferFailed" xml:space="preserve"><value>导入失败。</value></data>
+  <!-- 设置:关于、欢迎、查看器 -->
+  <data name="AboutVersion" xml:space="preserve"><value>版本 {0}</value></data>
+  <data name="AboutDescription" xml:space="preserve"><value>一款用于学习的原生剪贴板管理器。其设计灵感来自 PasteNow;这是一个独立项目,与 PasteNow 无任何关联。</value></data>
+  <data name="WelcomeTitle" xml:space="preserve"><value>欢迎使用 LyleClip</value></data>
+  <data name="WelcomeMessage" xml:space="preserve"><value>照常复制就好。随时按 {0} 或点击托盘图标,查看复制过的所有内容。</value></data>
+  <data name="WelcomeGetStarted" xml:space="preserve"><value>开始使用</value></data>
+  <data name="ViewerTitle" xml:space="preserve"><value>剪贴板查看器</value></data>
+  <data name="ViewerBinary" xml:space="preserve"><value>二进制数据</value></data>
+  <data name="ViewerEmpty" xml:space="preserve"><value>剪贴板为空</value></data>
+  <data name="StartupFailedTitle" xml:space="preserve"><value>LyleClip 无法打开你的剪贴板历史</value></data>
+  <data name="StartupFailedMessage" xml:space="preserve"><value>请确认磁盘还有可用空间、没有另一个 LyleClip 在运行,然后重新启动 LyleClip。</value></data>
+</root>

@@ -3,6 +3,12 @@ using LyleClip.Core.Storage;
 
 namespace LyleClip.Presentation;
 
+public enum TransferKind
+{
+    Export,
+    Import,
+}
+
 public enum TransferFailure
 {
     WrongFormat,
@@ -43,8 +49,9 @@ public abstract record TransferState
 /// <summary>
 /// 设置里一项导入 / 导出任务的状态机。选择文件、读写数据由宿主完成,这里只管进度与结果的展示状态。
 /// </summary>
+/// <param name="kind">任务的种类,决定进度与失败原因的措辞。</param>
 /// <param name="runner">宿主返回 null 表示用户在选择文件或确认的环节取消了,状态保持不变。</param>
-public sealed class DataTransferModel(Func<IProgress<ArchiveProgress>, Task<TransferOutcome?>> runner) : ObservableObject
+public sealed class DataTransferModel(TransferKind kind, Func<IProgress<ArchiveProgress>, Task<TransferOutcome?>> runner) : ObservableObject
 {
     private TransferState _state = TransferState.Idle;
 
@@ -53,9 +60,14 @@ public sealed class DataTransferModel(Func<IProgress<ArchiveProgress>, Task<Tran
         get => _state;
         private set
         {
-            if (Set(ref _state, value)) Raise(nameof(IsRunning));
+            if (!Set(ref _state, value)) return;
+            Raise(nameof(IsRunning));
+            Raise(nameof(Status));
         }
     }
+
+    /// <summary>该显示给用户的进度、结果或失败原因。</summary>
+    public TransferStatus Status => TransferStatus.From(kind, _state);
 
     public bool IsRunning => _state is TransferState.Running;
 

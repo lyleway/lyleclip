@@ -2,14 +2,11 @@ using LyleClip.Core.Clips;
 
 namespace LyleClip.Core.Storage;
 
-/// <summary>历史里出现过的来源应用,供智能列表的"来自应用"条件选择。</summary>
-public sealed record KnownApp(string Id, string Name);
-
 /// <summary>列表(手动列表 + 智能列表)与条目归属。</summary>
 public sealed partial class ClipStore
 {
-    /// <summary>按最近使用时间排序。</summary>
-    public IReadOnlyList<KnownApp> SourceApps() => Db.Query(
+    /// <summary>历史里出现过的来源应用,供智能列表的"来自应用"条件选择;按最近使用时间排序。</summary>
+    public IReadOnlyList<AppIdentity> SourceApps() => Db.Query(
         """
         SELECT source_bundle_id, MAX(source_name) FROM clips
         WHERE source_bundle_id IS NOT NULL GROUP BY source_bundle_id ORDER BY MAX(date) DESC
@@ -17,7 +14,7 @@ public sealed partial class ClipStore
         row =>
         {
             var id = row.Text(0) ?? "";
-            return new KnownApp(id, row.Text(1) ?? id);
+            return new AppIdentity(id, row.Text(1) ?? id);
         });
 
     public IReadOnlyList<ClipList> Lists() => Db.Query(

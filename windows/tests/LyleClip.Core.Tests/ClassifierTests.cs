@@ -124,6 +124,21 @@ public class ClassifierTests
     [InlineData("rgba(1,2,3,2)")]
     public void RejectsInvalidColors(string sample) => Assert.Null(ColorParser.Parse(sample));
 
+    [Theory]
+    [InlineData("#ffffff", true)]
+    [InlineData("#ffff00", true)]
+    [InlineData("#000000", false)]
+    [InlineData("#0000ff", false)]
+    [InlineData("#5F2EEA", false)]
+    [InlineData("#000000", true, 0.2)]
+    [InlineData("#000000", false, 0.9)]
+    public void TextOnAColorUsesWhicheverContrastsMore(string value, bool prefersDark, double? alpha = null)
+    {
+        var parsed = ColorParser.Parse(value)!.Value;
+        var color = alpha is { } opacity ? parsed with { Alpha = opacity } : parsed;
+        Assert.Equal(prefersDark, color.PrefersDarkText);
+    }
+
     [Fact]
     public void ColorTakesPrecedenceOverOtherKinds() => Assert.Equal(ClipKind.Color, ContentClassifier.Classify("#5F2EEA"));
 }

@@ -128,5 +128,6 @@ public sealed partial class PanelViewModel
         Raise(nameof(Selection));
         Raise(nameof(SelectedId));
         Raise(nameof(SelectedItem));
+        NotifyStatusChanged();
     }
 }

@@ -13,7 +13,7 @@ public sealed class DataTransferModelTests
     {
         List<TransferState> seen = [];
         DataTransferModel? model = null;
-        model = new DataTransferModel(progress =>
+        model = new DataTransferModel(TransferKind.Import, progress =>
         {
             progress.Report(new ArchiveProgress(1, 4));
             seen.Add(model!.State);
@@ -32,7 +32,7 @@ public sealed class DataTransferModelTests
     [Fact]
     public async Task ExportReportsHowManyItemsWereWritten()
     {
-        var model = new DataTransferModel(_ => Task.FromResult<TransferOutcome?>(new TransferOutcome.Exported(12)));
+        var model = new DataTransferModel(TransferKind.Export, _ => Task.FromResult<TransferOutcome?>(new TransferOutcome.Exported(12)));
         await model.StartAsync();
         Assert.Equal(new TransferState.Finished(new TransferOutcome.Exported(12)), model.State);
     }
@@ -41,7 +41,7 @@ public sealed class DataTransferModelTests
     public async Task CancellingTheFilePickerKeepsTheEarlierResult()
     {
         var answers = new Queue<TransferOutcome?>([Imported(2), null]);
-        var model = new DataTransferModel(_ => Task.FromResult(answers.Dequeue()));
+        var model = new DataTransferModel(TransferKind.Import, _ => Task.FromResult(answers.Dequeue()));
 
         await model.StartAsync();
         await model.StartAsync();
@@ -52,7 +52,7 @@ public sealed class DataTransferModelTests
     [Fact]
     public async Task CancellingTheFirstTimeLeavesTheModelIdle()
     {
-        var model = new DataTransferModel(_ => Task.FromResult<TransferOutcome?>(null));
+        var model = new DataTransferModel(TransferKind.Import, _ => Task.FromResult<TransferOutcome?>(null));
         await model.StartAsync();
         Assert.Equal(TransferState.Idle, model.State);
     }
@@ -66,7 +66,7 @@ public sealed class DataTransferModelTests
             new DataTransferException(DataTransferFailure.NewerVersion),
             new Unexpected(),
         ]);
-        var model = new DataTransferModel(_ => throw errors.Dequeue());
+        var model = new DataTransferModel(TransferKind.Import, _ => throw errors.Dequeue());
 
         await model.StartAsync();
         Assert.Equal(new TransferState.Failed(TransferFailure.WrongFormat), model.State);
@@ -83,7 +83,7 @@ public sealed class DataTransferModelTests
     {
         var calls = 0;
         DataTransferModel? model = null;
-        model = new DataTransferModel(async _ =>
+        model = new DataTransferModel(TransferKind.Import, async _ =>
         {
             calls++;
             await model!.StartAsync();
@@ -100,7 +100,7 @@ public sealed class DataTransferModelTests
     {
         List<bool> running = [];
         DataTransferModel? model = null;
-        model = new DataTransferModel(_ => Task.FromResult<TransferOutcome?>(Imported(1)));
+        model = new DataTransferModel(TransferKind.Import, _ => Task.FromResult<TransferOutcome?>(Imported(1)));
         model.PropertyChanged += (_, args) =>
         {
             if (args.PropertyName == nameof(DataTransferModel.IsRunning)) running.Add(model.IsRunning);

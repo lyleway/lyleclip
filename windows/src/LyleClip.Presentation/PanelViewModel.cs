@@ -104,7 +104,11 @@ public sealed partial class PanelViewModel : ObservableObject, IDisposable
     public int LastDeletedCount
     {
         get => _lastDeletedCount;
-        private set => Set(ref _lastDeletedCount, value);
+        private set
+        {
+            if (!Set(ref _lastDeletedCount, value)) return;
+            NotifyStatusChanged();
+        }
     }
 
     /// <summary>固定后面板留在屏幕上:点击别处、粘贴、拷贝都不会收起它,直到取消固定。不持久化,每次启动都是未固定。</summary>

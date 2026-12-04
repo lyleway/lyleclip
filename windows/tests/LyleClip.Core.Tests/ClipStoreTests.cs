@@ -229,7 +229,7 @@ public sealed class ClipStoreTests : IDisposable
     }
 
     [Fact]
-    public void KnownAppsAreListedByRecency()
+    public void SourceAppsAreListedByRecency()
     {
         var store = _space.Store();
         store.Save(Make.Draft("a", source: "old.exe", date: Base));

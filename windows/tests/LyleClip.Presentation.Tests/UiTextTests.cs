@@ -1,0 +1,83 @@
+using LyleClip.Core.Clips;
+using LyleClip.Core.Settings;
+
+namespace LyleClip.Presentation.Tests;
+
+public sealed class UiTextTests
+{
+    [Fact]
+    public void EnglishUsesTheSingularOnlyForOne()
+    {
+        using var _ = UiCulture.Use("en-US");
+
+        Assert.Equal("1 item", UiText.Items(1));
+        Assert.Equal("0 items", UiText.Items(0));
+        Assert.Equal("12 items", UiText.Items(12));
+        Assert.Equal("1 item deleted", UiText.Deleted(1));
+        Assert.Equal("3 items deleted", UiText.Deleted(3));
+        Assert.Equal("Imported 1 item", UiText.Imported(1));
+        Assert.Equal("Imported 2 items", UiText.Imported(2));
+        Assert.Equal("Exported 1 item", UiText.Exported(1));
+        Assert.Equal("Exported 5 items", UiText.Exported(5));
+        Assert.Equal("1 day", UiText.Days(1));
+        Assert.Equal("30 days", UiText.Days(30));
+        Assert.Equal("4 selected", UiText.Selected(4));
+    }
+
+    [Fact]
+    public void ChineseHasNoPluralForms()
+    {
+        using var _ = UiCulture.Use("zh-Hans");
+
+        Assert.Equal("1 项", UiText.Items(1));
+        Assert.Equal("5 项", UiText.Items(5));
+        Assert.Equal("已删除 3 项", UiText.Deleted(3));
+        Assert.Equal("已选 4 项", UiText.Selected(4));
+        Assert.Equal("30 天", UiText.Days(30));
+    }
+
+    [Fact]
+    public void LargeNumbersFollowTheCurrentCulture()
+    {
+        using var _ = UiCulture.Use("en-US");
+        Assert.Equal("1,000 items", UiText.Format(Strings.StorageItemsLimit, 1000));
+    }
+
+    [Fact]
+    public void EveryEnumValueHasText()
+    {
+        AssertAllNamed<ClipKind>(UiText.KindName);
+        AssertAllNamed<DatePeriod>(UiText.PeriodName);
+        AssertAllNamed<ConditionField>(UiText.FieldName);
+        AssertAllNamed<SmartMatch>(UiText.MatchName);
+        AssertAllNamed<ListColor>(UiText.ColorName);
+        AssertAllNamed<ListStyle>(UiText.ListStyleName);
+        AssertAllNamed<HotKeySlot>(UiText.HotKeySlotName);
+        AssertAllNamed<ClipItemAction>(UiText.ItemActionName);
+        foreach (var state in Enum.GetValues<EmptyListState>()) Assert.False(string.IsNullOrWhiteSpace(UiText.EmptyMessage(state).Title), $"{state}");
+    }
+
+    [Fact]
+    public void ValuesOutsideTheEnumAreRejected()
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(() => UiText.KindName((ClipKind)99));
+        Assert.Throws<ArgumentOutOfRangeException>(() => UiText.PeriodName((DatePeriod)99));
+        Assert.Throws<ArgumentOutOfRangeException>(() => UiText.HotKeySlotName((HotKeySlot)99));
+        Assert.Throws<ArgumentOutOfRangeException>(() => UiText.EmptyMessage((EmptyListState)99));
+    }
+
+    [Fact]
+    public void OnlyListStatesExplainWhatToDoNext()
+    {
+        Assert.Null(UiText.EmptyMessage(EmptyListState.NothingCopied).Hint);
+        Assert.Null(UiText.EmptyMessage(EmptyListState.NoResults).Hint);
+        Assert.NotNull(UiText.EmptyMessage(EmptyListState.EmptyList).Hint);
+        Assert.NotNull(UiText.EmptyMessage(EmptyListState.NoMatches).Hint);
+    }
+
+    private static void AssertAllNamed<TEnum>(Func<TEnum, string> name)
+        where TEnum : struct, Enum
+    {
+        foreach (var value in Enum.GetValues<TEnum>()) Assert.False(string.IsNullOrWhiteSpace(name(value)), $"{typeof(TEnum).Name}.{value}");
+    }
+}

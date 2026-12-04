@@ -3,7 +3,11 @@ using System.Text.RegularExpressions;
 
 namespace LyleClip.Core.Clips;
 
-public readonly record struct RgbaColor(double Red, double Green, double Blue, double Alpha = 1);
+public readonly record struct RgbaColor(double Red, double Green, double Blue, double Alpha = 1)
+{
+    /// <summary>在该颜色上叠放文字时选用黑色还是白色:按感知亮度判断,半透明的颜色按白底合成。</summary>
+    public bool PrefersDarkText => (0.299 * Red + 0.587 * Green + 0.114 * Blue) * Alpha + (1 - Alpha) > 0.6;
+}
 
 /// <summary>
 /// 识别文本里的颜色值:<c>#RGB</c>、<c>#RGBA</c>、<c>#RRGGBB</c>、<c>#RRGGBBAA</c>、<c>rgb()</c>、<c>rgba()</c>。
