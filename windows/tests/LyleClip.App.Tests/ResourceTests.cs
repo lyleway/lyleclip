@@ -46,7 +46,7 @@ public partial class ResourceTests
                 if (Application.Current.TryFindResource(key) is null) missing.Add($"{path}: {key}");
             }
         }
-        Assert.Empty(missing);
+        Assert.True(missing.Count == 0, $"Resources are referenced but never defined:{Environment.NewLine}{string.Join(Environment.NewLine, missing)}");
     });
 
     private static ResourceDictionary LoadPalette(string name) =>

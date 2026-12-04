@@ -16,13 +16,9 @@ internal sealed class ThemeManager
 
     private readonly ResourceDictionary _resources;
 
-    /// <summary>当前生效的调色板。系统主题的字典也合并在同一个集合里,不能靠固定下标找它。</summary>
-    private ResourceDictionary _palette;
-
     public ThemeManager(SystemTheme system, ResourceDictionary resources)
     {
         _resources = resources;
-        _palette = resources.MergedDictionaries.Single(dictionary => dictionary.Source?.OriginalString.Contains("Palette.", StringComparison.Ordinal) == true);
         system.Changed += () => Apply(system.IsDark, system.Accent);
         Apply(system.IsDark, system.Accent);
     }
@@ -36,9 +32,10 @@ internal sealed class ThemeManager
     public void Apply(bool isDark, RgbaColor accentColor)
     {
         IsDark = isDark;
-        var next = new ResourceDictionary { Source = isDark ? Dark : Light };
-        _resources.MergedDictionaries[_resources.MergedDictionaries.IndexOf(_palette)] = next;
-        _palette = next;
+        // 系统主题的字典也合并在同一个集合里,位置会变;每次按文件名找到调色板那一项
+        var dictionaries = _resources.MergedDictionaries;
+        var index = dictionaries.ToList().FindIndex(dictionary => dictionary.Source?.OriginalString.Contains("Palette.", StringComparison.Ordinal) == true);
+        dictionaries[index] = new ResourceDictionary { Source = isDark ? Dark : Light };
         var accent = Color.FromRgb(Channel(accentColor.Red), Channel(accentColor.Green), Channel(accentColor.Blue));
         _resources["AccentColor"] = accent;
         _resources["AccentBrush"] = Frozen(accent);
