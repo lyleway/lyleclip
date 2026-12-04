@@ -22,7 +22,7 @@ internal static class App
     private static int Main(string[] args)
     {
         var directory = args[0];
-        AppDomain.CurrentDomain.UnhandledException += (_, e) => RecordCrash(directory, e.ExceptionObject);
+        AppDomain.CurrentDomain.UnhandledException += (_, e) => RecordCrash(directory, e.ExceptionObject.ToString() ?? "");
         var box = new TextBox { AcceptsReturn = true, FontSize = 20 };
         var window = new Window { Title = "LyleClip test target", Width = 500, Height = 300, Left = 500, Top = 60, Content = box };
         Journal.Attach(window, box);
@@ -101,11 +101,11 @@ internal static class App
         return 0;
     });
 
-    private static void RecordCrash(string directory, object reason)
+    private static void RecordCrash(string directory, string reason)
     {
         try
         {
-            File.WriteAllText(Path.Combine(directory, "crash.txt"), reason.ToString());
+            File.WriteAllText(Path.Combine(directory, "crash.txt"), reason);
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
