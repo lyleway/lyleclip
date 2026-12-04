@@ -106,6 +106,27 @@ public class SettingsInteractionTests
         Assert.True(window.IsVisible, "Escape while recording must not close the window");
     });
 
+    /// <summary>
+    /// 隐式样式只按控件的确切类型匹配,按钮的派生控件拿不到它:快捷键输入框必须与别的按钮是同一套外观,
+    /// 并且随明暗主题一起换,不能停在无主题的经典按钮上。
+    /// </summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public Task AShortcutBoxLooksLikeEveryOtherButtonAndFollowsTheTheme(bool dark) => Wpf.RunAsync(async () =>
+    {
+        Wpf.Use(dark, Appearance.English);
+        using var scenario = new Scenario();
+        var window = await OpenAsync(scenario, new SettingsActions(), Shortcuts);
+        var box = window.Descendants<ShortcutBox>().First();
+        Assert.Same(Application.Current.FindResource(typeof(Button)), box.Style);
+
+        Wpf.Use(!dark, Appearance.English);
+        await Wpf.IdleAsync();
+
+        Assert.Same(Application.Current.FindResource(typeof(Button)), box.Style);
+    });
+
     [Fact]
     public Task AFormatCanBeAddedAndRemoved() => Wpf.RunAsync(async () =>
     {

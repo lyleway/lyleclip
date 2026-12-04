@@ -13,6 +13,12 @@ internal sealed class ShortcutBox : Button
     public static readonly DependencyProperty FieldProperty =
         DependencyProperty.Register(nameof(Field), typeof(ShortcutField), typeof(ShortcutBox), new PropertyMetadata(null, OnFieldChanged));
 
+    public ShortcutBox()
+    {
+        // 隐式样式只按控件的确切类型匹配:派生类拿不到应用里统一的按钮样式(Fluent 主题),会显示成无主题的经典按钮
+        SetResourceReference(StyleProperty, typeof(Button));
+    }
+
     public ShortcutField? Field
     {
         get => (ShortcutField?)GetValue(FieldProperty);
