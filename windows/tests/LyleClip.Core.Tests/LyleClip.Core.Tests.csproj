@@ -12,8 +12,8 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- macOS 与 Windows 两端共用的互通向量,由 macOS 版的真实实现生成 -->
-    <None Include="..\..\..\interop\*.json" Link="Interop\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <!-- macOS 与 Windows 两端共用的互通夹具:向量与 macOS 备份由 macOS 版的真实实现生成,Windows 备份由本项目的测试生成 -->
+    <None Include="..\..\..\interop\*.json;..\..\..\interop\*.lyleclip" Link="Interop\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>
