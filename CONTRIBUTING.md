@@ -4,7 +4,7 @@ Thanks for your interest. Bug reports, ideas and pull requests are all welcome. 
 
 ## Principles
 
-The [README](README.md) makes two promises that every change must keep:
+Two rules every change must keep:
 
 - **Local-first.** No networking code, analytics, telemetry or sync. `rg 'URLSession|NWConnection' Sources` must stay empty.
 - **No dependencies.** Only system frameworks, built with plain `swiftc`. There is no Xcode project or Swift package.
