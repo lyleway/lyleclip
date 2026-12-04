@@ -143,11 +143,13 @@ public sealed class SettingsTests : IDisposable
     [Fact]
     public void OptionalHotKeysAndTogglesPersistAndCanBeCleared()
     {
+        var cursor = new HotKeySpec(0x43, HotKeyModifiers.Win | HotKeyModifiers.Alt);
         var plainText = new HotKeySpec(0x56, HotKeyModifiers.Control | HotKeyModifiers.Alt);
         var pause = new HotKeySpec(0x50, HotKeyModifiers.Control | HotKeyModifiers.Alt);
         var first = new SettingsStore(SettingsPath);
         first.Update(settings => settings with
         {
+            CursorHotKey = cursor,
             PasteLatestPlainTextHotKey = plainText,
             PauseHotKey = pause,
             MoveToTopAfterPasting = false,
@@ -157,8 +159,9 @@ public sealed class SettingsTests : IDisposable
         var second = new SettingsStore(SettingsPath);
         Assert.Equal(first.Current, second.Current);
 
-        second.Update(settings => settings with { PauseHotKey = null });
+        second.Update(settings => settings with { CursorHotKey = null, PauseHotKey = null });
         var third = new SettingsStore(SettingsPath);
+        Assert.Null(third.Current.CursorHotKey);
         Assert.Null(third.Current.PauseHotKey);
         Assert.Equal(plainText, third.Current.PasteLatestPlainTextHotKey);
         Assert.False(third.Current.MoveToTopAfterPasting);
@@ -168,11 +171,12 @@ public sealed class SettingsTests : IDisposable
     public void AssignedHotKeysListsOnlyTheShortcutsThatAreSet()
     {
         var settings = new AppSettings();
-        Assert.Equal([HotKeySpec.DefaultPanel, HotKeySpec.DefaultCursor], settings.AssignedHotKeys);
+        Assert.Equal([HotKeySpec.DefaultPanel], settings.AssignedHotKeys);
 
+        var cursor = new HotKeySpec(0x43, HotKeyModifiers.Win | HotKeyModifiers.Alt);
         var pause = new HotKeySpec(0x50, HotKeyModifiers.Control | HotKeyModifiers.Alt);
-        settings = settings with { PauseHotKey = pause };
-        Assert.Equal([HotKeySpec.DefaultPanel, HotKeySpec.DefaultCursor, pause], settings.AssignedHotKeys);
+        settings = settings with { CursorHotKey = cursor, PauseHotKey = pause };
+        Assert.Equal([HotKeySpec.DefaultPanel, cursor, pause], settings.AssignedHotKeys);
     }
 
     [Fact]
@@ -180,7 +184,11 @@ public sealed class SettingsTests : IDisposable
     {
         // 0x56 = V;Win32 的修饰键掩码:Alt 1、Ctrl 2、Shift 4、Win 8
         Assert.Equal(new HotKeySpec(0x56, (HotKeyModifiers)(8 | 1)), HotKeySpec.DefaultPanel);
-        Assert.Equal(new HotKeySpec(0x56, (HotKeyModifiers)(2 | 8 | 1)), HotKeySpec.DefaultCursor);
+
+        // 其余快捷键默认不占用系统的任何组合
+        var settings = new AppSettings();
+        Assert.Equal(HotKeySpec.DefaultPanel, settings.HotKey);
+        Assert.All(HotKeySlots.All.Where(slot => !slot.IsRequired()), slot => Assert.Null(settings.Get(slot)));
     }
 
     [Fact]

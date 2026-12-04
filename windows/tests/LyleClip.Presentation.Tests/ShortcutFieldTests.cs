@@ -20,7 +20,7 @@ public sealed class ShortcutFieldTests : IDisposable
     public void OnlyTheOptionalShortcutsCanBeCleared()
     {
         Assert.False(_harness.Field(HotKeySlot.Panel).IsClearable);
-        Assert.False(_harness.Field(HotKeySlot.Cursor).IsClearable);
+        Assert.True(_harness.Field(HotKeySlot.Cursor).IsClearable);
         Assert.True(_harness.Field(HotKeySlot.PasteLatestPlainText).IsClearable);
         Assert.True(_harness.Field(HotKeySlot.Pause).IsClearable);
     }
@@ -142,14 +142,14 @@ public sealed class ShortcutFieldTests : IDisposable
     [Fact]
     public void ShortcutsTheSystemRefusedAreFlaggedWithAnExplanation()
     {
-        _harness.Actions.UnavailableHotKeys = () => new HashSet<HotKeySlot> { HotKeySlot.Cursor };
+        _harness.Actions.UnavailableHotKeys = () => new HashSet<HotKeySlot> { HotKeySlot.Panel };
 
-        var flagged = _harness.Field(HotKeySlot.Cursor);
-        var fine = _harness.Field(HotKeySlot.Panel);
+        var flagged = _harness.Field(HotKeySlot.Panel);
+        var fine = _harness.Field(HotKeySlot.Pause);
 
         Assert.True(flagged.IsUnavailable);
         Assert.Equal(
-            $"{HotKeyDisplay.Format(HotKeySpec.DefaultCursor)} is used by Windows or another program. Choose a different shortcut in Settings → Shortcuts.",
+            $"{HotKeyDisplay.Format(HotKeySpec.DefaultPanel)} is used by Windows or another program. Choose a different shortcut in Settings → Shortcuts.",
             flagged.UnavailableMessage);
         Assert.False(fine.IsUnavailable);
         Assert.Null(fine.UnavailableMessage);
@@ -158,9 +158,9 @@ public sealed class ShortcutFieldTests : IDisposable
     [Fact]
     public void TheFlagFollowsTheHostAfterEachChange()
     {
-        HashSet<HotKeySlot> refused = [HotKeySlot.Cursor];
+        HashSet<HotKeySlot> refused = [HotKeySlot.Panel];
         _harness.Actions.UnavailableHotKeys = () => refused;
-        var field = _harness.Field(HotKeySlot.Cursor);
+        var field = _harness.Field(HotKeySlot.Panel);
         Assert.True(field.IsUnavailable);
 
         // 用户换了一个组合键,宿主重新注册后不再报告它不可用
@@ -178,6 +178,7 @@ public sealed class ShortcutFieldTests : IDisposable
         _harness.Store.Update(settings => settings with
         {
             HotKey = new HotKeySpec(VkF, HotKeyModifiers.Control | HotKeyModifiers.Alt),
+            CursorHotKey = new HotKeySpec(VkF, HotKeyModifiers.Control | HotKeyModifiers.Win),
             PauseHotKey = new HotKeySpec(VkF, HotKeyModifiers.Win),
             PasteLatestPlainTextHotKey = new HotKeySpec(VkF, HotKeyModifiers.Win | HotKeyModifiers.Alt),
         });
@@ -186,7 +187,7 @@ public sealed class ShortcutFieldTests : IDisposable
 
         var current = _harness.Store.Current;
         Assert.Equal(HotKeySpec.DefaultPanel, current.HotKey);
-        Assert.Equal(HotKeySpec.DefaultCursor, current.CursorHotKey);
+        Assert.Null(current.CursorHotKey);
         Assert.Null(current.PasteLatestPlainTextHotKey);
         Assert.Null(current.PauseHotKey);
         Assert.Equal(HotKeyDisplay.Format(HotKeySpec.DefaultPanel), _harness.Field(HotKeySlot.Panel).ButtonText);

@@ -140,18 +140,15 @@ public class HotKeyCenterTests
     });
 
     [Fact]
-    public Task TheDefaultChordsAreFreeOnAFreshWindowsAndWork() => UiThread.RunAsync(async () =>
+    public Task TheDefaultChordIsFreeOnAFreshWindowsAndWorks() => UiThread.RunAsync(async () =>
     {
         using var window = new MessageWindow("LyleClip.Tests.HotKeys");
         using var center = new HotKeyCenter(window);
         var runs = 0;
 
         Assert.Equal(HotKeyRegistration.Registered, center.Register(1, HotKeySpec.DefaultPanel, () => runs++));
-        Assert.Equal(HotKeyRegistration.Registered, center.Register(2, HotKeySpec.DefaultCursor, () => runs += 10));
 
         Desktop.Chord(LeftWin, Alt, V);
         await UiThread.WaitUntilAsync(() => runs == 1, "Win+Alt+V to run the panel action");
-        Desktop.Chord(Control, LeftWin, Alt, V);
-        await UiThread.WaitUntilAsync(() => runs == 11, "Ctrl+Win+Alt+V to run the cursor action");
     });
 }

@@ -100,7 +100,7 @@ To check that a download was built from this repository by its release workflow,
 
 ### Using it on Windows
 
-Press **Win+Alt+V** to open the panel, or **Ctrl+Win+Alt+V** to open it at the mouse cursor; both can be changed under Settings → Shortcuts (Win+V belongs to Windows' own clipboard history). Clicking the tray icon opens the panel too. Optional global shortcuts for *Paste Latest as Plain Text* and *Pause or Resume Recording* are in the same place.
+Press **Win+Alt+V** to open the panel; it can be changed under Settings → Shortcuts (Win+V belongs to Windows' own clipboard history). Clicking the tray icon opens the panel too. Optional global shortcuts for *Show Panel at Mouse Cursor*, *Paste Latest as Plain Text* and *Pause or Resume Recording* are set in the same place; none of them is taken by default.
 
 Choosing an item copies it, returns to the app you were using and sends Ctrl+V. No permission is needed, but Windows does not let a normal program type into an app that runs as administrator: the item is still copied, and you press Ctrl+V yourself.
 

@@ -20,7 +20,7 @@ public sealed class ShortcutField : ObservableObject
 
     public string Title => UiText.HotKeySlotName(Slot);
 
-    /// <summary>可选的快捷键允许清除;唤出面板的两个必须有值。</summary>
+    /// <summary>可选的快捷键允许清除;唤出面板的必须有值。</summary>
     public bool IsClearable => !Slot.IsRequired();
 
     public HotKeySpec? Spec => _settings.Current.Get(Slot);

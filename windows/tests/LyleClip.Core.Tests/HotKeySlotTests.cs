@@ -15,8 +15,8 @@ public sealed class HotKeySlotTests
     }
 
     [Fact]
-    public void OnlyThePanelShortcutsAreRequired() =>
-        Assert.Equal([HotKeySlot.Panel, HotKeySlot.Cursor], HotKeySlots.All.Where(slot => slot.IsRequired()));
+    public void OnlyThePanelShortcutIsRequired() =>
+        Assert.Equal([HotKeySlot.Panel], HotKeySlots.All.Where(slot => slot.IsRequired()));
 
     [Fact]
     public void GetReadsTheMatchingSetting()
@@ -24,7 +24,7 @@ public sealed class HotKeySlotTests
         var settings = new AppSettings { PauseHotKey = Custom };
 
         Assert.Equal(HotKeySpec.DefaultPanel, settings.Get(HotKeySlot.Panel));
-        Assert.Equal(HotKeySpec.DefaultCursor, settings.Get(HotKeySlot.Cursor));
+        Assert.Null(settings.Get(HotKeySlot.Cursor));
         Assert.Null(settings.Get(HotKeySlot.PasteLatestPlainText));
         Assert.Equal(Custom, settings.Get(HotKeySlot.Pause));
     }
@@ -43,16 +43,15 @@ public sealed class HotKeySlotTests
         foreach (var other in HotKeySlots.All.Where(other => other != slot)) Assert.Equal(before.Get(other), after.Get(other));
     }
 
-    [Theory]
-    [InlineData(HotKeySlot.Panel)]
-    [InlineData(HotKeySlot.Cursor)]
-    public void ARequiredSlotIgnoresClearing(HotKeySlot slot)
+    [Fact]
+    public void ARequiredSlotIgnoresClearing()
     {
         var settings = new AppSettings();
-        Assert.Equal(settings, settings.With(slot, null));
+        Assert.Equal(settings, settings.With(HotKeySlot.Panel, null));
     }
 
     [Theory]
+    [InlineData(HotKeySlot.Cursor)]
     [InlineData(HotKeySlot.PasteLatestPlainText)]
     [InlineData(HotKeySlot.Pause)]
     public void AnOptionalSlotCanBeCleared(HotKeySlot slot)
@@ -76,7 +75,7 @@ public sealed class HotKeySlotTests
         var restored = customised.WithDefaultHotKeys();
 
         Assert.Equal(HotKeySpec.DefaultPanel, restored.HotKey);
-        Assert.Equal(HotKeySpec.DefaultCursor, restored.CursorHotKey);
+        Assert.Null(restored.CursorHotKey);
         Assert.Null(restored.PasteLatestPlainTextHotKey);
         Assert.Null(restored.PauseHotKey);
         Assert.False(restored.AutoPaste);

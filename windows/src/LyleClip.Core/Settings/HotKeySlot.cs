@@ -13,8 +13,8 @@ public static class HotKeySlots
 {
     public static IReadOnlyList<HotKeySlot> All { get; } = Enum.GetValues<HotKeySlot>();
 
-    /// <summary>唤出面板的两个快捷键始终有值;其余的可以不设置。</summary>
-    public static bool IsRequired(this HotKeySlot slot) => slot is HotKeySlot.Panel or HotKeySlot.Cursor;
+    /// <summary>唤出面板的快捷键始终有值;其余的可以不设置。</summary>
+    public static bool IsRequired(this HotKeySlot slot) => slot is HotKeySlot.Panel;
 
     public static HotKeySpec? Get(this AppSettings settings, HotKeySlot slot) => slot switch
     {
@@ -29,7 +29,7 @@ public static class HotKeySlots
     public static AppSettings With(this AppSettings settings, HotKeySlot slot, HotKeySpec? spec) => slot switch
     {
         HotKeySlot.Panel => spec is { } panel ? settings with { HotKey = panel } : settings,
-        HotKeySlot.Cursor => spec is { } cursor ? settings with { CursorHotKey = cursor } : settings,
+        HotKeySlot.Cursor => settings with { CursorHotKey = spec },
         HotKeySlot.PasteLatestPlainText => settings with { PasteLatestPlainTextHotKey = spec },
         HotKeySlot.Pause => settings with { PauseHotKey = spec },
         _ => throw new ArgumentOutOfRangeException(nameof(slot)),
@@ -39,7 +39,7 @@ public static class HotKeySlots
     public static AppSettings WithDefaultHotKeys(this AppSettings settings) => settings with
     {
         HotKey = HotKeySpec.DefaultPanel,
-        CursorHotKey = HotKeySpec.DefaultCursor,
+        CursorHotKey = null,
         PasteLatestPlainTextHotKey = null,
         PauseHotKey = null,
     };

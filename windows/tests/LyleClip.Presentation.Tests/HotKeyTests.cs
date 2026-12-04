@@ -25,7 +25,6 @@ public sealed class HotKeyTests
     public void TheDefaultsReadNaturally()
     {
         Assert.Equal("Win+Alt+V", HotKeyDisplay.Format(HotKeySpec.DefaultPanel));
-        Assert.Equal("Win+Ctrl+Alt+V", HotKeyDisplay.Format(HotKeySpec.DefaultCursor));
     }
 
     private static (HotKeyRecording Result, HotKeySpec? Spec) Record(

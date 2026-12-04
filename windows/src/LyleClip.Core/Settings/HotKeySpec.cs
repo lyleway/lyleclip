@@ -18,7 +18,4 @@ public readonly record struct HotKeySpec(uint VirtualKey, HotKeyModifiers Modifi
 
     /// <summary>默认唤出面板的快捷键:Win+Alt+V。Win+V 已被系统的剪贴板历史占用。</summary>
     public static HotKeySpec DefaultPanel { get; } = new(VkV, HotKeyModifiers.Win | HotKeyModifiers.Alt);
-
-    /// <summary>Ctrl+Win+Alt+V:在鼠标位置唤出面板。</summary>
-    public static HotKeySpec DefaultCursor { get; } = new(VkV, HotKeyModifiers.Control | HotKeyModifiers.Win | HotKeyModifiers.Alt);
 }

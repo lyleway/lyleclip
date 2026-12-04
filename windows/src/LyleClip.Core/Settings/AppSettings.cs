@@ -36,7 +36,8 @@ public sealed record AppSettings
 
     public HotKeySpec HotKey { get; init; } = HotKeySpec.DefaultPanel;
 
-    public HotKeySpec CursorHotKey { get; init; } = HotKeySpec.DefaultCursor;
+    /// <summary>在鼠标位置唤出面板。默认不设置:全局组合键是对系统的一次占用,由用户决定要不要。</summary>
+    public HotKeySpec? CursorHotKey { get; init; }
 
     /// <summary>
     /// 不借助面板,直接把最新一条以纯文本粘贴到当前应用。默认不设置:全局组合键是对系统的一次占用,由用户决定要不要。
@@ -68,7 +69,7 @@ public sealed record AppSettings
     /// <summary>已分配出去的全局快捷键,录入新组合键时据此避免两个功能共用同一个。</summary>
     [JsonIgnore]
     public IReadOnlyList<HotKeySpec> AssignedHotKeys =>
-        [HotKey, CursorHotKey, .. new[] { PasteLatestPlainTextHotKey, PauseHotKey }.OfType<HotKeySpec>()];
+        [HotKey, .. new[] { CursorHotKey, PasteLatestPlainTextHotKey, PauseHotKey }.OfType<HotKeySpec>()];
 
     /// <summary>暂停记录时图标始终显示:否则隐藏图标的用户按下暂停快捷键后,没有任何地方能看出现在没在记录。</summary>
     public bool IsTrayIconVisible(bool whileRecordingPaused) => ShowsTrayIcon || whileRecordingPaused;
