@@ -7,3 +7,11 @@ updates:
     groups:
       actions:
         patterns: ["*"]
+  # Windows 版的 NuGet 包(含内置的 SQLite 引擎,它的安全更新要及时跟上)
+  - package-ecosystem: nuget
+    directory: /windows
+    schedule:
+      interval: weekly
+    groups:
+      nuget:
+        patterns: ["*"]
