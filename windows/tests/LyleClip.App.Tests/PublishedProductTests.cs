@@ -14,6 +14,11 @@ public class PublishedProductTests
 {
     private const string ExecutableVariable = "LYLECLIP_EXE";
     private const string Copied = "copied for the published program";
+    private static readonly TimeSpan IdleSettle = TimeSpan.FromSeconds(3);
+    private static readonly TimeSpan IdleWindow = TimeSpan.FromSeconds(5);
+
+    /// <summary>安静时一个没有任何定时器的界面程序几乎不耗处理器;留出余量,只拦住死循环与空转的定时器。</summary>
+    private static readonly TimeSpan MaxIdleCpu = TimeSpan.FromMilliseconds(250);
 
     [Fact]
     public async Task ThePublishedProgramRecordsACopyAndPastesItBack()
@@ -47,6 +52,10 @@ public class PublishedProductTests
             program.Refresh();
             Measurements.Record("published.privateMemoryAfterFirstPasteMB", program.PrivateMemorySize64 / 1_048_576.0);
             Measurements.Record("published.workingSetAfterFirstPasteMB", program.WorkingSet64 / 1_048_576.0);
+
+            var idleCpu = await IdleProcessorTimeAsync(program);
+            Measurements.Record("published.idleCpuMsIn5s", idleCpu.TotalMilliseconds);
+            Assert.True(idleCpu < MaxIdleCpu, $"The idle program used {idleCpu.TotalMilliseconds:0} ms of processor time in {IdleWindow.TotalSeconds:0} seconds");
         }
         catch (Exception error) when (error is not OperationCanceledException)
         {
@@ -66,6 +75,17 @@ public class PublishedProductTests
         var info = new ProcessStartInfo(executable) { UseShellExecute = false };
         info.Environment[AppPaths.DirectoryVariable] = directory;
         return Process.Start(info) ?? throw new InvalidOperationException($"{executable} did not start");
+    }
+
+    /// <summary>常驻程序没人用的时候不该占用处理器:先等刚才那次粘贴的收尾工作做完,再量一段安静的时间里它用了多少。</summary>
+    private static async Task<TimeSpan> IdleProcessorTimeAsync(Process program)
+    {
+        await Task.Delay(IdleSettle);
+        program.Refresh();
+        var before = program.TotalProcessorTime;
+        await Task.Delay(IdleWindow);
+        program.Refresh();
+        return program.TotalProcessorTime - before;
     }
 
     /// <summary>空命令什么也不做,只要连得上,就说明程序已经在监听。</summary>
