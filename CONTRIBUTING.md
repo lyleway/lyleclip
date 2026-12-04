@@ -30,10 +30,27 @@ scripts/test.sh    # all tests; add --filter <name> to run a subset
 git clone https://github.com/lyleway/lyleclip.git
 cd lyleclip\windows
 dotnet build LyleClip.slnx
+dotnet run --project src\LyleClip.App   # start the app
 dotnet test --solution LyleClip.slnx --max-parallel-test-modules 1   # all tests
 ```
 
-The [README](README.md#development) lists the other macOS scripts and the layout of `Sources`. On Windows, `windows/src` holds `LyleClip.Core` (models, SQLite storage, rules, backup; no UI), `LyleClip.Presentation` (view models and texts, independent of any UI framework), `LyleClip.Platform` (clipboard, global shortcuts, paste injection, text recognition) and `LyleClip.App` (WPF windows and the tray icon); `windows/tests` holds the test projects.
+| Command | What it does |
+| --- | --- |
+| `scripts/build.sh` | Debug build of `build/LyleClip.app` (`CONFIG=release` for an optimized one, `ARCHS="arm64 x86_64"` for a universal one) |
+| `scripts/test.sh` | Compiles the sources together with the tests and runs them with Swift Testing. Pass `--filter <name>` to run a subset; UI snapshots are written to `build/snapshots`. `ARCH=x86_64` tests the Intel build under Rosetta |
+| `scripts/package.sh` | Zips `build/LyleClip.app` into `build/LyleClip-<version>.zip` and checks the unzipped copy the way a download gets opened |
+| `scripts/smoke.sh` | Launches each architecture of `build/LyleClip.app` once with a throwaway data directory and checks that it starts and stays up |
+| `scripts/make-icon.sh` | Regenerates `Resources/AppIcon.icns` |
+
+| Directory | Contents |
+| --- | --- |
+| `Sources/Core` | Models, SQLite storage, classification, smart-list rules, backup and import. No UI |
+| `Sources/Platform` | macOS integration: pasteboard, global shortcuts, Accessibility, text recognition |
+| `Sources/UI` | SwiftUI and AppKit views and their view models |
+| `Sources/App` | Application delegate, windows and the menu bar item that wire everything together |
+| `Tests` | Swift Testing suites, including offscreen UI snapshots |
+
+On Windows, `windows/src` holds `LyleClip.Core` (models, SQLite storage, rules, backup; no UI), `LyleClip.Presentation` (view models and texts, independent of any UI framework), `LyleClip.Platform` (clipboard, global shortcuts, paste injection, text recognition) and `LyleClip.App` (WPF windows and the tray icon); `windows/tests` holds the test projects.
 
 ## Pull requests
 

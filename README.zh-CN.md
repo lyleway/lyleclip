@@ -17,46 +17,41 @@ macOS 与 Windows 原生剪贴板管理器。复制过的内容都保存在本�
 
 ## 功能
 
-macOS 版与 Windows 版共有以下功能。下面的快捷键和少数细节是 macOS 版的;Windows 版的不同之处见 [Windows](#windows)。
-
-- **剪贴板历史。** 文本(富文本保留格式)、链接、代码、颜色、图片和文件,各自用合适的样式展示。再次复制相同的内容,会把它提到最前,而不是重复添加。
-- **贴着屏幕边缘的面板。** 用全局快捷键唤出(默认 ⇧⌘V),或用 ⌃⌘V 在鼠标位置唤出,也可以点菜单栏图标。条目可以按卡片、紧凑单行或网格显示。
+- **剪贴板历史。** 文本(富文本保留格式)、链接、代码、颜色、图片和文件。再次复制相同的内容,会把它提到最前,而不是重复添加。
+- **贴着屏幕边缘的面板。** 用全局快捷键唤出(macOS 默认 ⇧⌘V,Windows 默认 Win+Alt+V),也可以点菜单栏或托盘图标。条目可以按卡片、紧凑单行或网格显示。
 - **搜索** 覆盖文本、标题,以及图片里的文字(在本机识别)。
 - **列表与智能列表。** 手动收集条目,或让规则自动填充列表:创建日期、来源应用、内容类型、文本、文件扩展名。加入列表的条目不会被自动删除。
 - **按你的习惯粘贴。** 以纯文本或保留原格式粘贴。可以多选后一起粘贴,还能粘贴成短横线、星号或编号列表。
 - **预览与编辑。** 按空格预览,代码带语法高亮。可以编辑文本、添加标题、手动新建文本剪贴,也可以把条目拖到其他应用或拖进列表。
-- **隐私规则。** 默认不记录密码管理器,以及被应用标记为机密或临时的内容([nspasteboard.org](https://nspasteboard.org))。可以自行添加应用、剪贴板类型或文本模式(正则表达式),也可以忽略通用剪贴板传来的内容。
-- **自动化。** `lyleclip://show`、`show-cursor`、`toggle`、`settings`、`viewer`、`pause`、`resume` 可从快捷指令、Alfred、Raycast 或终端调用(`open lyleclip://pause`)。
-- **备份与导入。** 把历史、列表和图片导出为一个 `.lyleclip` 文件。可以从 PasteNow 或 Maccy 导入历史,不会改动原始数据。
+- **隐私规则。** 默认不记录密码管理器,以及被应用标记为机密或临时的内容。可以自行添加应用、剪贴板类型或文本模式(正则表达式);macOS 版还可以忽略通用剪贴板传来的内容。
+- **自动化。** 在 macOS 上,`lyleclip://show`、`show-cursor`、`toggle`、`settings`、`viewer`、`pause`、`resume` 可从快捷指令、Alfred、Raycast 或终端调用(`open lyleclip://pause`)。在 Windows 上,把 `--show`、`--show-cursor`、`--toggle`、`--settings`、`--viewer`、`--pause` 或 `--resume` 传给 `LyleClip.exe`,可以从快捷方式、AutoHotkey、任务计划程序或终端调用。
+- **备份与导入。** 把历史、列表和图片导出为一个 `.lyleclip` 文件,在一个系统上做的备份可以导入另一个系统。macOS 版还可以从 PasteNow 或 Maccy 导入历史,不会改动原始数据。
 - 界面支持英文与简体中文。
 
 ## 安装
 
-以下是 macOS 版的安装方法;Windows 版见 [Windows](#windows)。LyleClip 需要 macOS 14(Sonoma)或更高版本,支持 Apple 芯片和 Intel 芯片的 Mac。它常驻菜单栏,可以在设置里打开「登录时启动」。
+### macOS
 
-### 下载安装
+需要 macOS 14(Sonoma)或更高版本,支持 Apple 芯片和 Intel 芯片的 Mac。LyleClip 常驻菜单栏。
 
 1. 从[最新发布](https://github.com/lyleway/lyleclip/releases/latest)下载 `LyleClip-<版本>.zip`,解压后把 `LyleClip.app` 移到 `/Applications`。
 2. 打开它。应用没有经过公证,macOS 会拦下第一次启动:点「完成」,打开「系统设置 → 隐私与安全性」,滚动到「安全性」,点「仍要打开」,再用密码或触控 ID 确认。每下载一个新版本需要操作一次。
 
-想确认下载的安装包确实由本仓库的发布流程构建,可以运行 `gh attestation verify LyleClip-<版本>.zip --repo lyleway/lyleclip`。
+### Windows
 
-### 从源码构建
+需要 Windows 10(2004 版)或更高版本,支持 x64 和 ARM64 的电脑。LyleClip 常驻通知区域。
 
-构建只需要 Swift 工具链:Xcode,或命令行工具(`xcode-select --install`)。项目使用 Swift 6.2 和 6.3 构建和测试。
+1. 从 [Windows 版发布页](https://github.com/lyleway/lyleclip/releases?q=windows-v)下载 `LyleClip-<版本>-win-x64.zip`(或 `win-arm64`),解压到任意位置,运行 `LyleClip.exe`。没有安装程序,也不需要先安装 .NET。
+2. 程序没有代码签名,所以 Windows SmartScreen 可能会在第一次启动时警告:点「更多信息」,再点「仍要运行」。
 
-```sh
-git clone https://github.com/lyleway/lyleclip.git
-cd lyleclip
-CONFIG=release scripts/build.sh   # 输出 build/LyleClip.app 的路径
-open build/LyleClip.app
-```
+### 验证下载
+
+想确认下载的安装包确实由本仓库的发布流程构建,可以运行 `gh attestation verify <zip> --repo lyleway/lyleclip`。Windows 版每次发布还附有 SHA-256 校验和文件 `SHA256SUMS.txt`。
 
 ### 权限
 
-**辅助功能** 只用于自动粘贴:LyleClip 向你正在使用的应用发送 ⌘V。没有这项权限时,选中条目仍会把它拷贝到剪贴板,由你自己按 ⌘V 粘贴。在「设置 → 通用」里点「授予权限…」即可。
-
-导入其他应用的历史时,macOS 也可能请求相应的访问权限。
+- **macOS** 的辅助功能只用于自动粘贴:LyleClip 向你正在使用的应用发送 ⌘V。没有这项权限时,选中条目仍会把它拷贝到剪贴板,由你自己按 ⌘V 粘贴。在「设置 → 通用」里点「授予权限…」即可。导入其他应用的历史时,macOS 也可能请求相应的访问权限。
+- **Windows** 不需要任何权限:选中条目后,LyleClip 会把它拷贝到剪贴板,并向你刚才使用的应用发送 Ctrl+V。Windows 不允许普通程序向以管理员身份运行的应用输入,此时条目仍会被拷贝,由你自己按 Ctrl+V 粘贴。
 
 ## 快捷键
 
@@ -77,105 +72,20 @@ open build/LyleClip.app
 | ⌘, | 设置 |
 | Esc | 先取消多选、清除搜索,再关闭面板 |
 
-「以纯文本粘贴最新内容」和「暂停或继续记录」两个可选的全局快捷键,可以在「设置 → 快捷键」里设置。
+在 Windows 上,**Win+Alt+V** 唤出面板,**Ctrl+Win+Alt+V** 在鼠标位置唤出(Win+V 属于 Windows 自带的剪贴板历史)。面板里用 Ctrl 代替 ⌘ 和 ⌃,用 Enter 代替 ↩,用 Delete 代替 ⌫。另外,Shift+单击、Ctrl+单击可以选择多个条目,Ctrl+A 全选,Ctrl+C 复制所选条目。
+
+全局快捷键(包括可选的「以纯文本粘贴最新内容」和「暂停或继续记录」)都可以在「设置 → 快捷键」里设置。
 
 ## 隐私
 
-- 历史只保存在你的 Mac 上,位于 `~/Library/Application Support/LyleClip`:一个 SQLite 数据库和一个 `Images` 文件夹。设置环境变量 `LYLECLIP_DATA_DIR` 可以改放到别处。
-- 没有统计、遥测、崩溃上报、检查更新或同步。源码里没有联网代码,可以用 `rg 'URLSession|NWConnection' Sources` 自行核对。只有你打开自己复制的链接,或打开辅助功能设置页时,应用才会把 URL 交给系统。
-- 应用没有启用沙盒。
+- 历史只保存在你的电脑上:macOS 位于 `~/Library/Application Support/LyleClip`,Windows 位于 `%LOCALAPPDATA%\LyleClip`,里面是一个 SQLite 数据库和一个 `Images` 文件夹(Windows 上还有你的设置和一份错误日志)。设置环境变量 `LYLECLIP_DATA_DIR` 可以改放到别处。
+- 默认不记录的内容:macOS 上是密码管理器,以及被应用标记为机密或临时的内容([nspasteboard.org](https://nspasteboard.org));Windows 上是 1Password、Bitwarden、KeePass、KeePassXC、Dashlane、NordPass、Enpass,以及带有 `ExcludeClipboardContentFromMonitorProcessing`、`Clipboard Viewer Ignore` 或 `CanIncludeInClipboardHistory = 0` 标记的剪贴板内容。
+- 没有统计、遥测、崩溃上报、检查更新或同步。源码里没有联网代码,可以用 `rg 'URLSession|NWConnection' Sources`(macOS)或 `rg 'HttpClient|WebRequest|WebClient|Socket' windows/src`(Windows)自行核对。只有你打开自己复制的链接(Windows 上限于 `http`、`https`、`ftp`、`ftps` 或 `mailto`),或在 macOS 上打开辅助功能设置页时,应用才会把 URL 交给系统。
+- 两个系统上的应用都没有启用沙盒。
 
-## Windows
+## 参与贡献
 
-LyleClip 的 Windows 版是用 C# 和 .NET 10 上的 WPF 编写的原生移植版,源码在 [`windows/`](windows)。它用与 macOS 版相同的 SQLite 格式保存历史,读写相同的 `.lyleclip` 备份,所以在一个系统上做的备份可以导入另一个系统。
-
-### 在 Windows 上安装
-
-LyleClip 需要 Windows 10(2004 版)或更高版本,支持 x64 和 ARM64 的电脑。它常驻通知区域,可以在设置里打开「随 Windows 启动」。
-
-1. 从 [Windows 版发布页](https://github.com/lyleway/lyleclip/releases?q=windows-v)下载 `LyleClip-<版本>-win-x64.zip`(或 `win-arm64`),解压到任意位置,运行 `LyleClip.exe`。运行所需的一切都在 zip 里:没有安装程序,也不需要先安装 .NET。
-2. 程序没有代码签名,所以 Windows SmartScreen 可能会在第一次启动时警告:点「更多信息」,再点「仍要运行」。
-
-想确认下载的安装包确实由本仓库的发布流程构建,可以运行 `gh attestation verify LyleClip-<版本>-win-x64.zip --repo lyleway/lyleclip`。每次发布还附有 SHA-256 校验和文件 `SHA256SUMS.txt`。
-
-### 在 Windows 上使用
-
-按 **Win+Alt+V** 唤出面板,按 **Ctrl+Win+Alt+V** 在鼠标位置唤出,两个快捷键都可以在「设置 → 快捷键」里修改(Win+V 属于 Windows 自带的剪贴板历史)。点击托盘图标也会唤出面板。「以纯文本粘贴最新内容」和「暂停或继续记录」两个可选的全局快捷键也在这里设置。
-
-选中条目后,LyleClip 会把它拷贝到剪贴板,回到你刚才使用的应用,并发送 Ctrl+V。不需要任何权限,但 Windows 不允许普通程序向以管理员身份运行的应用输入:此时条目仍会被拷贝,由你自己按 Ctrl+V 粘贴。
-
-| 按键 | 作用 |
-| --- | --- |
-| 单击 / 双击 | 选择条目 / 粘贴该条目 |
-| Shift+单击 / Ctrl+单击 | 选择多个条目 |
-| 上 / 下(网格里还有左 / 右) | 移动选择(按住 Shift 扩展选择) |
-| Ctrl+A | 全选条目 |
-| Enter | 粘贴所选条目 |
-| Shift+Enter | 以纯文本粘贴(或保留原格式粘贴) |
-| Ctrl+1 – Ctrl+9 | 粘贴第 N 条 |
-| 空格 | 预览所选条目 |
-| Ctrl+C | 复制所选条目 |
-| Ctrl+F | 搜索 |
-| Ctrl+Tab / Ctrl+Shift+Tab | 下一个 / 上一个列表 |
-| Ctrl+P | 置顶或取消置顶面板 |
-| Ctrl+L | 在卡片、紧凑、网格之间切换 |
-| Ctrl+N | 新建文本剪贴 |
-| Ctrl+Delete / Ctrl+Z | 删除 / 撤销删除 |
-| Ctrl+, | 设置 |
-| Esc | 先取消多选、清除搜索,再关闭面板 |
-
-自动化时,给 `LyleClip.exe` 传一个命令:`--show`、`--show-cursor`、`--toggle`、`--settings`、`--viewer`、`--pause` 或 `--resume`。命令会交给正在运行的实例,所以可以从快捷方式、AutoHotkey、任务计划程序或终端调用。
-
-### Windows 上的隐私
-
-- 历史只保存在你的电脑上,位于 `%LOCALAPPDATA%\LyleClip`:一个 SQLite 数据库、一个 `Images` 文件夹、你的设置和一份错误日志。设置环境变量 `LYLECLIP_DATA_DIR` 可以改放到别处。
-- 默认不记录密码管理器(1Password、Bitwarden、KeePass、KeePassXC、Dashlane、NordPass、Enpass),也不记录带有 `ExcludeClipboardContentFromMonitorProcessing`、`Clipboard Viewer Ignore` 或 `CanIncludeInClipboardHistory = 0` 标记的剪贴板内容。可以在设置里自行添加应用、剪贴板格式或文本模式(正则表达式)。
-- 没有统计、遥测、崩溃上报、检查更新或同步。源码里没有联网代码,可以用 `rg 'HttpClient|WebRequest|WebClient|Socket' windows/src` 自行核对。只有你打开自己复制的链接(`http`、`https`、`ftp`、`ftps` 或 `mailto`)时,应用才会把它交给 Windows。
-- 应用没有启用沙盒。
-
-### Windows 版与 macOS 版的区别
-
-- 没有 PasteNow、Maccy 的导入功能,它们是 macOS 应用。请改用 `.lyleclip` 备份导入,备份可以来自 macOS 版。
-- 自动化用命令行参数,而不是 `lyleclip://` 链接。
-- 「在资源管理器中显示」只会选中含多个文件的条目里的第一个文件。
-- 没有「忽略通用剪贴板」。
-- 界面跟随系统的浅色或深色外观,提供英文与简体中文。
-
-### 在 Windows 上构建与测试
-
-构建需要 [`windows/global.json`](windows/global.json) 里指定的 .NET SDK。
-
-```powershell
-git clone https://github.com/lyleway/lyleclip.git
-cd lyleclip\windows
-dotnet build LyleClip.slnx
-dotnet run --project src\LyleClip.App
-dotnet test --solution LyleClip.slnx --max-parallel-test-modules 1
-```
-
-测试里有真正显示、点击、输入的窗口,需要可交互的桌面。这个解决方案也可以在 macOS 和 Linux 上构建(只适用于 Windows 的项目也能编译,但界面测试无法在那里运行)。
-
-## 开发
-
-本节讲的是 macOS 版;Windows 版的构建与测试见 [Windows](#在-windows-上构建与测试) 里的 .NET 命令。
-
-| 命令 | 作用 |
-| --- | --- |
-| `scripts/build.sh` | 调试构建 `build/LyleClip.app`(`CONFIG=release` 为优化构建,`ARCHS="arm64 x86_64"` 构建通用应用) |
-| `scripts/test.sh` | 把源码和测试一起编译,用 Swift Testing 运行。加 `--filter <名称>` 只跑一部分;界面快照输出到 `build/snapshots`。`ARCH=x86_64` 经 Rosetta 测试 Intel 架构 |
-| `scripts/package.sh` | 把 `build/LyleClip.app` 打成 `build/LyleClip-<版本>.zip`,并按下载后被打开的样子检查解压出来的副本 |
-| `scripts/smoke.sh` | 用临时数据目录把 `build/LyleClip.app` 的每个架构各启动一次,确认能启动并保持运行 |
-| `scripts/make-icon.sh` | 重新生成 `Resources/AppIcon.icns` |
-
-| 目录 | 内容 |
-| --- | --- |
-| `Sources/Core` | 模型、SQLite 存储、内容分类、智能列表规则、备份与导入。不含界面 |
-| `Sources/Platform` | macOS 集成:剪贴板、全局快捷键、辅助功能、文字识别 |
-| `Sources/UI` | SwiftUI 与 AppKit 视图及其视图模型 |
-| `Sources/App` | 应用代理、窗口与菜单栏图标,负责把以上各部分装配起来 |
-| `Tests` | Swift Testing 测试,包含离屏界面快照 |
-
-提交问题或拉取请求前,请先阅读 [CONTRIBUTING.md](CONTRIBUTING.md)(英文)。安全问题请按 [SECURITY.md](SECURITY.md) 私下报告。
+构建与测试方法见 [CONTRIBUTING.md](CONTRIBUTING.md)(英文),提交问题或拉取请求前请先阅读。安全问题请按 [SECURITY.md](SECURITY.md) 私下报告。
 
 ## 许可证
 
