@@ -44,6 +44,8 @@ Requires Windows 10 (version 2004) or later, on x64 or ARM64. LyleClip lives in 
 1. Download `LyleClip-<version>-win-x64.zip` (or `win-arm64`) from the [Windows releases](https://github.com/lyleway/lyleclip/releases?q=windows-v), unzip it anywhere and run `LyleClip.exe`. There is no installer and nothing else to install.
 2. The program is not code-signed, so Windows SmartScreen may warn on the first launch: click **More info**, then **Run anyway**.
 
+On Windows 11, Smart App Control may block unsigned programs outright, and Windows offers no exception for a single app. If it blocks LyleClip, turn it off under **Windows Security → App & browser control → Smart App Control settings**.
+
 ## Quick start
 
 1. Copy as usual.

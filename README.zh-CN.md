@@ -44,6 +44,8 @@ macOS 与 Windows 原生剪贴板管理器。复制过的内容都保存在你�
 1. 从 [Windows 版发布页](https://github.com/lyleway/lyleclip/releases?q=windows-v)下载 `LyleClip-<版本>-win-x64.zip`(或 `win-arm64`),解压到任意位置,运行 `LyleClip.exe`。没有安装程序,也不需要安装其他东西。
 2. 程序没有代码签名,所以 Windows SmartScreen 可能会在第一次启动时警告:点「更多信息」,再点「仍要运行」。
 
+在 Windows 11 上,智能应用控制可能会直接拦截未签名的程序,而且 Windows 不允许只放行单个应用。如果它拦下了 LyleClip,请在「Windows 安全中心 → 应用和浏览器控制 → 智能应用控制设置」里关闭它。
+
 ## 快速上手
 
 1. 照常复制。
