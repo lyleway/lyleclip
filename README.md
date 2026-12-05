@@ -24,7 +24,7 @@ A native clipboard manager for macOS and Windows. Everything you copy is kept in
 - **Paste your way.** Paste as plain text or with the original formatting, or select several items and paste them together, optionally as a dash, star or numbered list.
 - **Preview and edit.** Press Space to preview, with syntax highlighting for code. Edit text, add titles, create text clips by hand, drag clips into other apps or onto a list.
 - **Privacy rules.** Password managers and anything an app marks as concealed or transient are skipped by default. Add your own apps, clipboard types or text patterns (regular expressions); on macOS you can also ignore Universal Clipboard content.
-- **Automation.** On macOS, `lyleclip://show`, `show-cursor`, `toggle`, `settings`, `viewer`, `pause` and `resume` work from Shortcuts, Alfred, Raycast or the terminal (`open lyleclip://pause`). On Windows, pass `--show`, `--show-cursor`, `--toggle`, `--settings`, `--viewer`, `--pause` or `--resume` to `LyleClip.exe` from a shortcut, AutoHotkey, Task Scheduler or a terminal.
+- **Automation.** Seven commands (`show`, `show-cursor`, `toggle`, `settings`, `viewer`, `pause`, `resume`) can be triggered from outside: on macOS with a URL such as `open lyleclip://pause` (also from Shortcuts, Alfred or Raycast), on Windows with an argument such as `LyleClip.exe --pause` (from a shortcut, AutoHotkey or Task Scheduler).
 - **Backup and import.** Export history, lists and images as a single `.lyleclip` file; a backup made on one system imports on the other. On macOS you can also import history from PasteNow or Maccy; the original data is never modified.
 - English and Simplified Chinese interface.
 
@@ -35,23 +35,22 @@ A native clipboard manager for macOS and Windows. Everything you copy is kept in
 Requires macOS 14 (Sonoma) or later, on Apple Silicon or Intel. LyleClip lives in the menu bar.
 
 1. Download `LyleClip-<version>.zip` from the [latest release](https://github.com/lyleway/lyleclip/releases/latest), unzip it and move `LyleClip.app` to `/Applications`.
-2. Open it. The app is not notarized, so macOS blocks the first launch: click **Done**, open **System Settings → Privacy & Security**, scroll down to **Security**, click **Open Anyway** and confirm with your password or Touch ID. This is needed once for each version you download.
+2. Open it. The app is not notarized, so macOS blocks the first launch: click **Done**, open **System Settings → Privacy & Security**, scroll to **Security**, click **Open Anyway** and confirm with your password or Touch ID. Repeat for each new version.
+
+Accessibility access is optional: it lets LyleClip paste for you by sending ⌘V to the app you were using. Without it, choosing an item only copies it and you press ⌘V yourself. Grant it under Settings → General → *Grant Access…*. macOS may also ask for access when you import another app's history.
 
 ### Windows
 
 Requires Windows 10 (version 2004) or later, on x64 or ARM64. LyleClip lives in the notification area.
 
-1. Download `LyleClip-<version>-win-x64.zip` (or `win-arm64`) from the [Windows releases](https://github.com/lyleway/lyleclip/releases?q=windows-v), unzip it anywhere and run `LyleClip.exe`. There is no installer, and .NET does not have to be installed.
+1. Download `LyleClip-<version>-win-x64.zip` (or `win-arm64`) from the [Windows releases](https://github.com/lyleway/lyleclip/releases?q=windows-v), unzip it anywhere and run `LyleClip.exe`. There is no installer, and .NET is not required.
 2. The program is not code-signed, so Windows SmartScreen may warn on the first launch: click **More info**, then **Run anyway**.
+
+No permissions are needed: LyleClip pastes by sending Ctrl+V to the app you were using. Windows blocks this for apps running as administrator; there the item is still copied and you press Ctrl+V yourself.
 
 ### Verify a download
 
-To check that a download was built from this repository by its release workflow, run `gh attestation verify <zip> --repo lyleway/lyleclip`. Windows releases also list SHA-256 checksums in `SHA256SUMS.txt`.
-
-### Permissions
-
-- **macOS** needs Accessibility only for automatic pasting: LyleClip sends ⌘V to the app you were using. Without it, choosing an item still copies it and you paste with ⌘V yourself. Grant it from Settings → General → *Grant Access…*. macOS may also ask for permission when you import another app's history.
-- **Windows** needs no permission: choosing an item copies it and sends Ctrl+V to the app you were using. Windows does not let a normal program type into an app that runs as administrator; there the item is still copied, and you press Ctrl+V yourself.
+`gh attestation verify <zip> --repo lyleway/lyleclip` checks that a download was built from this repository by its release workflow. Windows releases also list SHA-256 checksums in `SHA256SUMS.txt`.
 
 ## Keyboard shortcuts
 
@@ -72,15 +71,15 @@ To check that a download was built from this repository by its release workflow,
 | ⌘, | Settings |
 | Esc | Clear selection and search, then close |
 
-On Windows, **Win+Alt+V** shows the panel (Win+V belongs to Windows' own clipboard history); showing it at the mouse cursor has no shortcut until you assign one. In the panel, Ctrl stands in for ⌘ and ⌃, Enter for ↩ and Delete for ⌫. Shift+Click and Ctrl+Click also select several items, Ctrl+A selects all and Ctrl+C copies the selection.
+On Windows, **Win+Alt+V** shows the panel (Win+V belongs to Windows' own clipboard history); showing it at the mouse cursor has no shortcut until you assign one. In the panel, Ctrl replaces ⌘ and ⌃, Enter replaces ↩ and Delete replaces ⌫. Shift+Click and Ctrl+Click select several items, Ctrl+A selects all and Ctrl+C copies the selection.
 
-Global shortcuts, including the optional ones for *Paste Latest as Plain Text* and *Pause or Resume Recording*, are set under Settings → Shortcuts.
+Global shortcuts, including the optional *Paste Latest as Plain Text* and *Pause or Resume Recording*, are set under Settings → Shortcuts.
 
 ## Privacy
 
-- Your history stays on your computer, in `~/Library/Application Support/LyleClip` (macOS) or `%LOCALAPPDATA%\LyleClip` (Windows): a SQLite database and an `Images` folder, plus your settings and a log of errors on Windows. Set `LYLECLIP_DATA_DIR` to keep it somewhere else.
-- Skipped by default: password managers and anything an app marks as concealed or transient ([nspasteboard.org](https://nspasteboard.org)) on macOS; 1Password, Bitwarden, KeePass, KeePassXC, Dashlane, NordPass and Enpass, and anything that marks its clipboard content with `ExcludeClipboardContentFromMonitorProcessing`, `Clipboard Viewer Ignore` or `CanIncludeInClipboardHistory = 0` on Windows.
-- There is no analytics, telemetry, crash reporting, update check or sync. The sources contain no networking code, which you can check with `rg 'URLSession|NWConnection' Sources` (macOS) or `rg 'HttpClient|WebRequest|WebClient|Socket' windows/src` (Windows). The app hands a URL to the system only when you open a link you copied (on Windows `http`, `https`, `ftp`, `ftps` or `mailto`) or, on macOS, the Accessibility settings pane.
+- Your history stays on your computer, in `~/Library/Application Support/LyleClip` (macOS) or `%LOCALAPPDATA%\LyleClip` (Windows). Set `LYLECLIP_DATA_DIR` to keep it elsewhere.
+- Skipped by default: on macOS, password managers and anything an app marks as concealed or transient ([nspasteboard.org](https://nspasteboard.org)); on Windows, 1Password, Bitwarden, KeePass, KeePassXC, Dashlane, NordPass and Enpass, and anything an app marks as confidential or excluded from clipboard history.
+- No analytics, telemetry, crash reporting, update check or sync. The sources contain no networking code; check with `rg 'URLSession|NWConnection' Sources` (macOS) or `rg 'HttpClient|WebRequest|WebClient|Socket' windows/src` (Windows).
 - Neither app is sandboxed.
 
 ## Contributing
