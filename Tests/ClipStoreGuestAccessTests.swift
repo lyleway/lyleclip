@@ -21,6 +21,31 @@ import Testing
         directory.appendingPathComponent("clips.sqlite").path
     }
 
+    /// 每个写入方跑在自己的线程上,等它们都结束。不借用 GCD 的全局队列:测试并发运行、协作线程池被占满时,
+    /// 全局队列上的任务可能一直得不到线程,而等着它们的测试又占着池里的线程,线程少的机器上整个测试进程会就此卡死。
+    private func runOnOwnThreads(_ bodies: [@Sendable () -> Void]) {
+        let group = DispatchGroup()
+        for body in bodies {
+            group.enter()
+            Thread {
+                body()
+                group.leave()
+            }.start()
+        }
+        group.wait()
+    }
+
+    /// 一个写入方:逐条写入 `count` 条内容,每条的查重与写入在同一个事务里(命令行的写法)。
+    private func writer(
+        _ store: ClipStore, count: Int, failures: Failures, content: @escaping @Sendable (Int) -> String
+    ) -> @Sendable () -> Void {
+        {
+            for index in 0..<count {
+                do { _ = try store.batch { try store.save(makeDraft(content(index))) } } catch { failures.record(error) }
+            }
+        }
+    }
+
     @Test func aGuestSeesTheOwnersHistoryAndTheOwnerSeesWhatTheGuestWrites() throws {
         let directory = try makeDirectory()
         let owner = try ClipStore.open(directory: directory)
@@ -99,7 +124,11 @@ import Testing
         let guest = try ClipStore.open(directory: directory, access: .guest)
 
         try owner.db.execute("BEGIN IMMEDIATE")
-        DispatchQueue.global().asyncAfter(deadline: .now() + 0.3) { try? owner.db.execute("COMMIT") }
+        // 提交也放在独立的线程上,原因见 runOnOwnThreads
+        Thread {
+            Thread.sleep(forTimeInterval: 0.3)
+            try? owner.db.execute("COMMIT")
+        }.start()
         let started = ContinuousClock.now
         try guest.save(makeDraft("written while the app held the lock"))
         let waited = ContinuousClock.now - started
@@ -113,21 +142,11 @@ import Testing
         let owner = try ClipStore.open(directory: directory)
         let guest = try ClipStore.open(directory: directory, access: .guest)
         let failures = Failures()
-        let group = DispatchGroup()
 
-        for (store, label) in [(owner, "app"), (guest, "cli")] {
-            DispatchQueue.global().async(group: group) {
-                for index in 0..<150 {
-                    do {
-                        // 命令行的写法:查重与写入在同一个事务里
-                        _ = try store.batch { try store.save(makeDraft("\(label) \(index)")) }
-                    } catch {
-                        failures.record(error)
-                    }
-                }
-            }
-        }
-        group.wait()
+        runOnOwnThreads([
+            writer(owner, count: 150, failures: failures) { "app \($0)" },
+            writer(guest, count: 150, failures: failures) { "cli \($0)" },
+        ])
 
         #expect(failures.all.isEmpty, "并发写入失败:\(failures.all.prefix(3))")
         #expect(try owner.count(matching: ItemQuery()) == 300)
@@ -138,16 +157,10 @@ import Testing
         let owner = try ClipStore.open(directory: directory)
         let guest = try ClipStore.open(directory: directory, access: .guest)
         let failures = Failures()
-        let group = DispatchGroup()
 
-        for store in [owner, guest] {
-            DispatchQueue.global().async(group: group) {
-                for index in 0..<100 {
-                    do { _ = try store.batch { try store.save(makeDraft("shared \(index)")) } } catch { failures.record(error) }
-                }
-            }
-        }
-        group.wait()
+        runOnOwnThreads([owner, guest].map { store in
+            writer(store, count: 100, failures: failures) { "shared \($0)" }
+        })
 
         #expect(failures.all.isEmpty, "\(failures.all.prefix(3))")
         #expect(try owner.count(matching: ItemQuery()) == 100, "相同内容只有一条")
