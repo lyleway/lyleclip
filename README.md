@@ -15,15 +15,15 @@ A native clipboard manager for macOS and Windows. Everything you copy is saved o
 
 ## Features
 
-- **Clipboard history.** Text (rich text keeps its formatting), links, code, colors, images and files. Copying the same thing again moves it to the top instead of adding a duplicate.
+- **Clipboard history.** Text (rich text keeps its formatting), links, code, colors, images and files.
 - **A panel on the edge of your screen.** Show items as cards, compact rows or a grid.
 - **Search** text, titles and the text inside images (recognized on your computer).
 - **Lists and smart lists.** Collect clips by hand, or let smart lists fill themselves by date, app, type, text or file extension. Items in a list are never deleted automatically.
 - **Paste your way.** As plain text or with formatting, or select several items and paste them together, even as a bulleted or numbered list.
 - **Preview and edit.** Press Space to preview (code is highlighted). Edit text, add titles, write your own clips, or drag clips into other apps or lists.
-- **Privacy rules.** Password managers and anything an app marks as private are skipped by default. Add your own apps, clipboard types or text patterns to skip.
+- **Privacy rules.** Password managers and anything an app marks as private are skipped by default. Add your own apps or text patterns to skip.
 - **Backup and import.** Export your history, lists and images to one file and import it on another computer, Mac or Windows. On macOS you can also import from PasteNow or Maccy; the original data is never modified.
-- **Automation.** Seven commands (`show`, `show-cursor`, `toggle`, `settings`, `viewer`, `pause`, `resume`) work from Shortcuts, Alfred, Raycast, AutoHotkey and scripts: as links such as `open lyleclip://pause` on macOS, as options such as `LyleClip.exe --pause` on Windows.
+- **Automation.** Seven commands (`show`, `show-cursor`, `toggle`, `settings`, `viewer`, `pause`, `resume`) work from Shortcuts, Alfred, Raycast, AutoHotkey and scripts; Settings → Shortcuts shows how.
 - English and Simplified Chinese interface.
 
 ## Install
@@ -44,8 +44,6 @@ Requires Windows 10 (version 2004) or later, on x64 or ARM64. LyleClip lives in 
 1. Download `LyleClip-<version>-win-x64.zip` (or `win-arm64`) from the [Windows releases](https://github.com/lyleway/lyleclip/releases?q=windows-v), unzip it anywhere and run `LyleClip.exe`. There is no installer and nothing else to install.
 2. The program is not code-signed, so Windows SmartScreen may warn on the first launch: click **More info**, then **Run anyway**.
 
-No permissions are needed. In apps running as administrator, Windows blocks the automatic paste: the item is still copied, so press Ctrl+V yourself.
-
 ## Quick start
 
 1. Copy as usual.
@@ -56,12 +54,11 @@ No permissions are needed. In apps running as administrator, Windows blocks the 
 
 ## Privacy
 
-- Your history stays on your computer, in `~/Library/Application Support/LyleClip` (macOS) or `%LOCALAPPDATA%\LyleClip` (Windows).
-- No analytics, telemetry, crash reporting, update checks or sync. The app contains no networking code.
+Your history stays on your computer. There is no analytics, telemetry, crash reporting, update check or sync, and the app contains no networking code.
 
 ## Contributing
 
-Bug reports, ideas and pull requests are welcome; read [CONTRIBUTING.md](CONTRIBUTING.md) first. Report security issues privately as described in [SECURITY.md](SECURITY.md).
+To build from source or contribute, see [CONTRIBUTING.md](CONTRIBUTING.md). Report vulnerabilities privately as described in [SECURITY.md](SECURITY.md).
 
 ## License
 

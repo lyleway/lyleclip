@@ -18,11 +18,11 @@ You can expect an acknowledgement within 7 days. The fix and the advisory are pu
 LyleClip keeps everything you copy, so these matter most:
 
 - Code execution or a crash triggered by crafted clipboard content, a `.lyleclip` backup, or another app's history database during import.
-- Clipboard content leaving the computer. The app has no networking code, so any network access is a bug.
+- Clipboard content leaving the computer. The app has no networking code, so any network access is a bug; check with `rg 'URLSession|NWConnection' Sources` (macOS) or `rg 'HttpClient|WebRequest|WebClient|Socket' windows/src` (Windows).
 - Content that should be skipped (password managers, concealed or transient items, your own exclusion rules) being recorded anyway.
 - The Accessibility permission being used for anything beyond sending ⌘V to paste, or the Windows app sending any input beyond Ctrl+V (and releasing the modifier keys of your own shortcut).
 
 ## Out of scope
 
-- Anything that needs the attacker to already run as your macOS or Windows user. Neither app is sandboxed, and the history is stored unencrypted in `~/Library/Application Support/LyleClip` on macOS and in `%LOCALAPPDATA%\LyleClip` on Windows (or in the folder named by the `LYLECLIP_DATA_DIR` environment variable), as the README's [Privacy](README.md#privacy) section describes.
+- Anything that needs the attacker to already run as your macOS or Windows user. Neither app is sandboxed, and the history is stored unencrypted in `~/Library/Application Support/LyleClip` on macOS and in `%LOCALAPPDATA%\LyleClip` on Windows (or in the folder named by the `LYLECLIP_DATA_DIR` environment variable).
 - The first-launch warning from Gatekeeper or Windows SmartScreen. macOS releases are ad-hoc signed and not notarized, see [macOS](README.md#macos); Windows releases are not code-signed, see [Windows](README.md#windows).
