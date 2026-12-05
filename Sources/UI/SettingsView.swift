@@ -8,6 +8,8 @@ struct SettingsActions {
     var importBackup: DataTransferModel.Runner = { _ in nil }
     var importFromMaccy: DataTransferModel.Runner = { _ in nil }
     var importFromPasteNow: DataTransferModel.Runner = { _ in nil }
+    /// 命令行工具的安装位置;宿主不提供时设置里不出现这一项。
+    var commandLineTool: CLIInstaller?
 }
 
 struct GeneralSettingsTab: View {
@@ -77,6 +79,7 @@ struct GeneralSettingsTab: View {
 
 struct ShortcutsSettingsTab: View {
     @Bindable var store: SettingsStore
+    var commandLineTool: CLIInstaller?
 
     var body: some View {
         Form {
@@ -124,6 +127,7 @@ struct ShortcutsSettingsTab: View {
                         .textSelection(.enabled)
                 }
                 .font(.footnote)
+                if let commandLineTool { CommandLineToolRow(installer: commandLineTool) }
             }
             Section {
                 Button("Restore Default Shortcuts") {
@@ -147,10 +151,7 @@ struct ShortcutsSettingsTab: View {
 }
 
 struct AboutSettingsTab: View {
-    private var version: String {
-        let info = Bundle.main.infoDictionary
-        return "\(info?["CFBundleShortVersionString"] as? String ?? "1.0") (\(info?["CFBundleVersion"] as? String ?? "1"))"
-    }
+    private var version: String { AppIdentity.versionDisplay(of: .main) }
 
     var body: some View {
         VStack(spacing: 10) {

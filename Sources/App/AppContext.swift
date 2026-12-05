@@ -31,14 +31,6 @@ final class AppContext {
         onChange: { [weak self] in self?.statusItem.refresh() }
     )
 
-    static var dataDirectory: URL {
-        if let override = ProcessInfo.processInfo.environment["LYLECLIP_DATA_DIR"] {
-            return URL(fileURLWithPath: override, isDirectory: true)
-        }
-        let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-        return support.appendingPathComponent("LyleClip", isDirectory: true)
-    }
-
     init(store: ClipStore) {
         self.store = store
         let model = PanelViewModel(store: store, settings: settings)

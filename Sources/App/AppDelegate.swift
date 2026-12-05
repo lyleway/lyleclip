@@ -6,7 +6,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var context: AppContext?
 
     static func main() {
-        // 图片文字识别在本程序自身的子进程里运行,不启动界面
+        // 命令行与图片文字识别子进程都是本程序自身:按启动方式分流,不启动界面
+        if CLITool.isInvoked() { exit(MainActor.assumeIsolated { CLITool.run() }) }
         if CommandLine.arguments.contains(RecognitionWorker.launchArgument) { RecognitionWorker.runChildProcess() }
         MainActor.assumeIsolated {
             let application = NSApplication.shared
@@ -42,7 +43,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     private func openStore() -> ClipStore? {
         do {
-            return try ClipStore.open(directory: AppContext.dataDirectory)
+            return try ClipStore.open(directory: DataDirectory.url())
         } catch {
             Log.error("open store failed: \(error)")
             let alert = NSAlert()

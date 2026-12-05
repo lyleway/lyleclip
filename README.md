@@ -24,6 +24,7 @@ A native clipboard manager for macOS and Windows. Everything you copy is saved o
 - **Privacy rules.** Password managers and anything an app marks as private are skipped by default. Add your own apps or text patterns to skip.
 - **Backup and import.** Export your history, lists and images to one file and import it on another computer, Mac or Windows. On macOS you can also import from PasteNow or Maccy; the original data is never modified.
 - **Automation.** Seven commands (`show`, `show-cursor`, `toggle`, `settings`, `viewer`, `pause`, `resume`) work from Shortcuts, Alfred, Raycast, AutoHotkey and scripts; Settings → Shortcuts shows how.
+- **Command line (macOS).** `lyleclip search`, `get`, `add` and `copy` read and write your history from Terminal and scripts, with `--json` for programs. Install it with one click in Settings → Shortcuts.
 - English and Simplified Chinese interface.
 
 ## Install
@@ -53,6 +54,25 @@ On Windows 11, Smart App Control may block unsigned programs outright, and Windo
 3. Pick an item with the arrow keys or the mouse, then press **Enter** or double-click to paste it.
 
 **Space** previews an item and **Shift+Enter** pastes it as plain text. All shortcuts, including the ones you can change, are listed under Settings → Shortcuts.
+
+## Command line (macOS)
+
+Settings → Shortcuts → *Command Line Tool* → **Install** adds a `lyleclip` command to `~/.local/bin`. It needs no password and changes nothing else. If Terminal can't find it, add that folder to your `PATH`.
+
+```sh
+lyleclip search invoice --type image --since 7d   # newest first
+lyleclip get --latest | pbcopy                    # a clip's content, exactly as saved
+echo "a note" | lyleclip add                      # save text (or: lyleclip add "a note")
+lyleclip copy 42                                  # put a clip on the clipboard
+```
+
+- `--type` takes `text`, `link`, `code`, `color`, `image` or `file`. `--since` takes `30m`, `12h`, `7d` or `2w`. `-n` / `--limit` sets how many clips to list (default 20).
+- `get` prints an image's file path; with `--json` it also gives the text recognized in the image.
+- `add` saves text the way the app does: the same text is never stored twice, it only moves to the top, and your history limits apply.
+- `--json` prints one JSON object. A clip has `id`, `kind` and `date` (ISO 8601, UTC) and, when it has them, `title`, `source` and `imagePath`. `search` prints `{"total": every match, "items": [...]}` with a `preview` of up to 200 characters per clip; `get` gives the full `content` instead (`recognizedText` for images). Fields are never renamed or removed. Errors become JSON on standard error.
+- Exit codes: 0 success, 1 failure, 2 wrong usage or unusable input, 3 not found, 4 history unavailable.
+
+Open LyleClip once first so the history exists; after that the command works whether or not the app is running. It reads the same history as the app, so any program you run it from can read everything you have copied. Use it with tools you trust. `lyleclip --help` lists everything.
 
 ## Privacy
 

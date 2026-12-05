@@ -7,11 +7,12 @@ extension AppContext {
         panelController.dismiss()
         let actions = SettingsActions(
             clearHistory: { [weak self] in self?.model.clearHistory() },
-            revealDataFolder: { NSWorkspace.shared.activateFileViewerSelecting([AppContext.dataDirectory]) },
+            revealDataFolder: { NSWorkspace.shared.activateFileViewerSelecting([DataDirectory.url()]) },
             exportBackup: { [weak self] progress in try await self?.exportBackup(progress: progress) },
             importBackup: { [weak self] progress in try await self?.importBackup(progress: progress) },
             importFromMaccy: { [weak self] progress in try await self?.importHistory(of: .maccy, progress: progress) },
-            importFromPasteNow: { [weak self] progress in try await self?.importHistory(of: .pasteNow, progress: progress) }
+            importFromPasteNow: { [weak self] progress in try await self?.importHistory(of: .pasteNow, progress: progress) },
+            commandLineTool: CLIInstaller.standard
         )
         windows.presentSingleton(id: "settings") {
             SettingsWindow.make(

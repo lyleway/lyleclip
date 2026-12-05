@@ -10,12 +10,14 @@ struct SettingsWindowFixture {
     static let laptopArea = NSRect(x: 0, y: 0, width: 1280, height: 720)
 
     let store = SettingsStore(defaults: makeIsolatedDefaults())
+    let actions: SettingsActions
     let window: NSWindow
     let tabs: SettingsTabsController
 
-    init(area: NSRect) throws {
+    init(area: NSRect, actions: SettingsActions = SettingsActions()) throws {
         _ = NSApplication.shared
-        window = SettingsWindow.make(store: store, actions: SettingsActions(), in: area)
+        self.actions = actions
+        window = SettingsWindow.make(store: store, actions: actions, in: area)
         tabs = try #require(window.contentViewController as? SettingsTabsController)
     }
 
@@ -99,6 +101,17 @@ private extension NSView {
 
         #expect(fixture.window.frame.height > before.height + 10, "新增的说明没有被窗口容纳")
         #expect(abs(fixture.window.frame.maxY - before.maxY) < 0.5, "窗口上沿不该移动")
+    }
+
+    @Test func theShortcutsPageHoldsTheCommandLineToolRowInFull() throws {
+        let plain = try SettingsWindowFixture(area: SettingsWindowFixture.tallArea)
+        let withTool = try SettingsWindowFixture(
+            area: SettingsWindowFixture.tallArea, actions: SettingsActions(commandLineTool: try InstallerFixture.make().installer)
+        )
+        plain.select(.shortcuts)
+        withTool.select(.shortcuts)
+        #expect(withTool.hiddenContentHeight <= 0.5, "快捷键页有 \(withTool.hiddenContentHeight) 点内容被截掉")
+        #expect(withTool.contentHeight > plain.contentHeight + 20, "命令行工具这一项没有给窗口增加高度")
     }
 
     @Test func everyPageHasAToolbarSymbol() {

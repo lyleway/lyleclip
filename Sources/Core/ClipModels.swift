@@ -76,5 +76,7 @@ struct ItemQuery: Equatable {
     var scope: ListScope = .all
     /// 只要这一种类型;nil 为不限。与范围、搜索词叠加,三者同时满足才入选。
     var kind: ClipKind?
+    /// 只要这个时刻(含)之后复制的;nil 为不限。同样与其余条件叠加。
+    var since: Date?
     var limit = ItemQuery.pageSize
 }

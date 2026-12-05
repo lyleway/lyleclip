@@ -73,6 +73,14 @@ struct AppSettings: Codable, Equatable {
 
     init() {}
 
+    /// 设置在 UserDefaults 里的键:整个结构体编码成一个值。
+    static let storageKey = "lyleclip.settings.v1"
+
+    /// 从持久化的数据还原;没有或读不出来就是默认设置。
+    init(storedData: Data?) {
+        self = storedData.flatMap { try? JSONDecoder().decode(AppSettings.self, from: $0) } ?? AppSettings()
+    }
+
     /// 逐字段容错:合成的 Codable 遇到缺失字段会整体失败,升级后新增的字段会让用户的全部设置被重置。
     init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
@@ -109,15 +117,14 @@ final class SettingsStore {
     }
 
     @ObservationIgnored private let defaults: UserDefaults
-    @ObservationIgnored private let key = "lyleclip.settings.v1"
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
-        settings = defaults.data(forKey: key).flatMap { try? JSONDecoder().decode(AppSettings.self, from: $0) } ?? AppSettings()
+        settings = AppSettings(storedData: defaults.data(forKey: AppSettings.storageKey))
     }
 
     private func persist() {
-        defaults.set(try? JSONEncoder().encode(settings), forKey: key)
+        defaults.set(try? JSONEncoder().encode(settings), forKey: AppSettings.storageKey)
     }
 
     /// AppleLanguages 是系统在下次启动时选择界面语言的依据;`.system` 时删除覆盖,回到系统语言。

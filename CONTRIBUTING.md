@@ -39,7 +39,8 @@ dotnet test --solution LyleClip.slnx --max-parallel-test-modules 1   # all tests
 | `scripts/build.sh` | Debug build of `build/LyleClip.app` (`CONFIG=release` for an optimized one, `ARCHS="arm64 x86_64"` for a universal one) |
 | `scripts/test.sh` | Compiles the sources together with the tests and runs them with Swift Testing. Pass `--filter <name>` to run a subset; UI snapshots are written to `build/snapshots`. `ARCH=x86_64` tests the Intel build under Rosetta |
 | `scripts/package.sh` | Zips `build/LyleClip.app` into `build/LyleClip-<version>.zip` and checks the unzipped copy the way a download gets opened |
-| `scripts/smoke.sh` | Launches each architecture of `build/LyleClip.app` once with a throwaway data directory and checks that it starts and stays up |
+| `scripts/smoke.sh` | Launches each architecture of `build/LyleClip.app` once with a throwaway data directory, checks that it starts and stays up, and runs `scripts/smoke-cli.sh` against it |
+| `scripts/smoke-cli.sh` | Runs one architecture of the app as `lyleclip` (a symlink) against a data directory: adds, reads, searches and checks the exit codes. The app may be running at the same time |
 | `scripts/make-icon.sh` | Regenerates `Resources/AppIcon.icns` |
 
 | Directory | Contents |

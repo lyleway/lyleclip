@@ -33,3 +33,8 @@ jobs:
 
       - name: Test
         run: scripts/test.sh
+
+      # 测试跑的是 -Onone 的构建,不经过应用的入口;这一步启动真正要发布的 -O 二进制,
+      # 并用命令行入口(lyleclip 符号链接)读写同一个库
+      - name: Smoke test
+        run: scripts/smoke.sh

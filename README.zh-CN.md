@@ -24,6 +24,7 @@ macOS 与 Windows 原生剪贴板管理器。复制过的内容都保存在你�
 - **隐私规则。** 默认不记录密码管理器和被应用标记为私密的内容。可以自行添加要忽略的应用或文本模式。
 - **备份与导入。** 把历史、列表和图片导出为一个文件,在另一台电脑(Mac 或 Windows)上导入。macOS 版还可以从 PasteNow 或 Maccy 导入,不会改动原始数据。
 - **自动化。** 七个命令(`show`、`show-cursor`、`toggle`、`settings`、`viewer`、`pause`、`resume`)可从快捷指令、Alfred、Raycast、AutoHotkey 和脚本调用;写法见「设置 → 快捷键」。
+- **命令行(macOS)。** `lyleclip search`、`get`、`add`、`copy` 可以在终端和脚本里读写历史,加 `--json` 方便程序读取。在「设置 → 快捷键」里一键安装。
 - 界面支持英文与简体中文。
 
 ## 安装
@@ -53,6 +54,25 @@ macOS 与 Windows 原生剪贴板管理器。复制过的内容都保存在你�
 3. 用方向键或鼠标选中条目,按 **Enter** 或双击粘贴。
 
 **空格**预览条目,**Shift+Enter** 以纯文本粘贴。所有快捷键(包括可以修改的)都列在「设置 → 快捷键」里。
+
+## 命令行(macOS)
+
+在「设置 → 快捷键」里找到「命令行工具」,点「安装」,就会在 `~/.local/bin` 里放一个 `lyleclip` 命令。安装不需要密码,也不会改动别的东西。如果终端找不到它,请把这个文件夹加入 `PATH`。
+
+```sh
+lyleclip search invoice --type image --since 7d   # 最新的在前
+lyleclip get --latest | pbcopy                    # 条目内容,与保存时完全一致
+echo "a note" | lyleclip add                      # 保存文本(也可以 lyleclip add "a note")
+lyleclip copy 42                                  # 把条目放进剪贴板
+```
+
+- `--type` 可选 `text`、`link`、`code`、`color`、`image`、`file`。`--since` 写成 `30m`、`12h`、`7d` 或 `2w`。`-n` / `--limit` 设置列出多少条(默认 20)。
+- `get` 对图片给出图片文件的路径;加 `--json` 还会给出图里识别出的文字。
+- `add` 的保存方式与应用一致:相同文本不会存两份,只会提到最前,并遵守你设置的历史上限。
+- `--json` 输出一个 JSON 对象。每条有 `id`、`kind` 和 `date`(ISO 8601,UTC),有的话还有 `title`、`source`、`imagePath`。`search` 输出 `{"total": 符合条件的总数, "items": [...]}`,每条带最多 200 字的 `preview`;`get` 改为给出完整的 `content`(图片则是 `recognizedText`)。字段只会增加,不会改名或删除。出错时以 JSON 写到标准错误。
+- 退出码:0 成功,1 失败,2 用法错误或输入无法使用,3 找不到,4 历史无法读取。
+
+先打开一次 LyleClip,让历史建立起来;之后不论应用是否在运行,命令都能用。它读的就是应用里的同一份历史,所以在哪个程序里运行它,那个程序就能读到你复制过的所有内容,请只配合你信任的工具使用。`lyleclip --help` 会列出全部用法。
 
 ## 隐私
 

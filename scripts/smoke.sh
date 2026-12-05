@@ -1,6 +1,7 @@
 #!/bin/zsh
 # 用法: scripts/smoke.sh [LyleClip.app 的路径,默认 build/LyleClip.app]
-# 把应用里的每个架构切片各启动一次(数据目录是临时的),确认进程没有启动就崩溃,并且建好了数据库。
+# 把应用里的每个架构切片各启动一次(数据目录是临时的),确认进程没有启动就崩溃,并且建好了数据库;
+# 应用还在运行时,用同一个切片的命令行入口读写这个库(scripts/smoke-cli.sh)。
 # 发布版是 -O 构建,单元测试是 -Onone;只有这一步真正运行了要发布的二进制。
 set -euo pipefail
 ROOT="${0:A:h:h}"
@@ -31,6 +32,8 @@ for arch in $(lipo -archs "$EXECUTABLE"); do
     cat "$WORK_DIR/$arch.log" >&2
     exit 1
   fi
+
+  "$ROOT/scripts/smoke-cli.sh" "$EXECUTABLE" "$arch" "$WORK_DIR/$arch"
 
   kill "$pid"
   wait "$pid" 2>/dev/null || true

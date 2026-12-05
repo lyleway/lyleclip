@@ -16,8 +16,13 @@ enum SQLValue: Equatable {
 struct SQLiteError: Error, CustomStringConvertible {
     let message: String
     let sql: String
+    /// SQLite 的结果码。
+    let code: Int32
 
     var description: String { "SQLite: \(message) [\(sql)]" }
+
+    /// 另一个连接正占着写锁,等满了超时也没等到。
+    var isBusy: Bool { code == SQLITE_BUSY }
 }
 
 /// 结果集中的一行,按列下标读取。仅在 query 的 map 闭包内有效。
@@ -40,13 +45,17 @@ struct SQLRow {
 
 /// 单连接 SQLite 封装。不做内部加锁:调用方(ClipStore)保证在同一线程串行使用。
 final class SQLiteDatabase {
+    /// 应用与命令行可能同时写同一个库:后到的一方最多等这么久,而不是立刻报"数据库被锁住"。
+    /// 写入都是毫秒级的事务,实际等待远小于这个上限。
+    private static let busyTimeoutMilliseconds: Int32 = 3_000
+
     private var handle: OpaquePointer?
 
-    /// path 传 ":memory:" 得到内存数据库(测试用)。
-    init(path: String) throws {
-        guard sqlite3_open_v2(path, &handle, SQLITE_OPEN_READWRITE | SQLITE_OPEN_CREATE, nil) == SQLITE_OK else {
-            throw SQLiteError(message: String(cString: sqlite3_errmsg(handle)), sql: "open \(path)")
-        }
+    /// path 传 ":memory:" 得到内存数据库(测试用)。`createIfMissing` 为 false 时文件不存在就失败,而不是新建一个空库。
+    init(path: String, createIfMissing: Bool = true) throws {
+        let flags = SQLITE_OPEN_READWRITE | (createIfMissing ? SQLITE_OPEN_CREATE : 0)
+        guard sqlite3_open_v2(path, &handle, flags, nil) == SQLITE_OK else { throw lastError("open \(path)") }
+        sqlite3_busy_timeout(handle, Self.busyTimeoutMilliseconds)
     }
 
     deinit { sqlite3_close_v2(handle) }
@@ -88,9 +97,7 @@ final class SQLiteDatabase {
 
     private func withStatement<T>(_ sql: String, _ params: [SQLValue], _ body: (OpaquePointer) throws -> T) throws -> T {
         var statement: OpaquePointer?
-        guard sqlite3_prepare_v2(handle, sql, -1, &statement, nil) == SQLITE_OK, let statement else {
-            throw SQLiteError(message: String(cString: sqlite3_errmsg(handle)), sql: sql)
-        }
+        guard sqlite3_prepare_v2(handle, sql, -1, &statement, nil) == SQLITE_OK, let statement else { throw lastError(sql) }
         defer { sqlite3_finalize(statement) }
         for (index, value) in params.enumerated() { try bind(value, at: Int32(index + 1), in: statement, sql: sql) }
         return try body(statement)
@@ -101,7 +108,7 @@ final class SQLiteDatabase {
         switch sqlite3_step(statement) {
         case SQLITE_ROW: return true
         case SQLITE_DONE: return false
-        default: throw SQLiteError(message: String(cString: sqlite3_errmsg(handle)), sql: sql)
+        default: throw lastError(sql)
         }
     }
 
@@ -117,8 +124,10 @@ final class SQLiteDatabase {
             code = data.withUnsafeBytes { sqlite3_bind_blob(statement, index, $0.baseAddress, Int32(data.count), transient) }
         case .null: code = sqlite3_bind_null(statement, index)
         }
-        guard code == SQLITE_OK else {
-            throw SQLiteError(message: String(cString: sqlite3_errmsg(handle)), sql: sql)
-        }
+        guard code == SQLITE_OK else { throw lastError(sql) }
+    }
+
+    private func lastError(_ sql: String) -> SQLiteError {
+        SQLiteError(message: String(cString: sqlite3_errmsg(handle)), sql: sql, code: sqlite3_errcode(handle))
     }
 }

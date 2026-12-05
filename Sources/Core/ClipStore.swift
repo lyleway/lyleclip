@@ -15,20 +15,33 @@ final class ClipStore {
     private var batchDepth = 0
     private var hasPendingChange = false
 
-    init(databasePath: String, imagesDirectory: URL) throws {
-        db = try SQLiteDatabase(path: databasePath)
-        self.imagesDirectory = imagesDirectory
-        try migrate()
-        // 回收区只服务于当次运行内的"撤销删除",不跨启动保留已删除的内容
-        try emptyTrash()
+    /// 打开库的身份。`owner` 是应用自己:启动时负责迁移结构、清理回收区。
+    /// `guest` 是与运行中的应用共用同一个库的其他进程(命令行):只读写数据,这两件事不归它做,
+    /// 否则它会抹掉应用里还能撤销的删除,或在应用没有察觉时改动结构。
+    enum Access {
+        case owner, guest
     }
 
-    /// 生产入口:数据库与图片放在同一目录。
-    static func open(directory: URL) throws -> ClipStore {
-        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+    init(databasePath: String, imagesDirectory: URL, access: Access = .owner) throws {
+        db = try SQLiteDatabase(path: databasePath, createIfMissing: access == .owner)
+        self.imagesDirectory = imagesDirectory
+        switch access {
+        case .owner:
+            try migrate()
+            // 回收区只服务于当次运行内的"撤销删除",不跨启动保留已删除的内容
+            try emptyTrash()
+        case .guest:
+            try verifySchemaVersion()
+        }
+    }
+
+    /// 生产入口:数据库与图片放在同一目录。访客不创建目录,库不存在就打开失败。
+    static func open(directory: URL, access: Access = .owner) throws -> ClipStore {
+        if access == .owner { try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true) }
         return try ClipStore(
             databasePath: directory.appendingPathComponent("clips.sqlite").path,
-            imagesDirectory: directory.appendingPathComponent("Images", isDirectory: true)
+            imagesDirectory: directory.appendingPathComponent("Images", isDirectory: true),
+            access: access
         )
     }
 
@@ -260,7 +273,7 @@ final class ClipStore {
         var whereClause: String { conditions.isEmpty ? "" : " WHERE " + conditions.joined(separator: " AND ") }
     }
 
-    /// 参数顺序必须与 SQL 文本中 `?` 出现的顺序一致:JOIN 在最前,其后依次是范围条件、类型条件,最后是搜索词。
+    /// 参数顺序必须与 SQL 文本中 `?` 出现的顺序一致:JOIN 在最前,其后依次是范围条件、类型条件、时间条件,最后是搜索词。
     private static func queryParts(for query: ItemQuery, now: Date) -> QueryParts {
         var parts = QueryParts()
         if case .list(let list) = query.scope {
@@ -278,6 +291,10 @@ final class ClipStore {
         if let kind = query.kind {
             parts.conditions.append("c.kind = ?")
             parts.params.append(.text(kind.rawValue))
+        }
+        if let since = query.since {
+            parts.conditions.append("c.date >= ?")
+            parts.params.append(.double(since.timeIntervalSince1970))
         }
         for term in query.search.lowercased().split(whereSeparator: \.isWhitespace) {
             parts.conditions.append("instr(c.search_text, ?) > 0")

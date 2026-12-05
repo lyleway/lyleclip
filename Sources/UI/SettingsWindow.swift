@@ -29,7 +29,7 @@ enum SettingsPane: CaseIterable {
     func content(store: SettingsStore, actions: SettingsActions) -> some View {
         switch self {
         case .general: GeneralSettingsTab(store: store)
-        case .shortcuts: ShortcutsSettingsTab(store: store)
+        case .shortcuts: ShortcutsSettingsTab(store: store, commandLineTool: actions.commandLineTool)
         case .exclusions: ExclusionSettingsTab(store: store)
         case .storage: StorageSettingsTab(store: store, actions: actions)
         case .about: AboutSettingsTab()

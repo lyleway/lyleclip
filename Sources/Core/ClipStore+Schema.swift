@@ -122,4 +122,18 @@ extension ClipStore {
             removeUnreferencedImageFiles(orphanedImages)
         }
     }
+
+    /// 访客进程拒绝一切与自己认知不一致的库。比自己旧:应用还没有升级它,迁移要由应用做,
+    /// 访客在应用不知情时改结构会让正在运行的旧版应用读写失败。比自己新:列的含义已经变了,按旧认知读写会写坏数据。
+    func verifySchemaVersion() throws {
+        try db.execute("PRAGMA foreign_keys = ON")
+        let found = Int(try db.scalarInt("PRAGMA user_version"))
+        guard found == Self.schemaVersion else {
+            throw SchemaMismatch(isNewerThanThisVersion: found > Self.schemaVersion)
+        }
+    }
+
+    struct SchemaMismatch: Error, Equatable {
+        let isNewerThanThisVersion: Bool
+    }
 }

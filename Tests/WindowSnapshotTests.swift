@@ -31,11 +31,13 @@ import Testing
 
     /// 每页按窗口里实际给它的高度渲染,图上能看到整页内容。
     @Test func rendersEverySettingsTab() throws {
-        let fixture = try SettingsWindowFixture(area: SettingsWindowFixture.tallArea)
+        let fixture = try SettingsWindowFixture(
+            area: SettingsWindowFixture.tallArea, actions: SettingsActions(commandLineTool: try InstallerFixture.make().installer)
+        )
         for pane in SettingsPane.allCases {
             fixture.select(pane)
             let size = CGSize(width: SettingsTabsController.contentWidth, height: fixture.tabs.selectedPageSize.height.rounded(.up))
-            let content = pane.content(store: fixture.store, actions: SettingsActions())
+            let content = pane.content(store: fixture.store, actions: fixture.actions)
             let rep = try Snapshot.render(content, size: size, name: "settings-\(pane)")
             #expect(inkRatio(rep) > 0.004, "\(pane.title) 标签页渲染为空白")
         }
