@@ -103,14 +103,12 @@ extension ImageTextRecognizerTests {
         #expect(!ImageTextRecognizer.tileRects(width: limit + 1, height: 100).isEmpty)
 
         let atLimit = try TextImage.write(makePNGData(width: limit, height: 8))
-        let overLimit = try TextImage.write(makePNGData(width: limit + 1, height: 8))
         let notAnImage = try TextImage.write(Data("not an image".utf8))
-        defer { [atLimit, overLimit, notAnImage].forEach { try? FileManager.default.removeItem(at: $0) } }
+        defer { [atLimit, notAnImage].forEach { try? FileManager.default.removeItem(at: $0) } }
 
-        #expect(!ImageTextRecognizer.readsInTiles(at: atLimit))
-        #expect(ImageTextRecognizer.readsInTiles(at: overLimit))
-        #expect(!ImageTextRecognizer.readsInTiles(at: notAnImage))
-        #expect(!ImageTextRecognizer.readsInTiles(at: notAnImage.appendingPathExtension("missing")))
+        #expect(ImageTextRecognizer.tiledLines(at: atLimit).isEmpty)
+        #expect(ImageTextRecognizer.tiledLines(at: notAnImage).isEmpty)
+        #expect(ImageTextRecognizer.tiledLines(at: notAnImage.appendingPathExtension("missing")).isEmpty)
     }
 
     @Test func smallImagesGetNoTileReading() throws {
@@ -144,5 +142,75 @@ extension ImageTextRecognizerTests {
         defer { try? FileManager.default.removeItem(at: url) }
 
         expectMostMarkers(in: [try #require(ImageTextRecognizer.recognizeText(at: url))], of: Self.markers.count)
+    }
+}
+
+/// 二维码与条码:截图里的码和图中文字一样可以被搜到、被复制。
+extension ImageTextRecognizerTests {
+    private func recognized(_ png: Data) throws -> String {
+        let url = try TextImage.write(png)
+        defer { try? FileManager.default.removeItem(at: url) }
+        return try #require(ImageTextRecognizer.recognizeText(at: url))
+    }
+
+    @Test(arguments: [
+        (CodeImage.Symbology.qr, "https://example.com/ticket/42?lang=zh"),
+        (.qr, "WIFI:T:WPA;S:Home Network;P:correct horse;;"),
+        (.qr, "https://示例.中国/支付"),
+        (.code128, "LYLE-2024-0042"),
+    ])
+    func readsTheContentOfACode(symbology: CodeImage.Symbology, payload: String) throws {
+        #expect(try recognized(CodeImage.render(payload, symbology)).contains(payload))
+    }
+
+    @Test func aMultiLineCodeKeepsItsLines() throws {
+        let payload = "BEGIN:VCARD\nFN:Lyle Way\nTEL:+15551234567\nEND:VCARD"
+        #expect(try recognized(CodeImage.render(payload, scale: 6)).contains(payload))
+    }
+
+    @Test func textAndACodeInTheSameImageAreBothRead() throws {
+        let payload = "https://example.com/pay/9"
+        let page = TextImage.draw(width: 900, height: 360) {
+            TextImage.drawLine("Scan to pay", at: CGPoint(x: 40, y: 150), fontSize: 56)
+            CodeImage.draw(payload, at: CGPoint(x: 560, y: 60), scale: 8)
+        }
+        let text = try recognized(page)
+        #expect(text.localizedCaseInsensitiveContains("scan to pay"))
+        #expect(text.contains(payload))
+    }
+
+    @Test func everyCodeInAnImageIsRead() throws {
+        let page = TextImage.draw(width: 1_100, height: 340) {
+            CodeImage.draw("https://example.com/a", at: CGPoint(x: 50, y: 60), scale: 8)
+            CodeImage.draw("TICKET-7788", .code128, at: CGPoint(x: 450, y: 120), scale: 3)
+        }
+        let text = try recognized(page)
+        #expect(text.contains("https://example.com/a"))
+        #expect(text.contains("TICKET-7788"))
+    }
+
+    /// 5120×2880 的页面缩小后,七十来像素的二维码只剩十几个像素宽,整图读不出来;切块之后每块里码还是原来的大小。
+    @Test func aSmallCodeOnAHugePageIsStillRead() throws {
+        let payload = "https://example.com/tiny"
+        let page = TextImage.draw(width: 5_120, height: 2_880) {
+            CodeImage.draw(payload, at: CGPoint(x: 3_300, y: 1_400), scale: 3)
+        }
+        let url = try TextImage.write(page)
+        defer { try? FileManager.default.removeItem(at: url) }
+
+        #expect(ImageTextRecognizer.tiledLines(at: url).contains(payload))
+        #expect(try #require(ImageTextRecognizer.recognizeText(at: url)).contains(payload))
+    }
+
+    @Test func aCodeStraddlingATileEdgeIsStillRead() throws {
+        let payload = "https://example.com/edge"
+        let edge = try #require(ImageTextRecognizer.tileRects(width: 3_400, height: 600).first).maxX
+        let page = TextImage.draw(width: 3_400, height: 600) {
+            CodeImage.draw(payload, at: CGPoint(x: edge - 40, y: 200), scale: 3)
+        }
+        let url = try TextImage.write(page)
+        defer { try? FileManager.default.removeItem(at: url) }
+
+        #expect(ImageTextRecognizer.tiledLines(at: url).contains(payload), "被块边切开的码在相邻块的重叠区里完整出现")
     }
 }

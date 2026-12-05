@@ -1,7 +1,7 @@
 import AppKit
 import UniformTypeIdentifiers
 
-/// 卡片右键菜单里按内容类型出现的动作:打开链接、在访达中显示、另存为文件。
+/// 卡片右键菜单里按内容出现的动作:打开链接、在访达中显示、另存为文件、复制图片里的文字、打开图片里的网址。
 extension AppContext {
     func perform(_ action: ClipItemAction, on item: ClipItem) {
         panelController.dismiss()
@@ -9,7 +9,15 @@ extension AppContext {
         case .openLink: openLink(item)
         case .showInFinder: revealInFinder(item)
         case .saveToFile: saveToFile(item)
+        case .copyImageText: copyImageText(of: item)
+        case .openImageLink(let url): NSWorkspace.shared.open(url)
         }
+    }
+
+    /// 与粘贴历史一样带上内部标记,复制出来的文字不会被当成新的剪贴板记录再存一遍。
+    private func copyImageText(of item: ClipItem) {
+        guard let text = try? store.recognizedText(of: item.id), !text.isEmpty else { return }
+        PasteboardWriter(store: store).write(text: text)
     }
 
     private func openLink(_ item: ClipItem) {

@@ -17,17 +17,17 @@ extension ClipStore {
         }
     }
 
-    /// 让已识别的图片里 `shouldRecognizeAgain` 判定要重来的重新排队,返回重新排队的张数。
+    /// 让所有已识别的图片重新排队,返回重新排队的张数。
     /// 旧的识别文字留在搜索列里,新结果写入时才替换:重新识别完成之前,按旧文字仍然搜得到。
     @discardableResult
-    func requeueRecognition(where shouldRecognizeAgain: (URL) -> Bool) throws -> Int {
-        let ids = try db.query(
-            "SELECT id, image_file FROM clips WHERE kind = 'image' AND ocr_text IS NOT NULL AND image_file IS NOT NULL"
-        ) { row in
-            (id: row.int(0), url: imagesDirectory.appendingPathComponent(row.text(1) ?? ""))
-        }.filter { shouldRecognizeAgain($0.url) }.map(\.id)
-        for id in ids { try db.execute("UPDATE clips SET ocr_text = NULL WHERE id = ?", [.int(id)]) }
-        return ids.count
+    func requeueRecognizedImages() throws -> Int {
+        try db.execute("UPDATE clips SET ocr_text = NULL WHERE kind = 'image' AND ocr_text IS NOT NULL AND image_file IS NOT NULL")
+        return db.changes
+    }
+
+    /// 图片识别出的文字(含二维码、条码的内容)。还没识别过或不是图片返回 nil,识别过但什么也没有是空串。
+    func recognizedText(of id: Int64) throws -> String? {
+        try db.query("SELECT ocr_text FROM clips WHERE id = ? AND kind = 'image'", [.int(id)]) { $0.text(0) }.first ?? nil
     }
 
     /// 记录识别结果;空串表示这张图识别过但没有文字,以免反复识别。条目已被删除时什么也不做。

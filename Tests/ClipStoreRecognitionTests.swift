@@ -64,24 +64,19 @@ import Testing
         #expect(try store.count(matching: ItemQuery()) == 0)
     }
 
-    @Test func requeueingMakesOnlyTheChosenRecognizedImagesPendingAgain() throws {
+    @Test func requeueingMakesEveryRecognizedImagePendingAgain() throws {
         let store = try makeStore()
         let first = try store.save(makeImageDraft("first", date: base))
         let second = try store.save(makeImageDraft("second", date: base + 10))
+        let landscape = try store.save(makeImageDraft("landscape", date: base + 5))
         let unrecognized = try store.save(makeImageDraft("unrecognized", date: base + 20))
-        let urls = Dictionary(uniqueKeysWithValues: try store.imagesAwaitingRecognition(limit: 10).map { ($0.id, $0.url) })
+        _ = try store.save(makeDraft("text clips are never recognized"))
         try store.setRecognizedText("alpha", for: first)
         try store.setRecognizedText("beta", for: second)
+        try store.setRecognizedText("", for: landscape)
 
-        var asked: Set<URL> = []
-        let count = try store.requeueRecognition { url in
-            asked.insert(url)
-            return url == urls[first]
-        }
-
-        #expect(count == 1)
-        #expect(asked == Set([first, second].compactMap { urls[$0] }), "只问已经识别过的图片")
-        #expect(try store.imagesAwaitingRecognition(limit: 10).map(\.id) == [unrecognized, first])
+        #expect(try store.requeueRecognizedImages() == 3, "识别过的都重来,包括识别出空的;没识别过的与文本条目不算")
+        #expect(try store.imagesAwaitingRecognition(limit: 10).map(\.id) == [unrecognized, second, landscape, first])
         #expect(try search(store, "beta") == [second])
     }
 
@@ -90,7 +85,7 @@ import Testing
         let id = try store.save(makeImageDraft("page"))
         try store.setRecognizedText("old words", for: id)
 
-        try store.requeueRecognition { _ in true }
+        try store.requeueRecognizedImages()
         #expect(try search(store, "old") == [id])
 
         try store.setRecognizedText("fresh words", for: id)
@@ -99,13 +94,28 @@ import Testing
         #expect(try store.imagesAwaitingRecognition(limit: 10).isEmpty)
     }
 
-    @Test func requeueingWhenNothingIsChosenChangesNothing() throws {
+    @Test func requeueingWhenNoImageWasRecognizedChangesNothing() throws {
         let store = try makeStore()
-        let id = try store.save(makeImageDraft("done"))
-        try store.setRecognizedText("", for: id)
+        let pending = try store.save(makeImageDraft("pending"))
+        _ = try store.save(makeDraft("a note"))
 
-        #expect(try store.requeueRecognition { _ in false } == 0)
-        #expect(try store.imagesAwaitingRecognition(limit: 10).isEmpty)
+        #expect(try store.requeueRecognizedImages() == 0)
+        #expect(try store.imagesAwaitingRecognition(limit: 10).map(\.id) == [pending])
+    }
+
+    @Test func recognizedTextIsReadBackAsStored() throws {
+        let store = try makeStore()
+        let image = try store.save(makeImageDraft("ticket"))
+        let note = try store.save(makeDraft("a note"))
+        #expect(try store.recognizedText(of: image) == nil, "还没识别")
+
+        try store.setRecognizedText("https://example.com/Pay\nTicket 42", for: image)
+        #expect(try store.recognizedText(of: image) == "https://example.com/Pay\nTicket 42", "原样返回,不改大小写与换行")
+
+        try store.setRecognizedText("", for: image)
+        #expect(try store.recognizedText(of: image) == "", "识别过但什么也没有")
+        #expect(try store.recognizedText(of: note) == nil, "只有图片有识别出的文字")
+        #expect(try store.recognizedText(of: 9_999) == nil)
     }
 
     @Test func recognizedTextSurvivesTrashAndRestore() throws {

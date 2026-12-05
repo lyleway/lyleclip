@@ -8,12 +8,15 @@ import UniformTypeIdentifiers
 enum TextImage {
     /// 白底黑字的单行文字图(PNG),Vision 在任何机器上都能稳定识别。
     static func render(_ text: String, width: Int = 640, fontSize: CGFloat = 64) -> Data {
-        draw(width: width, height: 160) {
-            (text as NSString).draw(
-                at: NSPoint(x: 24, y: 48),
-                withAttributes: [.font: NSFont.systemFont(ofSize: fontSize, weight: .regular), .foregroundColor: NSColor.black]
-            )
-        }
+        draw(width: width, height: 160) { drawLine(text, at: NSPoint(x: 24, y: 48), fontSize: fontSize) }
+    }
+
+    /// 在当前绘图环境里写一行黑色文字。
+    static func drawLine(_ text: String, at point: NSPoint, fontSize: CGFloat) {
+        (text as NSString).draw(
+            at: point,
+            withAttributes: [.font: NSFont.systemFont(ofSize: fontSize, weight: .regular), .foregroundColor: NSColor.black]
+        )
     }
 
     /// 白底黑字的整页文字(PNG):每行等宽小字,从上到下相隔 `lineHeight` 像素。
@@ -49,7 +52,8 @@ enum TextImage {
         return url
     }
 
-    private static func draw(width: Int, height: Int, _ content: () -> Void) -> Data {
+    /// 白底画布(PNG);`content` 在画布的绘图环境里执行,原点在左下角。
+    static func draw(width: Int, height: Int, _ content: () -> Void) -> Data {
         let rep = NSBitmapImageRep(
             bitmapDataPlanes: nil, pixelsWide: width, pixelsHigh: height, bitsPerSample: 8, samplesPerPixel: 4,
             hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0

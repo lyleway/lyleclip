@@ -113,6 +113,18 @@ import Testing
         #expect(pasteboard.types?.contains(PasteboardReader.internalMarker) == true)
     }
 
+    @Test func writerPutsFreeTextOnThePasteboardAsPlainTextWithTheInternalMarker() throws {
+        let pasteboard = makePasteboard()
+        defer { pasteboard.releaseGlobally() }
+        pasteboard.setString("what was there before", forType: .string)
+
+        PasteboardWriter(pasteboard: pasteboard, store: try makeStore()).write(text: "https://example.com\nsecond line")
+
+        #expect(pasteboard.string(forType: .string) == "https://example.com\nsecond line")
+        #expect(pasteboard.types?.contains(PasteboardReader.internalMarker) == true, "采集端据此跳过,复制出来的文字不会再存成一条记录")
+        #expect(readSnapshot(pasteboard) == nil)
+    }
+
     @Test func writerRestoresImages() throws {
         let store = try makeStore()
         let pasteboard = makePasteboard()

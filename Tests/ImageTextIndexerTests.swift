@@ -96,27 +96,38 @@ private actor Gate {
         #expect(log.recorded.count == 3)
     }
 
-    @Test func recognizedLargeImagesAreQueuedAgainOnlyOnce() async throws {
+    @Test func recognizedImagesAreQueuedAgainOnlyOncePerRecognitionRevision() async throws {
         let store = try makeStore()
-        let large = try store.save(makeImageDraft(
-            "large", date: base + 1, imageData: makePNGData(width: ImageTextRecognizer.tiledReadingThreshold + 1, height: 8)
-        ))
-        let small = try store.save(makeImageDraft("small", date: base, imageData: makePNGData(width: 64, height: 8)))
-        try store.setRecognizedText("", for: large)
-        try store.setRecognizedText("old words", for: small)
+        let blank = try store.save(makeImageDraft("blank", date: base + 1))
+        let page = try store.save(makeImageDraft("page", date: base))
+        try store.setRecognizedText("", for: blank)
+        try store.setRecognizedText("old words", for: page)
         let defaults = makeIsolatedDefaults()
-        let indexer = ImageTextIndexer(store: store) { _ in "complete text" }
+        let indexer = ImageTextIndexer(store: store) { _ in "complete text with a code payload" }
 
-        indexer.requeueLargeImagesOnce(defaults: defaults)
-        #expect(try store.imagesAwaitingRecognition(limit: 10).map(\.id) == [large], "只有会切块阅读的大图重新排队")
+        indexer.requeueOutdatedImages(defaults: defaults)
+        #expect(try store.imagesAwaitingRecognition(limit: 10).map(\.id) == [blank, page], "升级后已识别的图片全部重新排队")
 
         indexer.start()
         await indexer.waitUntilIdle()
-        #expect(try store.count(matching: ItemQuery(search: "complete")) == 1)
+        #expect(try store.count(matching: ItemQuery(search: "payload")) == 2)
 
-        try store.setRecognizedText("", for: large)
-        indexer.requeueLargeImagesOnce(defaults: defaults)
-        #expect(try pendingCount(store) == 0, "只做一次:之后识别过的大图不再重复排队")
+        try store.setRecognizedText("", for: blank)
+        indexer.requeueOutdatedImages(defaults: defaults)
+        #expect(try pendingCount(store) == 0, "只做一次:同一个版本下识别过的图片不再重复排队")
+    }
+
+    @Test func aFreshInstallRecordsTheRevisionSoLaterImagesAreNotRequeued() throws {
+        let store = try makeStore()
+        let defaults = makeIsolatedDefaults()
+        let indexer = ImageTextIndexer(store: store) { _ in nil }
+
+        indexer.requeueOutdatedImages(defaults: defaults)
+        let image = try store.save(makeImageDraft("later"))
+        try store.setRecognizedText("recognized by the current revision", for: image)
+        indexer.requeueOutdatedImages(defaults: defaults)
+
+        #expect(try pendingCount(store) == 0)
     }
 
     @Test func imagesCopiedWhileTheQueueIsRunningAreProcessedByTheSameRun() async throws {

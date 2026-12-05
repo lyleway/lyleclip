@@ -196,6 +196,12 @@ final class PanelViewModel {
         return PreviewPayload(item: item, text: text, imageURL: store.imageURL(for: item))
     }
 
+    /// 图片识别出的文字,右键菜单据此决定出现哪些动作;没有识别出文字(或还没识别完)为 nil。
+    func recognizedText(of item: ClipItem) -> String? {
+        guard item.kind == .image, let text = try? store.recognizedText(of: item.id), !text.isEmpty else { return nil }
+        return text
+    }
+
     /// Esc 逐层退出:预览 → 多选 → 搜索 → 离开面板(固定的面板只交还键盘焦点,不收起)。
     func handleEscape() {
         if isPreviewing {

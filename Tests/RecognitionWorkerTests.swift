@@ -30,6 +30,18 @@ import Testing
         await worker.shutdown()
     }
 
+    @Test func codePayloadsSurviveTheChildProcessProtocolIntact() async throws {
+        let payload = "BEGIN:VCARD\nFN:Lyle \"Way\"\nNOTE:C:\\temp 你好\nEND:VCARD"
+        let url = try TextImage.write(CodeImage.render(payload, scale: 6))
+        defer { try? FileManager.default.removeItem(at: url) }
+        let worker = makeWorker()
+
+        let text = try #require(await worker.recognize(url))
+
+        #expect(text.contains(payload), "换行、引号、反斜杠与汉字穿过父子进程的 JSON 传输后原样不变")
+        await worker.shutdown()
+    }
+
     @Test func oneChildServesConsecutiveRequestsAndIsGoneAfterShutdown() async throws {
         let url = try imageFile("Invoice 2024")
         defer { try? FileManager.default.removeItem(at: url) }

@@ -35,12 +35,21 @@ struct PasteboardWriter {
 
         var objects = others
         if !texts.isEmpty { objects.insert(textEntry(texts, mode: mode, rich: rich), at: 0) }
+        commit(objects)
+    }
+
+    /// 写入一段不属于任何历史条目的文字,比如图片里识别出的文字。
+    func write(text: String) {
+        commit([textEntry([text], mode: .original, rich: nil)])
+    }
+
+    // MARK: - Private
+
+    private func commit(_ objects: [NSPasteboardWriting]) {
         pasteboard.clearContents()
         pasteboard.writeObjects(objects)
         pasteboard.setData(Data(), forType: PasteboardReader.internalMarker)
     }
-
-    // MARK: - Private
 
     private func textEntry(_ texts: [String], mode: PasteMode, rich: RichPasteboardData?) -> NSPasteboardItem {
         let entry = NSPasteboardItem()

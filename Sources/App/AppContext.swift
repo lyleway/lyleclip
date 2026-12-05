@@ -67,7 +67,7 @@ final class AppContext {
         menuBarIconObservation.start()
         monitor.start()
         // 补齐升级前已经入库的图片
-        imageIndexer.requeueLargeImagesOnce()
+        imageIndexer.requeueOutdatedImages()
         imageIndexer.start()
     }
 

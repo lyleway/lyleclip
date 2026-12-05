@@ -2,8 +2,12 @@ import Foundation
 import ImageIO
 import Vision
 
-/// 用系统 Vision 识别图片里的文字。识别在本机离线完成,图片不会离开这台 Mac。
+/// 用系统 Vision 识别图片里的文字、二维码与条码。识别在本机离线完成,图片不会离开这台 Mac。
 enum ImageTextRecognizer {
+    /// 识别结果的版本:识别每变得更完整一次(比如多读一类内容)就加一。
+    /// 升级前已识别的图片按它重新识别一遍(见 `ImageTextIndexer.requeueOutdatedImages`)。
+    static let revision = 1
+
     /// 语言的先后就是优先级:英文排在中文前面时,汉字会被读成乱码,所以中文必须在前。
     private static let chineseFirstLanguages = ["zh-Hans", "zh-Hant", "en-US"]
 
@@ -18,7 +22,8 @@ enum ImageTextRecognizer {
     /// 到点就交出已经读到的:超长的图宁可只读到上半部分,也不要整张作废。
     static let tiledReadingBudget: TimeInterval = 60
 
-    /// 识别出的文字按阅读顺序以换行连接。图里没有文字返回空串;文件读不了等识别失败返回 nil。
+    /// 识别出的文字按阅读顺序以换行连接,二维码与条码的内容接在文字之后:截图里的码和图中文字一样可以被搜到、被复制。
+    /// 图里没有文字也没有码返回空串;文件读不了等识别失败返回 nil。
     /// 同步且耗时(每张几百毫秒到数秒,大图更久),而且 Vision 的模型会常驻调用它的进程,
     /// 所以运行时只在 `RecognitionWorker` 的子进程里调用。
     ///
@@ -32,12 +37,6 @@ enum ImageTextRecognizer {
             lines.append(line)
         }
         return lines.joined(separator: "\n")
-    }
-
-    /// 这张图的识别会用到切块阅读。只读图片头,不解码。
-    nonisolated static func readsInTiles(at url: URL) -> Bool {
-        guard let source = CGImageSourceCreateWithURL(url as CFURL, nil), let size = pixelSize(of: source) else { return false }
-        return needsTiles(width: size.width, height: size.height)
     }
 
     /// 把画布切成边长不超过 `tileSide`、相邻块重叠 `tileOverlap` 的矩形,从上到下、从左到右排列。
@@ -111,7 +110,7 @@ enum ImageTextRecognizer {
         return (width, height)
     }
 
-    /// 用两种语言设置各读一遍并合并;读取失败返回 nil。
+    /// 用两种语言设置各读一遍文字,再接上图里二维码与条码的内容,相同的行只留一份;文字读取失败返回 nil。
     private nonisolated static func readLines(with handler: VNImageRequestHandler) -> [String]? {
         let automatic = makeRequest(languages: nil)
         let chineseFirst = makeRequest(languages: chineseFirstLanguages)
@@ -122,7 +121,17 @@ enum ImageTextRecognizer {
         }
         let primary = lines(of: automatic)
         var seen = Set(primary)
-        return primary + lines(of: chineseFirst).filter { seen.insert($0).inserted }
+        return primary + (lines(of: chineseFirst) + codePayloads(with: handler)).filter { seen.insert($0).inserted }
+    }
+
+    /// 图里二维码与条码解出的内容,读不出文字的(纯二进制数据)忽略。
+    /// 码只是锦上添花:这一步失败不影响已经读到的文字,所以单独执行、失败时当作没有码。
+    private nonisolated static func codePayloads(with handler: VNImageRequestHandler) -> [String] {
+        let request = VNDetectBarcodesRequest()
+        guard (try? handler.perform([request])) != nil else { return [] }
+        return (request.results ?? [])
+            .compactMap { $0.payloadStringValue?.trimmingCharacters(in: .whitespacesAndNewlines) }
+            .filter { !$0.isEmpty }
     }
 
     /// `languages` 为 nil 时由系统按内容判断语言。

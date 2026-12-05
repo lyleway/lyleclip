@@ -16,8 +16,8 @@ A native clipboard manager for macOS and Windows. Everything you copy is saved o
 ## Features
 
 - **Clipboard history.** Text (rich text keeps its formatting), links, code, colors, images and files.
-- **A panel on the edge of your screen.** Show items as cards, compact rows or a grid.
-- **Search** text, titles and the text inside images (recognized on your computer).
+- **A panel on the edge of your screen.** Show items as cards, compact rows or a grid. On macOS, the filter button at the bottom (or ⌥⇥) narrows the panel to one type.
+- **Search** text, titles and the text inside images (recognized on your computer). On macOS this includes QR codes and barcodes: search for what they say, copy it, or open the link.
 - **Lists and smart lists.** Collect clips by hand, or let smart lists fill themselves by date, app, type, text or file extension. Items in a list are never deleted automatically.
 - **Paste your way.** As plain text or with formatting, or select several items and paste them together, even as a bulleted or numbered list.
 - **Preview and edit.** Press Space to preview (code is highlighted). Edit text, add titles, write your own clips, or drag clips into other apps or lists.

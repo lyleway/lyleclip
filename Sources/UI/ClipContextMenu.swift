@@ -28,7 +28,7 @@ struct ClipContextMenu: View {
             Button("Paste as Plain Text") { model.paste(item, mode: .plainText) }
         }
         Button("Copy") { model.copy([item], mode: .original) }
-        let itemActions = ClipItemAction.available(for: item.kind)
+        let itemActions = ClipItemAction.available(for: item.kind, imageText: model.recognizedText(of: item))
         if !itemActions.isEmpty {
             Divider()
             ForEach(itemActions, id: \.self) { action in
