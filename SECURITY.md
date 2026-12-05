@@ -24,5 +24,5 @@ LyleClip keeps everything you copy, so these matter most:
 
 ## Out of scope
 
-- Anything that needs the attacker to already run as your macOS or Windows user. The history is stored unencrypted in `~/Library/Application Support/LyleClip` on macOS and in `%LOCALAPPDATA%\LyleClip` on Windows (or in `LYLECLIP_DATA_DIR`), as the README's [Privacy](README.md#privacy) section describes.
+- Anything that needs the attacker to already run as your macOS or Windows user. Neither app is sandboxed, and the history is stored unencrypted in `~/Library/Application Support/LyleClip` on macOS and in `%LOCALAPPDATA%\LyleClip` on Windows (or in the folder named by the `LYLECLIP_DATA_DIR` environment variable), as the README's [Privacy](README.md#privacy) section describes.
 - The first-launch warning from Gatekeeper or Windows SmartScreen. macOS releases are ad-hoc signed and not notarized, see [macOS](README.md#macos); Windows releases are not code-signed, see [Windows](README.md#windows).
