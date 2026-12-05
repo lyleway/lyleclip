@@ -64,6 +64,50 @@ import Testing
         #expect(try store.count(matching: ItemQuery()) == 0)
     }
 
+    @Test func requeueingMakesOnlyTheChosenRecognizedImagesPendingAgain() throws {
+        let store = try makeStore()
+        let first = try store.save(makeImageDraft("first", date: base))
+        let second = try store.save(makeImageDraft("second", date: base + 10))
+        let unrecognized = try store.save(makeImageDraft("unrecognized", date: base + 20))
+        let urls = Dictionary(uniqueKeysWithValues: try store.imagesAwaitingRecognition(limit: 10).map { ($0.id, $0.url) })
+        try store.setRecognizedText("alpha", for: first)
+        try store.setRecognizedText("beta", for: second)
+
+        var asked: Set<URL> = []
+        let count = try store.requeueRecognition { url in
+            asked.insert(url)
+            return url == urls[first]
+        }
+
+        #expect(count == 1)
+        #expect(asked == Set([first, second].compactMap { urls[$0] }), "只问已经识别过的图片")
+        #expect(try store.imagesAwaitingRecognition(limit: 10).map(\.id) == [unrecognized, first])
+        #expect(try search(store, "beta") == [second])
+    }
+
+    @Test func requeuedImagesStayFindableByTheirOldTextUntilTheNewResultReplacesIt() throws {
+        let store = try makeStore()
+        let id = try store.save(makeImageDraft("page"))
+        try store.setRecognizedText("old words", for: id)
+
+        try store.requeueRecognition { _ in true }
+        #expect(try search(store, "old") == [id])
+
+        try store.setRecognizedText("fresh words", for: id)
+        #expect(try search(store, "old").isEmpty)
+        #expect(try search(store, "fresh") == [id])
+        #expect(try store.imagesAwaitingRecognition(limit: 10).isEmpty)
+    }
+
+    @Test func requeueingWhenNothingIsChosenChangesNothing() throws {
+        let store = try makeStore()
+        let id = try store.save(makeImageDraft("done"))
+        try store.setRecognizedText("", for: id)
+
+        #expect(try store.requeueRecognition { _ in false } == 0)
+        #expect(try store.imagesAwaitingRecognition(limit: 10).isEmpty)
+    }
+
     @Test func recognizedTextSurvivesTrashAndRestore() throws {
         let store = try makeStore()
         let id = try store.save(makeImageDraft("kept"))

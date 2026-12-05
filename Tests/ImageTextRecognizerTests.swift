@@ -45,3 +45,104 @@ import Testing
         #expect(ImageTextRecognizer.recognizeText(at: url.appendingPathExtension("missing")) == nil)
     }
 }
+
+/// 大图切块阅读。
+extension ImageTextRecognizerTests {
+    /// 每行行尾一个互不相同的词:整行读对才找得到它,漏读一行就少一个。
+    private static let markers = [
+        "volcano", "lantern", "harvest", "compass", "umbrella", "glacier", "pigeon", "marble", "thunder", "orchard", "saddle", "anchor",
+        "meadow", "feather", "bridge", "candle", "falcon", "garden", "hammer", "island", "jungle", "kettle", "ladder", "magnet",
+    ]
+
+    private static func logLines(count: Int) -> [String] {
+        markers.prefix(count).enumerated().map { index, marker in
+            "2026-12-05 16:\(index + 10):12 ERROR  Failed to connect to database host=10.0.0.\(index) port=5432 timeout=30s retry=3 user=app \(marker)"
+        }
+    }
+
+    /// 读到九成以上的标记词才算读全:个别词被语言校正改写不算失败。
+    private func expectMostMarkers(in lines: [String], of count: Int) {
+        let text = lines.joined(separator: "\n")
+        let found = Self.markers.prefix(count).filter { text.localizedCaseInsensitiveContains($0) }.count
+        #expect(found >= count * 9 / 10, "读到 \(found)/\(count) 个标记词")
+    }
+
+    @Test(arguments: [(3_001, 100), (3_840, 2_160), (5_120, 2_880), (6_016, 3_384), (8_000, 6_000), (1_080, 16_000), (100, 40_000)])
+    func tilesFormAGridThatCoversTheCanvas(width: Int, height: Int) {
+        let tiles = ImageTextRecognizer.tileRects(width: width, height: height)
+        let overlap = CGFloat(ImageTextRecognizer.tileOverlap)
+        let firstRow = tiles.filter { $0.minY == 0 }
+        let firstColumn = tiles.filter { $0.minX == 0 }
+
+        #expect(tiles.count == firstRow.count * firstColumn.count)
+        #expect(tiles.allSatisfy { $0.width <= CGFloat(ImageTextRecognizer.tileSide) && $0.height <= CGFloat(ImageTextRecognizer.tileSide) })
+        #expect(tiles.allSatisfy { $0.minX >= 0 && $0.minY >= 0 && $0.maxX <= CGFloat(width) && $0.maxY <= CGFloat(height) })
+        #expect(firstRow.last?.maxX == CGFloat(width) && firstColumn.last?.maxY == CGFloat(height), "最后一块贴到画布边缘")
+        #expect(zip(firstRow, firstRow.dropFirst()).allSatisfy { $1.minX <= $0.maxX - overlap }, "相邻两块重叠,被块边切开的行才有一块能读到整行")
+        #expect(zip(firstColumn, firstColumn.dropFirst()).allSatisfy { $1.minY <= $0.maxY - overlap })
+    }
+
+    @Test func everyCanvasLengthIsPartitionedWithoutGapsOrOversizedTiles() {
+        let overlap = CGFloat(ImageTextRecognizer.tileOverlap)
+        for length in (ImageTextRecognizer.tiledReadingThreshold + 1)...20_000 {
+            let tiles = ImageTextRecognizer.tileRects(width: length, height: 100)
+            let isPartition = tiles.first?.minX == 0
+                && tiles.last?.maxX == CGFloat(length)
+                && zip(tiles, tiles.dropFirst()).allSatisfy { $0.minX < $1.minX && $1.minX <= $0.maxX - overlap }
+                && tiles.allSatisfy { $0.width <= CGFloat(ImageTextRecognizer.tileSide) }
+            if !isPartition {
+                Issue.record("长度 \(length) 切得不对: \(tiles.map(\.minX))")
+                return
+            }
+        }
+    }
+
+    @Test func imagesWithinTheThresholdAreNotTiled() throws {
+        let limit = ImageTextRecognizer.tiledReadingThreshold
+        #expect(ImageTextRecognizer.tileRects(width: limit, height: limit).isEmpty)
+        #expect(!ImageTextRecognizer.tileRects(width: limit + 1, height: 100).isEmpty)
+
+        let atLimit = try TextImage.write(makePNGData(width: limit, height: 8))
+        let overLimit = try TextImage.write(makePNGData(width: limit + 1, height: 8))
+        let notAnImage = try TextImage.write(Data("not an image".utf8))
+        defer { [atLimit, overLimit, notAnImage].forEach { try? FileManager.default.removeItem(at: $0) } }
+
+        #expect(!ImageTextRecognizer.readsInTiles(at: atLimit))
+        #expect(ImageTextRecognizer.readsInTiles(at: overLimit))
+        #expect(!ImageTextRecognizer.readsInTiles(at: notAnImage))
+        #expect(!ImageTextRecognizer.readsInTiles(at: notAnImage.appendingPathExtension("missing")))
+    }
+
+    @Test func smallImagesGetNoTileReading() throws {
+        let url = try TextImage.write(TextImage.render("Invoice 2024", width: 640, fontSize: 64))
+        defer { try? FileManager.default.removeItem(at: url) }
+
+        #expect(ImageTextRecognizer.tiledLines(at: url).isEmpty)
+    }
+
+    @Test func tilesReadTextAndStopWhenTheBudgetIsSpent() throws {
+        let url = try TextImage.write(TextImage.render("Invoice 2024", width: ImageTextRecognizer.tiledReadingThreshold + 200, fontSize: 64))
+        defer { try? FileManager.default.removeItem(at: url) }
+
+        #expect(ImageTextRecognizer.tiledLines(at: url).joined().localizedCaseInsensitiveContains("invoice"))
+        #expect(ImageTextRecognizer.tiledLines(at: url, budget: 0).isEmpty, "时间用完就不再读后面的块")
+    }
+
+    /// 手机竖拍的照片就是这样存的:文件里的像素是躺着的,靠方向标记转正。切块读到的字不能因此丢。
+    @Test func tilesOfAPhotoStoredOnItsSideAreStillRead() throws {
+        let page = TextImage.renderLines(Self.logLines(count: 16), width: 3_200, height: 1_300, fontSize: 22, lineHeight: 70)
+        let url = try TextImage.write(TextImage.rotatedJPEG(from: page), pathExtension: "jpg")
+        defer { try? FileManager.default.removeItem(at: url) }
+
+        expectMostMarkers(in: ImageTextRecognizer.tiledLines(at: url), of: 16)
+    }
+
+    /// 5120×2880 的页面上 22 像素高的字,整图交给 Vision 会被缩小到读不出来;切块之后每块里字还是原来的大小。
+    @Test func smallTextOnAHugePageIsStillRead() throws {
+        let page = TextImage.renderLines(Self.logLines(count: Self.markers.count), width: 5_120, height: 2_880, fontSize: 22, lineHeight: 100)
+        let url = try TextImage.write(page)
+        defer { try? FileManager.default.removeItem(at: url) }
+
+        expectMostMarkers(in: [try #require(ImageTextRecognizer.recognizeText(at: url))], of: Self.markers.count)
+    }
+}

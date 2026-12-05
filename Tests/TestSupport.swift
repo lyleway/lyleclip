@@ -85,10 +85,11 @@ func makeDraft(
 }
 
 /// 内容靠 `tag` 区分的图片草稿(不同 tag 得到不同哈希与图片文件)。
-func makeImageDraft(_ tag: String, date: Date = .now) -> ClipDraft {
+/// 不传 `imageData` 时文件内容只是 tag 的字节,不是真正的图片。
+func makeImageDraft(_ tag: String, date: Date = .now, imageData: Data? = nil) -> ClipDraft {
     ClipDraft(
         kind: .image, content: "", hash: ClipBuilder.hash(kind: .image, content: tag),
-        imageData: Data(tag.utf8), imageExtension: "png", date: date
+        imageData: imageData ?? Data(tag.utf8), imageExtension: "png", date: date
     )
 }
 
@@ -123,14 +124,19 @@ func makePasteboard() -> NSPasteboard {
 
 /// 纯色小 PNG,足够作为"图片"类剪贴板内容。
 func makePNGData(side: Int = 4, red: CGFloat = 1) -> Data {
+    makePNGData(width: side, height: side, red: red)
+}
+
+/// 宽高可以不同的纯色 PNG。
+func makePNGData(width: Int, height: Int, red: CGFloat = 1) -> Data {
     let rep = NSBitmapImageRep(
-        bitmapDataPlanes: nil, pixelsWide: side, pixelsHigh: side, bitsPerSample: 8, samplesPerPixel: 4,
+        bitmapDataPlanes: nil, pixelsWide: width, pixelsHigh: height, bitsPerSample: 8, samplesPerPixel: 4,
         hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0
     )!
     NSGraphicsContext.saveGraphicsState()
     NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: rep)
     NSColor(red: red, green: 0, blue: 0, alpha: 1).setFill()
-    NSRect(x: 0, y: 0, width: side, height: side).fill()
+    NSRect(x: 0, y: 0, width: width, height: height).fill()
     NSGraphicsContext.restoreGraphicsState()
     return rep.representation(using: .png, properties: [:])!
 }

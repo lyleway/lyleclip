@@ -96,6 +96,29 @@ private actor Gate {
         #expect(log.recorded.count == 3)
     }
 
+    @Test func recognizedLargeImagesAreQueuedAgainOnlyOnce() async throws {
+        let store = try makeStore()
+        let large = try store.save(makeImageDraft(
+            "large", date: base + 1, imageData: makePNGData(width: ImageTextRecognizer.tiledReadingThreshold + 1, height: 8)
+        ))
+        let small = try store.save(makeImageDraft("small", date: base, imageData: makePNGData(width: 64, height: 8)))
+        try store.setRecognizedText("", for: large)
+        try store.setRecognizedText("old words", for: small)
+        let defaults = makeIsolatedDefaults()
+        let indexer = ImageTextIndexer(store: store) { _ in "complete text" }
+
+        indexer.requeueLargeImagesOnce(defaults: defaults)
+        #expect(try store.imagesAwaitingRecognition(limit: 10).map(\.id) == [large], "只有会切块阅读的大图重新排队")
+
+        indexer.start()
+        await indexer.waitUntilIdle()
+        #expect(try store.count(matching: ItemQuery(search: "complete")) == 1)
+
+        try store.setRecognizedText("", for: large)
+        indexer.requeueLargeImagesOnce(defaults: defaults)
+        #expect(try pendingCount(store) == 0, "只做一次:之后识别过的大图不再重复排队")
+    }
+
     @Test func imagesCopiedWhileTheQueueIsRunningAreProcessedByTheSameRun() async throws {
         let store = try makeStore()
         _ = try store.save(makeImageDraft("first", date: base))

@@ -12,9 +12,20 @@ final class ImageTextIndexer {
     /// 本次运行中识别失败的图片。不跳过它们,同一批失败的图片会被反复取出而永远轮不到后面的。
     private var failed: Set<Int64> = []
 
+    private static let requeuedLargeImagesKey = "lyleclip.largeImagesRequeued"
+
     init(store: ClipStore, recognize: @escaping Recognizer) {
         self.store = store
         self.recognize = recognize
+    }
+
+    /// 让已识别的大图重新排队识别一次:它们的结果来自只读整图的版本,常常漏得很多,甚至整张读成"没有文字"。
+    /// 每个用户只做一次;之后入库的大图本来就会切块读,再来一遍只是白耗电。
+    func requeueLargeImagesOnce(defaults: UserDefaults = .standard) {
+        guard !defaults.bool(forKey: Self.requeuedLargeImagesKey),
+              (try? store.requeueRecognition(where: ImageTextRecognizer.readsInTiles(at:))) != nil
+        else { return }
+        defaults.set(true, forKey: Self.requeuedLargeImagesKey)
     }
 
     /// 启动时与每次采到新图片后调用。已有任务在跑时直接返回:它会把新图片一并处理。
