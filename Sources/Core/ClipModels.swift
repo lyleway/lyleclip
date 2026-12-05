@@ -74,5 +74,7 @@ struct ItemQuery: Equatable {
 
     var search = ""
     var scope: ListScope = .all
+    /// 只要这一种类型;nil 为不限。与范围、搜索词叠加,三者同时满足才入选。
+    var kind: ClipKind?
     var limit = ItemQuery.pageSize
 }

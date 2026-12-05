@@ -41,13 +41,23 @@ import Testing
         let rareTerm = try measureMilliseconds { _ = try store.items(matching: ItemQuery(search: "#49999")) }
         let commonTerm = try measureMilliseconds { _ = try store.items(matching: ItemQuery(search: "swift")) }
         let twoTerms = try measureMilliseconds { _ = try store.items(matching: ItemQuery(search: "swift 会议")) }
+        // 类型筛选的最坏情形:唯一的链接是最旧的一条,按日期倒序要把整个库扫一遍才找得到
+        try store.save(makeDraft("https://example.com/oldest", kind: .link, date: Date(timeIntervalSince1970: 1_600_000_000)))
+        let rareKind = try measureMilliseconds { _ = try store.items(matching: ItemQuery(kind: .link)) }
+        let rareKindCount = try measureMilliseconds { _ = try store.count(matching: ItemQuery(kind: .link)) }
+        let commonKind = try measureMilliseconds { _ = try store.items(matching: ItemQuery(kind: .text)) }
         print("BENCH rows=\(Self.rowCount) listing300=\(String(format: "%.1f", listing))ms rare=\(String(format: "%.1f", rareTerm))ms common=\(String(format: "%.1f", commonTerm))ms twoTerms=\(String(format: "%.1f", twoTerms))ms")
+        print("BENCH kind rareItems=\(String(format: "%.1f", rareKind))ms rareCount=\(String(format: "%.1f", rareKindCount))ms commonItems=\(String(format: "%.1f", commonKind))ms")
 
         // 按 CPU 时间计量,机器负载造成的等待不算在内;阈值再留足余量,只拦截数量级级别的退化
         #expect(listing < 100)
         #expect(rareTerm < 500)
         #expect(commonTerm < 500)
         #expect(twoTerms < 500)
+        #expect(rareKind < 500)
+        #expect(rareKindCount < 500)
+        #expect(commonKind < 500)
         #expect(try store.items(matching: ItemQuery(search: "#49999")).count == 1)
+        #expect(try store.items(matching: ItemQuery(kind: .link)).count == 1)
     }
 }

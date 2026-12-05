@@ -13,6 +13,7 @@ enum PanelCommand: Equatable {
     case selectAll
     case newTextClip
     case cycleScope(Int)
+    case cycleKind(Int)
     case quickPaste(Int)
     case focusSearch
     case openSettings
@@ -45,6 +46,8 @@ enum PanelKeyboard {
         case KeyCode.delete where flags == .command: return .deleteSelected
         case KeyCode.tab where flags == .control: return .cycleScope(1)
         case KeyCode.tab where flags == [.control, .shift]: return .cycleScope(-1)
+        case KeyCode.tab where flags == .option: return .cycleKind(1)
+        case KeyCode.tab where flags == [.option, .shift]: return .cycleKind(-1)
         default: return commandShortcut(characters: characters, flags: flags, context: context)
         }
     }
@@ -81,6 +84,7 @@ extension PanelViewModel {
         case .selectAll: selectAll()
         case .newTextClip: actions.newTextClip()
         case .cycleScope(let offset): cycleScope(by: offset)
+        case .cycleKind(let offset): cycleKind(by: offset)
         case .quickPaste(let position): quickPaste(position: position)
         case .focusSearch: requestSearchFocus()
         case .openSettings: actions.openSettings()

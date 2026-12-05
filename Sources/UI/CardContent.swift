@@ -101,7 +101,7 @@ struct SourceIconView: View {
         } else if let bundleID = item.sourceBundleID, let image = IconCache.appIcon(bundleID: bundleID) {
             appKitImage(image)
         } else {
-            Image(systemName: fallbackSymbol)
+            Image(systemName: item.kind.symbolName)
                 .font(.system(size: size * 0.62))
                 .foregroundStyle(tint)
         }
@@ -109,17 +109,6 @@ struct SourceIconView: View {
 
     private func appKitImage(_ image: NSImage) -> some View {
         Image(nsImage: image).resizable().interpolation(.high).aspectRatio(contentMode: .fit)
-    }
-
-    private var fallbackSymbol: String {
-        switch item.kind {
-        case .text: "doc.text"
-        case .link: "link"
-        case .code: "chevron.left.forwardslash.chevron.right"
-        case .color: "paintpalette"
-        case .image: "photo"
-        case .file: "doc"
-        }
     }
 }
 

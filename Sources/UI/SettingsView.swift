@@ -102,6 +102,7 @@ struct ShortcutsSettingsTab: View {
                 shortcutRow("⇧↑ ⇧↓", "Select several items")
                 shortcutRow("⌘A", "Select all items")
                 shortcutRow("⌃⇥ / ⌃⇧⇥", "Next / previous list")
+                shortcutRow("⌥⇥ / ⌥⇧⇥", "Next / previous type")
                 shortcutRow("↩", "Paste the selected items")
                 shortcutRow("⇧↩", store.settings.plainTextByDefault ? "Paste with Original Formatting" : "Paste as Plain Text")
                 shortcutRow("⌘1 – ⌘9", "Paste the Nth item")

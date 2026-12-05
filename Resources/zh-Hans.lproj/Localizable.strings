@@ -14,6 +14,8 @@
 "Keep on Top" = "保持置顶";
 "List Style" = "列表样式";
 "More Options" = "更多选项";
+"Filter by Type" = "按类型筛选";
+"All Types" = "全部类型";
 "Auto-paste needs Accessibility access" = "自动粘贴需要辅助功能权限";
 "Edit List…" = "编辑列表…";
 "Delete List" = "删除列表";
@@ -148,6 +150,7 @@
 "Select several items" = "选择多个条目";
 "Select all items" = "全选条目";
 "Next / previous list" = "下一个 / 上一个列表";
+"Next / previous type" = "下一个 / 上一个类型";
 "Paste the selected items" = "粘贴所选条目";
 "Paste with Original Formatting" = "保留原格式粘贴";
 "Paste the Nth item" = "粘贴第 N 条";

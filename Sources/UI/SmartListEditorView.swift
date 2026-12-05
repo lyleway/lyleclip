@@ -58,19 +58,6 @@ extension DatePeriod {
     }
 }
 
-extension ClipKind {
-    var label: LocalizedStringKey {
-        switch self {
-        case .text: "Text"
-        case .link: "Link"
-        case .code: "Code"
-        case .color: "Color"
-        case .image: "Image"
-        case .file: "File"
-        }
-    }
-}
-
 /// 智能列表编辑器:对应官网演示的 "Contains messages that match [All] of following conditions"。
 struct SmartListEditorView: View {
     @State private var name: String
@@ -174,7 +161,7 @@ private struct ConditionRowView: View {
             }.labelsHidden()
         case .contentType:
             Picker("", selection: $row.kind) {
-                ForEach(ClipKind.allCases, id: \.self) { Text($0.label).tag($0) }
+                ForEach(ClipKind.allCases, id: \.self) { Text(verbatim: $0.title).tag($0) }
             }.labelsHidden()
         case .textContains, .fileExtension:
             TextField(row.field == .fileExtension ? "pdf" : "Text", text: $row.text).textFieldStyle(.roundedBorder)

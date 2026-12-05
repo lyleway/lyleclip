@@ -12,6 +12,8 @@ final class PanelViewModel {
     private(set) var itemCount = 0
     private(set) var memberships: [Int64: Set<Int64>] = [:]
     private(set) var scope: ListScope = .all
+    /// 只看某一种类型;nil 为不限。每次唤出面板都回到不限:否则 ↩ 粘贴的就不再是最近一次复制的内容。
+    private(set) var kindFilter: ClipKind?
 
     var searchText = "" {
         didSet {
@@ -63,7 +65,7 @@ final class PanelViewModel {
             if case .list(let current) = scope {
                 scope = lists.first { $0.id == current.id }.map(ListScope.list) ?? .all
             }
-            let query = ItemQuery(search: searchText, scope: scope, limit: loadedLimit)
+            let query = ItemQuery(search: searchText, scope: scope, kind: kindFilter, limit: loadedLimit)
             items = try store.items(matching: query)
             itemCount = try store.count(matching: query)
             memberships = try store.memberships(of: items.map(\.id))
@@ -84,9 +86,20 @@ final class PanelViewModel {
     /// ⌃⇥ / ⌃⇧⇥:按标签栏的顺序(全部 → 各列表)循环切换,首尾相接。没有列表时无事可做。
     func cycleScope(by offset: Int) {
         guard !lists.isEmpty else { return }
-        let scopes = [ListScope.all] + lists.map(ListScope.list)
-        let current = scopes.firstIndex(of: scope) ?? 0
-        showScope(scopes[((current + offset) % scopes.count + scopes.count) % scopes.count])
+        showScope(Self.cycle([ListScope.all] + lists.map(ListScope.list), from: scope, by: offset))
+    }
+
+    func showKind(_ kind: ClipKind?) {
+        guard kind != kindFilter else { return }
+        kindFilter = kind
+        selection.select(nil)
+        resetPaging()
+        reload()
+    }
+
+    /// ⌥⇥ / ⌥⇧⇥:按筛选菜单的顺序(不限 → 各类型)循环切换,首尾相接。
+    func cycleKind(by offset: Int) {
+        showKind(Self.cycle(ClipKind.filterChoices, from: kindFilter, by: offset))
     }
 
     /// 可见卡片的下标接近已加载列表末尾,且库里还有更多条目时,追加一页。
@@ -97,12 +110,13 @@ final class PanelViewModel {
         reload()
     }
 
-    /// 每次唤出面板:先采集剪贴板,清空搜索、选中第一条、请求搜索框焦点。保留上次查看的列表。
+    /// 每次唤出面板:先采集剪贴板,清空搜索与类型筛选、选中第一条、请求搜索框焦点。保留上次查看的列表。
     func prepareForShow() {
         actions.captureClipboard()
         refreshAccessibilityHint()
         resetPaging()
         searchText = ""
+        kindFilter = nil
         isPreviewing = false
         lastDeletedCount = 0
         selection.select(nil)
@@ -283,15 +297,15 @@ final class PanelViewModel {
 
     /// 条目列表为空时该告诉用户什么:原因不同,下一步也不同。
     var emptyState: EmptyListState {
-        if !searchText.isEmpty { return .noResults }
+        if !searchText.isEmpty || kindFilter != nil { return .noResults }
         switch scope {
         case .all: return .nothingCopied
         case .list(let list): return list.isSmart ? .noMatches : .emptyList
         }
     }
 
-    /// 手动列表里条目可以拖动换位置。搜索结果只是列表的一部分,在其中换位没有明确含义,所以搜索时不开放。
-    var canReorderItems: Bool { isManualListScope && searchText.isEmpty }
+    /// 手动列表里条目可以拖动换位置。搜索与类型筛选的结果只是列表的一部分,在其中换位没有明确含义,所以这两种情形不开放。
+    var canReorderItems: Bool { isManualListScope && searchText.isEmpty && kindFilter == nil }
 
     /// 把条目移到 `target` 所在的位置(拖拽放下时调用)。
     func reorder(clipID: Int64, onto target: ClipItem) {
@@ -322,6 +336,12 @@ final class PanelViewModel {
     // MARK: - Private
 
     private func resetPaging() { loadedLimit = ItemQuery.pageSize }
+
+    /// 在 `choices` 里从 `current` 起走 `offset` 步,首尾相接;`current` 不在其中时从第一项算起。
+    private static func cycle<Choice: Equatable>(_ choices: [Choice], from current: Choice, by offset: Int) -> Choice {
+        let index = choices.firstIndex(of: current) ?? 0
+        return choices[((index + offset) % choices.count + choices.count) % choices.count]
+    }
 
     /// 执行一次存储操作,失败只记日志;返回是否成功,调用方据此决定要不要继续后续步骤。
     @discardableResult

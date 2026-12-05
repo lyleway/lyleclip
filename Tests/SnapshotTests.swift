@@ -189,6 +189,25 @@ import Testing
         }
     }
 
+    /// 页脚的筛选按钮与状态文字:筛选时换成强调色并写明类型,没有筛选时全是灰色。
+    @Test func theFooterShowsWhenATypeFilterIsActive() throws {
+        let model = try makeSampleModel()
+        model.showScope(.all)
+        let accent = try #require(NSColor.controlAccentColor.usingColorSpace(.deviceRGB))
+        func accentPixels(_ name: String) throws -> Int {
+            try Snapshot.render(PanelFooterView(model: model), size: CGSize(width: Theme.panelWidth, height: 30), name: name).countPixels(
+                red: Int((accent.redComponent * 255).rounded()), green: Int((accent.greenComponent * 255).rounded()),
+                blue: Int((accent.blueComponent * 255).rounded()), tolerance: 16
+            )
+        }
+        #expect(try accentPixels("panel-footer-unfiltered") < 10)
+
+        model.showKind(.image)
+        #expect(try accentPixels("panel-footer-filtered") > 40)
+        try Snapshot.render(PanelBackdrop(dark: false) { PanelView(model: model) }, size: size, name: "panel-filtered-light")
+        try Snapshot.render(PanelBackdrop(dark: true) { PanelView(model: model) }, size: size, dark: true, name: "panel-filtered-dark")
+    }
+
     @Test func rendersDragPreviewCard() throws {
         let model = try makeSampleModel()
         let item = try #require(model.items.first { $0.title != nil })

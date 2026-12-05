@@ -201,14 +201,14 @@ struct PanelFooterView: View {
             Spacer()
             status
             Spacer()
-            Color.clear.frame(width: 16, height: 1)
+            KindFilterMenu(model: model)
         }
         .padding(.horizontal, Theme.listInset + 2)
         .frame(height: 30)
         .background(alignment: .top) { Rectangle().fill(Color.primary.opacity(0.08)).frame(height: 0.5) }
     }
 
-    /// 刚删除过条目时给出"撤销";多选时显示选中数量;其余时候显示条目总数。
+    /// 刚删除过条目时给出"撤销";多选时显示选中数量;正在按类型筛选时点明类型;其余时候显示条目总数。
     @ViewBuilder private var status: some View {
         if model.lastDeletedCount > 0 {
             HStack(spacing: 6) {
@@ -222,10 +222,21 @@ struct PanelFooterView: View {
             Text("\(model.selection.count) selected")
                 .font(.system(size: 10, weight: .medium))
                 .foregroundStyle(Color.accentColor)
+        } else if let kind = model.kindFilter {
+            HStack(spacing: 0) {
+                Text(verbatim: "\(kind.title) · ")
+                itemCountText
+            }
+            .font(.system(size: 10, weight: .medium))
+            .foregroundStyle(Color.accentColor)
         } else {
-            Text(model.itemCount == 1 ? "1 item" : "\(model.itemCount) items")
+            itemCountText
                 .font(.system(size: 10))
                 .foregroundStyle(.secondary)
         }
+    }
+
+    private var itemCountText: Text {
+        Text(model.itemCount == 1 ? "1 item" : "\(model.itemCount) items")
     }
 }

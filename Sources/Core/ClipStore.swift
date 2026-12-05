@@ -260,7 +260,7 @@ final class ClipStore {
         var whereClause: String { conditions.isEmpty ? "" : " WHERE " + conditions.joined(separator: " AND ") }
     }
 
-    /// 参数顺序必须与 SQL 文本中 `?` 出现的顺序一致:JOIN 在最前,其后是范围条件,最后是搜索词。
+    /// 参数顺序必须与 SQL 文本中 `?` 出现的顺序一致:JOIN 在最前,其后依次是范围条件、类型条件,最后是搜索词。
     private static func queryParts(for query: ItemQuery, now: Date) -> QueryParts {
         var parts = QueryParts()
         if case .list(let list) = query.scope {
@@ -274,6 +274,10 @@ final class ClipStore {
                 parts.params.append(.int(list.id))
                 parts.orderBy = "li.position, c.id DESC"
             }
+        }
+        if let kind = query.kind {
+            parts.conditions.append("c.kind = ?")
+            parts.params.append(.text(kind.rawValue))
         }
         for term in query.search.lowercased().split(whereSeparator: \.isWhitespace) {
             parts.conditions.append("instr(c.search_text, ?) > 0")

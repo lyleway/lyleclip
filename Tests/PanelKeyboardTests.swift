@@ -53,6 +53,13 @@ import Testing
         #expect(key(KeyCode.tab, in: typing) == nil)
     }
 
+    @Test func optionTabCyclesTypes() {
+        #expect(key(KeyCode.tab, [.option], in: typing) == .cycleKind(1))
+        #expect(key(KeyCode.tab, [.option, .shift], in: typing) == .cycleKind(-1))
+        #expect(key(KeyCode.tab, [.option, .control], in: typing) == nil)
+        #expect(key(KeyCode.tab, [.option, .command], in: typing) == nil)
+    }
+
     @Test func commandDigitsQuickPasteOneThroughNine() {
         for digit in 1...9 {
             #expect(shortcut(String(digit), [.command], in: typing) == .quickPaste(digit))
