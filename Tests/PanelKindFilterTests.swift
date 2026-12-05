@@ -114,8 +114,10 @@ import Testing
         let model = try makeModel()
         model.showKind(.text)
 
-        try model.store.save(makeDraft("https://example.com/new", kind: .link))
-        try model.store.save(makeDraft("fresh note", kind: .text))
+        // 样例里"今天"的条目停在固定的钟点,新条目要比它们都新,结果才不取决于测试在几点运行
+        let tomorrow = Date.now + 86_400
+        try model.store.save(makeDraft("https://example.com/new", kind: .link, date: tomorrow))
+        try model.store.save(makeDraft("fresh note", kind: .text, date: tomorrow + 1))
         model.reload()
 
         #expect(model.items.allSatisfy { $0.kind == .text } && model.itemCount == 3)
