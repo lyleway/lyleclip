@@ -8,4 +8,4 @@
 - [ ] Tests added or updated for changed behavior
 - [ ] UI changes include light and dark screenshots
 - [ ] New interface text has a Simplified Chinese translation
-- [ ] No new dependencies and no networking code
+- [ ] No new dependencies, and no networking code outside the update check

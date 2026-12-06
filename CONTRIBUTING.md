@@ -6,12 +6,12 @@ Thanks for your interest. Bug reports, ideas and pull requests are all welcome. 
 
 Two rules every change must keep:
 
-- **Local-first.** No networking code, analytics, telemetry or sync. `rg 'URLSession|NWConnection' Sources` (macOS) and `rg 'HttpClient|WebRequest|WebClient|Socket' windows/src` (Windows) must stay empty.
+- **Local-first.** No analytics, telemetry or sync, and no networking code except the daily update check, which lives in one file per platform: `Sources/Platform/UpdateChecker.swift` (macOS) and `windows/src/LyleClip.Core/Updates/UpdateChecker.cs` (Windows). `NetworkAccessTests` fails if networking code appears anywhere else.
 - **No dependencies.** macOS: only system frameworks, built with plain `swiftc`; there is no Xcode project or Swift package. Windows: only .NET and the Windows APIs, plus the SQLite engine the app already bundles.
 
 ## Reporting bugs and requesting features
 
-Use the [issue templates](https://github.com/lyleway/lyleclip/issues/new/choose) and search existing issues first. LyleClip stores what you copy, so never paste real clipboard contents, passwords or screenshots that show private data. Use made-up examples. Report vulnerabilities privately, as described in [SECURITY.md](SECURITY.md).
+Use the [issue templates](https://github.com/lyleway/lyleclip/issues/new/choose) and search existing issues first. LyleClip stores what you copy, so never paste real clipboard contents, passwords or screenshots that show private data. Use made-up examples. Report vulnerabilities privately through [GitHub's security advisories](https://github.com/lyleway/lyleclip/security/advisories/new).
 
 ## Development setup
 
