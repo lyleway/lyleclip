@@ -1,5 +1,3 @@
-using System.Windows.Controls;
-using LyleClip.App.Controls;
 using LyleClip.Platform;
 using LyleClip.Platform.Shell;
 using LyleClip.Presentation;
@@ -64,22 +62,5 @@ internal sealed class TrayController : IDisposable
     }
 
     /// <summary>每次展开时重新建菜单,暂停状态的措辞与新版本的提示总是最新的。</summary>
-    private void ShowMenu(int x, int y)
-    {
-        var menu = new ContextMenu();
-        if (UiText.UpdateMenuTitle(_availableVersion()) is { } updateTitle)
-        {
-            menu.Items.Add(MenuItems.Create(updateTitle, _actions.OpenUpdate));
-            menu.Items.Add(new Separator());
-        }
-        menu.Items.Add(MenuItems.Create(Strings.TrayShowPanel, _actions.ShowPanel));
-        menu.Items.Add(new Separator());
-        menu.Items.Add(MenuItems.Create(_isPaused() ? Strings.MenuResumeRecording : Strings.MenuPauseRecording, _actions.TogglePause));
-        menu.Items.Add(MenuItems.Create(Strings.MenuClipboardViewer, _actions.OpenViewer));
-        menu.Items.Add(new Separator());
-        menu.Items.Add(MenuItems.Create(Strings.TraySettings, _actions.OpenSettings));
-        menu.Items.Add(new Separator());
-        menu.Items.Add(MenuItems.Create(Strings.MenuQuit, _actions.Quit));
-        _host.Open(menu, x, y);
-    }
+    private void ShowMenu(int x, int y) => _host.Open(TrayMenu.Build(_actions, _isPaused(), _availableVersion()), x, y);
 }
