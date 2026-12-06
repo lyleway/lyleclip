@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Interop;
 using LyleClip.App.Controls;
 using LyleClip.App.Dialogs;
@@ -249,8 +250,9 @@ public class SettingsInteractionTests
         using var scenario = new Scenario();
         var window = await OpenAsync(scenario, new SettingsActions(), About);
 
-        Assert.False(window.ButtonLabeled(Strings.AboutCheckForUpdates).IsVisible);
-        Assert.False(window.CheckBoxLabeled(Strings.AboutCheckAutomatically).IsVisible);
+        // 折叠起来的控件连可视树都不进(从没排过版),所以断言"看不到",而不是"找得到但不可见"
+        Assert.DoesNotContain(window.Descendants<ButtonBase>(), button => button.IsVisible && button.Content as string == Strings.AboutCheckForUpdates);
+        Assert.DoesNotContain(window.Descendants<CheckBox>(), box => box.IsVisible && box.Content as string == Strings.AboutCheckAutomatically);
     });
 
     private static async Task<SettingsWindow> OpenAsync(Scenario scenario, SettingsActions actions, int page = 0)
