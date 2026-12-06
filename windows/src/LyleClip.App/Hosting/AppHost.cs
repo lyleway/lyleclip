@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using System.Windows;
 using LyleClip.App.Imaging;
 using LyleClip.App.Overlay;
@@ -9,6 +10,7 @@ using LyleClip.Core.Capture;
 using LyleClip.Core.Clips;
 using LyleClip.Core.Settings;
 using LyleClip.Core.Storage;
+using LyleClip.Core.Updates;
 using LyleClip.Platform;
 using LyleClip.Platform.Clipboard;
 using LyleClip.Platform.Input;
@@ -39,6 +41,8 @@ internal sealed partial class AppHost : IDisposable
     private readonly PasteService _paste;
     private readonly ClipboardMonitor _monitor;
     private readonly ImageTextIndexer _indexer;
+    private readonly UpdateChecker _updateChecker;
+    private readonly UpdateViewModel _updates;
     private readonly TrayController _tray;
     private readonly ToastWindow _toast = new();
 
@@ -64,6 +68,14 @@ internal sealed partial class AppHost : IDisposable
         _monitor = new ClipboardMonitor(_window, snapshot => capture.Capture(snapshot));
         _indexer = new ImageTextIndexer(store, new TextRecognizer().RecognizeAsync);
 
+        _updateChecker = new UpdateChecker(AppVersion.Text);
+        _updates = new UpdateViewModel(
+            AppVersion.Release,
+            settings,
+            new LastCheckFile(launch.Paths.LastUpdateCheck),
+            _updateChecker.LatestReleaseAsync,
+            link => ShellActions.OpenLink(link.AbsoluteUri));
+
         _tray = new TrayController(
             _window,
             new TrayActions(
@@ -72,9 +84,12 @@ internal sealed partial class AppHost : IDisposable
                 TogglePause,
                 ShowClipboardViewer,
                 ShowSettings,
+                _updates.OpenAvailableRelease,
                 Quit),
             () => _monitor.IsPaused,
-            () => settings.Current.IsTrayIconVisible(_monitor.IsPaused));
+            () => settings.Current.IsTrayIconVisible(_monitor.IsPaused),
+            () => _updates.Available?.Version.Text);
+        _updates.PropertyChanged += OnUpdatesChanged;
     }
 
     /// <summary>打开数据库并让应用运转起来。数据库打不开时抛出,由调用方告知用户。</summary>
@@ -88,6 +103,9 @@ internal sealed partial class AppHost : IDisposable
     public void Dispose()
     {
         _launch.Settings.Changed -= OnSettingsChanged;
+        _updates.PropertyChanged -= OnUpdatesChanged;
+        _updates.Dispose();
+        _updateChecker.Dispose();
         _tray.Dispose();
         _panel.Dispose();
         _toast.Close();
@@ -107,6 +125,7 @@ internal sealed partial class AppHost : IDisposable
         _launch.Settings.Changed += OnSettingsChanged;
         ShowWelcomeIfNewInstall();
         _monitor.Start();
+        _updates.StartAutomaticChecks();
         // 补齐升级前已经入库、还没有识别过文字的图片
         StartIndexing();
         _launch.Instance.Listen(command => _application.Dispatcher.InvokeAsync(() => Execute(command)));
@@ -137,6 +156,12 @@ internal sealed partial class AppHost : IDisposable
     }
 
     private void Quit() => _application.Shutdown();
+
+    /// <summary>发现或不再有新版本后,托盘图标的提示文字与菜单随之变化。</summary>
+    private void OnUpdatesChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(UpdateViewModel.Available)) _tray.Refresh();
+    }
 
     private void OnSettingsChanged(AppSettings previous)
     {

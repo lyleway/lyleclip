@@ -21,6 +21,7 @@ internal static class IconGlyphs
     public const string Close = "\uE711";
     public const string Check = "\uE73E";
     public const string Warning = "\uE7BA";
+    public const string Download = "\uE896";
     public const string Copy = "\uE8C8";
     public const string Cards = "\uE8A9";
     public const string Compact = "\uE8FD";

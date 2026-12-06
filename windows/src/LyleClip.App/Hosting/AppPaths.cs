@@ -18,6 +18,9 @@ internal sealed class AppPaths(string directory)
     /// <summary>欢迎页只在全新安装的第一次启动出现一次;这个文件记录它已经出现过。</summary>
     public string WelcomeMarker => Path.Combine(Directory, "welcomed");
 
+    /// <summary>上次成功检查更新的时间:每天只问 GitHub 一次,重启应用也不例外。</summary>
+    public string LastUpdateCheck => Path.Combine(Directory, "update-check");
+
     public static AppPaths FromEnvironment() => new(
         Environment.GetEnvironmentVariable(DirectoryVariable) is { Length: > 0 } custom
             ? custom

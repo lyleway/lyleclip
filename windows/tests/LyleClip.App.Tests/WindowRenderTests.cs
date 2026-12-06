@@ -5,6 +5,7 @@ using LyleClip.App.Overlay;
 using LyleClip.App.Settings;
 using LyleClip.Core;
 using LyleClip.Core.Clips;
+using LyleClip.Core.Updates;
 using LyleClip.Presentation;
 
 namespace LyleClip.App.Tests;
@@ -39,7 +40,8 @@ public class WindowRenderTests
     {
         Wpf.Use(dark, language);
         using var scenario = new Scenario();
-        var actions = new SettingsActions { RunningApps = () => Apps, KnownApps = () => Apps };
+        using var updates = new UpdatesFixture(scenario);
+        var actions = new SettingsActions { RunningApps = () => Apps, KnownApps = () => Apps, Updates = updates.Model };
         var window = new SettingsWindow(new SettingsViewModel(scenario.Settings, actions), scenario.Icons);
         await Wpf.ShowAsync(window);
         string[] pages = ["general", "shortcuts", "exclusions", "storage", "about"];
@@ -50,6 +52,46 @@ public class WindowRenderTests
             Display.AssertSound($"settings page {pages[index]}");
             Shots.Save($"settings-{pages[index]}-{Appearance.Name(dark, language)}", window);
         }
+    });
+
+    /// <summary>"关于"页的检查更新一行说的每一种话:还没检查、正在检查、有新版本、已是最新、没检查成。</summary>
+    [Theory]
+    [MemberData(nameof(Appearance.All), MemberType = typeof(Appearance))]
+    public Task AboutPageRendersEveryUpdateState(bool dark, string language) => Wpf.RunAsync(async () =>
+    {
+        Wpf.Use(dark, language);
+        using var scenario = new Scenario();
+        using var updates = new UpdatesFixture(scenario);
+        var window = new SettingsWindow(new SettingsViewModel(scenario.Settings, updates.Actions), scenario.Icons);
+        await Wpf.ShowAsync(window);
+        window.Tabs.SelectedIndex = 4;
+        await Wpf.IdleAsync();
+        var check = window.ButtonLabeled(Strings.AboutCheckForUpdates);
+
+        void Capture(string state)
+        {
+            Display.AssertSound($"about page, {state}");
+            Shots.Save($"about-{state}-{Appearance.Name(dark, language)}", window);
+        }
+
+        Capture("idle");
+
+        var answer = new TaskCompletionSource<ReleaseInfo?>();
+        updates.Answer = () => answer.Task;
+        await Ui.ClickAsync(check);
+        Capture("checking");
+
+        answer.SetResult(UpdatesFixture.Release("0.2.0"));
+        await Wpf.IdleAsync();
+        Capture("available");
+
+        updates.Answer = () => Task.FromResult<ReleaseInfo?>(null);
+        await Ui.ClickAsync(check);
+        Capture("up-to-date");
+
+        updates.Answer = () => throw new UpdateCheckException("offline");
+        await Ui.ClickAsync(check);
+        Capture("failed");
     });
 
     [Theory]

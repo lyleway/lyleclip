@@ -48,6 +48,10 @@ Requires Windows 10 (version 2004) or later, on x64 or ARM64. LyleClip lives in 
 
 On Windows 11, Smart App Control may block unsigned programs outright, and Windows offers no exception for a single app. If it blocks LyleClip, turn it off under **Windows Security → App & browser control → Smart App Control settings**.
 
+### Updating
+
+LyleClip never updates itself, but it tells you when a newer version is out: a dot appears on the menu bar icon (on Windows, the tray icon's tooltip mentions it), and the first item of the icon's right-click menu becomes **Version X Is Available…**, which opens the release page. Quit LyleClip and install the new version the same way as the first time. Your history and settings are kept. Settings → About also has a **Check for Updates** button.
+
 ## Quick start
 
 1. Copy as usual.
@@ -77,11 +81,13 @@ Open LyleClip once first so the history exists; after that the command works whe
 
 ## Privacy
 
-Your history stays on your computer. There is no analytics, telemetry, crash reporting, update check or sync, and the app contains no networking code.
+Your history stays on your computer. There is no analytics, telemetry, crash reporting or sync.
+
+Once a day, LyleClip asks GitHub whether a newer version exists (a check that fails is retried an hour later). It is the only network request the app makes and the only networking code in it. Nothing about you or your clipboard is sent; like any website you visit, GitHub sees your IP address and the app's name and version (`LyleClip/<version>`). To turn it off, clear **Check for Updates Automatically** in Settings → About.
 
 ## Contributing
 
-To build from source or contribute, see [CONTRIBUTING.md](CONTRIBUTING.md). Report vulnerabilities privately as described in [SECURITY.md](SECURITY.md).
+To build from source or contribute, see [CONTRIBUTING.md](CONTRIBUTING.md). Report vulnerabilities privately through [GitHub's security advisories](https://github.com/lyleway/lyleclip/security/advisories/new).
 
 ## Community support
 

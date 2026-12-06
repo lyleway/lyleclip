@@ -9,6 +9,7 @@ final class StatusItemController: NSObject, NSMenuDelegate {
         var togglePause: () -> Void = {}
         var openViewer: () -> Void = {}
         var openSettings: () -> Void = {}
+        var openUpdate: () -> Void = {}
         var quit: () -> Void = {}
     }
 
@@ -33,17 +34,25 @@ final class StatusItemController: NSObject, NSMenuDelegate {
     private let actions: Actions
     private let isPaused: () -> Bool
     private let isIconVisible: () -> Bool
+    /// 有新版本时是它的版本号:图标上的小圆点、提示文字与菜单第一项都由它而来。
+    private let availableVersion: () -> String?
     /// 系统(菜单栏设置、控制中心)可以单独隐藏某个应用的图标并记住这个选择,新建的图标会带着它。
     /// 首次 `refresh()` 会改写这个状态,所以要在创建时就读下来。
     let restoredAsHidden: Bool
 
-    init(actions: Actions, isPaused: @escaping () -> Bool, isIconVisible: @escaping () -> Bool) {
+    init(
+        actions: Actions,
+        isPaused: @escaping () -> Bool,
+        isIconVisible: @escaping () -> Bool,
+        availableVersion: @escaping () -> String?
+    ) {
         let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
         statusItem = item
         restoredAsHidden = !item.isVisible
         self.actions = actions
         self.isPaused = isPaused
         self.isIconVisible = isIconVisible
+        self.availableVersion = availableVersion
         super.init()
         menu.delegate = self
         if let button = item.button {
@@ -51,22 +60,24 @@ final class StatusItemController: NSObject, NSMenuDelegate {
             button.action = #selector(handleClick)
             // 左右键都在松开时响应:这时按下的过程已经结束,右键展开的菜单不会嵌套在它里面
             button.sendAction(on: [.leftMouseUp, .rightMouseUp])
-            button.toolTip = String(localized: "Open LyleClip (right-click for more options)")
         }
-        updateIcon()
+        updateAppearance()
     }
 
-    /// 暂停状态或"显示菜单栏图标"设置变化后调用:图标样式与是否显示都在这里一并更新。
+    /// 暂停状态、新版本或"显示菜单栏图标"设置变化后调用:图标样式、提示文字与是否显示都在这里一并更新。
     func refresh() {
-        updateIcon()
+        updateAppearance()
         statusItem.isVisible = isIconVisible()
     }
 
-    private func updateIcon() {
-        let symbol = isPaused() ? "pause.circle" : "doc.on.clipboard"
-        let image = NSImage(systemSymbolName: symbol, accessibilityDescription: "LyleClip")
-        image?.isTemplate = true
-        statusItem.button?.image = image
+    private var presentation: StatusItemPresentation {
+        StatusItemPresentation(isPaused: isPaused(), availableVersion: availableVersion())
+    }
+
+    private func updateAppearance() {
+        let presentation = presentation
+        statusItem.button?.image = StatusItemImage.make(symbolName: presentation.symbolName, showsBadge: presentation.showsUpdateBadge)
+        statusItem.button?.toolTip = presentation.tooltip
     }
 
     @objc private func handleClick() {
@@ -85,9 +96,13 @@ final class StatusItemController: NSObject, NSMenuDelegate {
         statusItem.menu = nil
     }
 
-    // 每次展开前重建,暂停状态与本地化文案始终是最新的
+    // 每次展开前重建,暂停状态、新版本与本地化文案始终是最新的
     func menuNeedsUpdate(_ menu: NSMenu) {
         menu.removeAllItems()
+        if let title = presentation.updateMenuTitle {
+            menu.addItem(ActionItem(title: title, handler: actions.openUpdate))
+            menu.addItem(.separator())
+        }
         menu.addItem(ActionItem(title: String(localized: "Show Panel"), handler: actions.showPanel))
         menu.addItem(.separator())
         let pauseTitle = isPaused() ? String(localized: "Resume Recording") : String(localized: "Pause Recording")

@@ -32,7 +32,7 @@ enum SettingsPane: CaseIterable {
         case .shortcuts: ShortcutsSettingsTab(store: store, commandLineTool: actions.commandLineTool)
         case .exclusions: ExclusionSettingsTab(store: store)
         case .storage: StorageSettingsTab(store: store, actions: actions)
-        case .about: AboutSettingsTab()
+        case .about: AboutSettingsTab(store: store, updates: actions.updates)
         }
     }
 }

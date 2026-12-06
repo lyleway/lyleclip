@@ -32,6 +32,8 @@ internal sealed class Product : IDisposable
             CursorHotKey = Spec(VirtualKey.F14),
             PasteLatestPlainTextHotKey = Spec(VirtualKey.F15),
             PauseHotKey = Spec(VirtualKey.F16),
+            // 测试不联网
+            ChecksForUpdates = false,
         });
         _host = AppHost.Start(Application.Current, new Launch(_instance, paths, settings, null));
     }

@@ -45,6 +45,17 @@ public static class UiText
 
     public static string Format(string pattern, string value) => string.Format(CultureInfo.CurrentCulture, pattern, value);
 
+    /// <summary>托盘图标的提示文字;有新版本时多一行说明。</summary>
+    public static string TrayTooltip(bool paused, string? availableVersion)
+    {
+        var usage = paused ? Strings.TrayTooltipPaused : Strings.TrayTooltip;
+        return availableVersion is null ? usage : $"{usage}\n{Format(Strings.TrayUpdateAvailable, availableVersion)}";
+    }
+
+    /// <summary>托盘菜单第一项的标题,点它去看新版本;没有新版本时为 null,菜单里也就没有这一项。</summary>
+    public static string? UpdateMenuTitle(string? availableVersion) =>
+        availableVersion is null ? null : Format(Strings.TrayOpenUpdate, availableVersion);
+
     public static string KindName(ClipKind kind) => kind switch
     {
         ClipKind.Text => Strings.KindText,

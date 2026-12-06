@@ -114,6 +114,8 @@
   <data name="TrayTooltipPaused" xml:space="preserve"><value>LyleClip: recording is paused</value></data>
   <data name="TrayShowPanel" xml:space="preserve"><value>Show Panel</value></data>
   <data name="TraySettings" xml:space="preserve"><value>Settings…</value></data>
+  <data name="TrayUpdateAvailable" xml:space="preserve"><value>Version {0} is available</value></data>
+  <data name="TrayOpenUpdate" xml:space="preserve"><value>Version {0} Is Available…</value></data>
   <!-- 编辑器 -->
   <data name="EditorEditText" xml:space="preserve"><value>Edit Text</value></data>
   <data name="EditorNewTextClip" xml:space="preserve"><value>New Text Clip</value></data>
@@ -287,6 +289,14 @@
   <!-- 设置:关于、欢迎、查看器 -->
   <data name="AboutVersion" xml:space="preserve"><value>Version {0}</value></data>
   <data name="AboutDescription" xml:space="preserve"><value>A native clipboard manager built for learning. Its design is inspired by PasteNow; it is an independent project and is not affiliated with PasteNow.</value></data>
+  <data name="AboutCheckForUpdates" xml:space="preserve"><value>Check for Updates</value></data>
+  <data name="AboutCheckAutomatically" xml:space="preserve"><value>Check for Updates Automatically</value></data>
+  <data name="AboutChecking" xml:space="preserve"><value>Checking for updates…</value></data>
+  <data name="AboutUpToDate" xml:space="preserve"><value>LyleClip is up to date.</value></data>
+  <data name="AboutUpdateAvailable" xml:space="preserve"><value>Version {0} is available.</value></data>
+  <data name="AboutViewRelease" xml:space="preserve"><value>View Release…</value></data>
+  <data name="AboutCheckFailed" xml:space="preserve"><value>Couldn't check for updates. Try again later.</value></data>
+  <data name="AboutUpdatesNote" xml:space="preserve"><value>Once a day, LyleClip asks GitHub whether a newer version exists. Nothing about you or your clipboard is sent.</value></data>
   <data name="WelcomeTitle" xml:space="preserve"><value>Welcome to LyleClip</value></data>
   <data name="WelcomeMessage" xml:space="preserve"><value>Copy as usual. Press {0} or click the tray icon any time to see everything you've copied.</value></data>
   <data name="WelcomeGetStarted" xml:space="preserve"><value>Get Started</value></data>
