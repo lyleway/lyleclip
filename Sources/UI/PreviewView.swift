@@ -49,6 +49,8 @@ struct BubbleShape: Shape {
 struct PreviewDetailView: View {
     static let contentWidth: CGFloat = 400
     static let maxContentHeight: CGFloat = 420
+    /// 预览里的图片最多占这么大(点);解码以它为界,Retina 屏上也是清晰的。
+    static let imageBox = CGSize(width: contentWidth, height: maxContentHeight)
     /// 正文与卡片边缘之间的留白。
     static let padding: CGFloat = 18
     /// 窗口比卡片多出的透明边距,留给阴影。窗口的位置按卡片(而不是窗口)对齐。
@@ -103,12 +105,9 @@ struct PreviewDetailView: View {
         }
     }
 
-    @ViewBuilder private var imageContent: some View {
-        if let url = payload.imageURL, let image = IconCache.thumbnail(at: url, maxPixelSize: 1200) {
-            Image(nsImage: image).resizable().scaledToFit().clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
-        } else {
-            Label("Image unavailable", systemImage: "photo").foregroundStyle(.secondary)
-        }
+    /// 以地址为身份:预览开着时切到另一张图,要整个重来,不能先露出上一张。
+    private var imageContent: some View {
+        PreviewImageView(url: payload.imageURL).id(payload.imageURL)
     }
 
     private var fileContent: some View {
@@ -126,6 +125,34 @@ struct PreviewDetailView: View {
             if paths.count > 8 {
                 Text("+\(paths.count - 8) more").font(.system(size: 11)).foregroundStyle(.secondary)
             }
+        }
+    }
+}
+
+/// 预览里的大图。缓存里没有清晰版本时,先用卡片缩略图占位(宽高比相同,气泡尺寸不变),
+/// 后台解码完成后换成清晰版本:首次预览一张大图时不会卡住主线程。
+private struct PreviewImageView: View {
+    let url: URL?
+    @State private var image: NSImage?
+
+    init(url: URL?) {
+        self.url = url
+        _image = State(initialValue: url.flatMap {
+            IconCache.cachedThumbnail(at: $0, fitting: PreviewDetailView.imageBox)
+                ?? IconCache.thumbnail(at: $0, fitting: ThumbnailView.box)
+        })
+    }
+
+    var body: some View {
+        if let shown = image {
+            Image(nsImage: shown).resizable().scaledToFit()
+                .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+                .task {
+                    guard let url, let sharp = await IconCache.loadThumbnail(at: url, fitting: PreviewDetailView.imageBox) else { return }
+                    image = sharp
+                }
+        } else {
+            Label("Image unavailable", systemImage: "photo").foregroundStyle(.secondary)
         }
     }
 }

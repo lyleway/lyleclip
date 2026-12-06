@@ -39,7 +39,9 @@ func makeSampleModel(style: ListStyle = .cards, selectFirst: Bool = false) throw
 
     // 预热缩略图缓存:离屏渲染不等待异步加载
     for item in try store.items(matching: ItemQuery()) where item.kind == .image {
-        if let url = store.imageURL(for: item) { IconCache.thumbnail(at: url, maxPixelSize: 640) }
+        guard let url = store.imageURL(for: item) else { continue }
+        IconCache.thumbnail(at: url, fitting: ThumbnailView.box)
+        IconCache.thumbnail(at: url, fitting: PreviewDetailView.imageBox)
     }
 
     let model = PanelViewModel(store: store, settings: settings)

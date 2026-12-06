@@ -146,6 +146,15 @@ func makeJPEGData(side: Int = 8, red: CGFloat = 1) -> Data {
     NSBitmapImageRep(data: makePNGData(side: side, red: red))!.representation(using: .jpeg, properties: [:])!
 }
 
+/// 把图片数据写进已登记的临时目录(进程退出时统一删除),返回文件地址。
+func writeTestImage(_ data: Data, pathExtension: String = "png") throws -> URL {
+    let directory = TestArtifacts.reserveDirectory()
+    try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+    let url = directory.appendingPathComponent("image.\(pathExtension)")
+    try data.write(to: url)
+    return url
+}
+
 func makeRTFData(_ text: String) -> Data {
     let attributed = NSAttributedString(string: text, attributes: [.font: NSFont.boldSystemFont(ofSize: 12)])
     return attributed.rtf(from: NSRange(location: 0, length: attributed.length), documentAttributes: [:]) ?? Data()

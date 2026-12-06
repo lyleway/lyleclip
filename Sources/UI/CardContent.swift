@@ -63,7 +63,7 @@ struct CardContentView: View {
                 .lineLimit(1)
         case .image:
             if lines > 1 {
-                ThumbnailView(url: imageURL, maxHeight: style == .grid ? 52 : 84)
+                ThumbnailView(url: imageURL, maxHeight: style == .grid ? ThumbnailView.gridMaxHeight : ThumbnailView.listMaxHeight)
                     .frame(maxWidth: .infinity, alignment: .leading)
             } else {
                 Label("Image", systemImage: "photo").font(.system(size: fontSize)).foregroundStyle(bodyColor)
@@ -114,6 +114,12 @@ struct SourceIconView: View {
 
 /// 图片缩略图:先读缓存,未命中时在后台解码,避免滚动卡顿。
 struct ThumbnailView: View {
+    static let listMaxHeight: CGFloat = 84
+    static let gridMaxHeight: CGFloat = 52
+    /// 缩略图能占的最大范围(点):高度取各列表样式里最高的一档,宽度不会超过面板。
+    /// 解码以它为界,各样式因此共用同一份缓存,也不会解出比屏幕能显示的更多的像素。
+    static let box = CGSize(width: Theme.panelWidth, height: max(listMaxHeight, gridMaxHeight))
+
     let url: URL?
     let maxHeight: CGFloat
     @State private var image: NSImage?
@@ -121,7 +127,7 @@ struct ThumbnailView: View {
     init(url: URL?, maxHeight: CGFloat) {
         self.url = url
         self.maxHeight = maxHeight
-        _image = State(initialValue: url.flatMap { IconCache.cachedThumbnail(at: $0) })
+        _image = State(initialValue: url.flatMap { IconCache.cachedThumbnail(at: $0, fitting: Self.box) })
     }
 
     var body: some View {
@@ -137,7 +143,7 @@ struct ThumbnailView: View {
         .accessibilityLabel("Image")
         .task(id: url) {
             guard let url, image == nil else { return }
-            image = await IconCache.loadThumbnail(at: url, maxPixelSize: 640)
+            image = await IconCache.loadThumbnail(at: url, fitting: Self.box)
         }
     }
 }
