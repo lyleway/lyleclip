@@ -82,6 +82,10 @@ lyleclip copy 42                                  # 把条目放进剪贴板
 
 从源码构建或参与贡献,见 [CONTRIBUTING.md](CONTRIBUTING.md)(英文)。安全问题请按 [SECURITY.md](SECURITY.md) 私下报告。
 
+## 社区支持
+
+[LINUX DO](https://linux.do/):交流使用经验、反馈问题与建议。
+
 ## 许可证
 
 [MIT](LICENSE) © 2026 Lyle Way

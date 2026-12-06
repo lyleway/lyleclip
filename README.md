@@ -82,6 +82,10 @@ Your history stays on your computer. There is no analytics, telemetry, crash rep
 
 To build from source or contribute, see [CONTRIBUTING.md](CONTRIBUTING.md). Report vulnerabilities privately as described in [SECURITY.md](SECURITY.md).
 
+## Community support
+
+Share how you use LyleClip, report problems and make suggestions on [LINUX DO](https://linux.do/).
+
 ## License
 
 [MIT](LICENSE) © 2026 Lyle Way
