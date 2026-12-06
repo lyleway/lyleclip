@@ -2,7 +2,7 @@
 
   <PropertyGroup>
     <!-- Windows 版的版本号只在这里定义;发布工作流要求标签与它一致 -->
-    <Version>0.1.1</Version>
+    <Version>0.2.0</Version>
     <Product>LyleClip</Product>
     <Authors>lyleway</Authors>
     <Copyright>Copyright (c) lyleway</Copyright>
