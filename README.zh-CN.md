@@ -13,6 +13,10 @@ macOS 与 Windows 原生剪贴板管理器。复制过的内容都保存在你�
   <img src="docs/images/panel-grid-dark.png" width="260" alt="LyleClip 面板:网格布局,深色外观">
 </p>
 
+<p align="center">
+  <img src="docs/images/settings-general-light.png" width="450" alt="LyleClip 设置窗口:通用页,浅色外观">
+</p>
+
 ## 功能
 
 - **剪贴板历史。** 文本(富文本保留格式)、链接、代码、颜色、图片和文件。

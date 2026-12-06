@@ -13,6 +13,10 @@ A native clipboard manager for macOS and Windows. Everything you copy is saved o
   <img src="docs/images/panel-grid-dark.png" width="260" alt="The LyleClip panel with grid layout, dark appearance">
 </p>
 
+<p align="center">
+  <img src="docs/images/settings-general-light.png" width="450" alt="The LyleClip settings window, General tab, light appearance">
+</p>
+
 ## Features
 
 - **Clipboard history.** Text (rich text keeps its formatting), links, code, colors, images and files.
