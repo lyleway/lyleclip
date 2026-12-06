@@ -47,7 +47,7 @@ private final class ChangeCounter { var count = 0 }
     private func bundle(version: String?) throws -> Bundle {
         let contents = TestArtifacts.reserveDirectory().appendingPathComponent("Fake.app/Contents", isDirectory: true)
         try FileManager.default.createDirectory(at: contents, withIntermediateDirectories: true)
-        var info: [String: Any] = ["CFBundleIdentifier": "test.fake"]
+        var info: [String: String] = ["CFBundleIdentifier": "test.fake"]
         if let version { info["CFBundleShortVersionString"] = version }
         try (info as NSDictionary).write(to: contents.appendingPathComponent("Info.plist"))
         return try #require(Bundle(url: contents.deletingLastPathComponent()))

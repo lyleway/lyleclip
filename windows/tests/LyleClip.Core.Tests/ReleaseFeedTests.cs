@@ -9,27 +9,25 @@ public sealed class ReleaseFeedTests
     /// <summary>macOS 版发布的标签前缀;Windows 版的前缀由产品代码提供,这里再写一份是为了验证两个平台互不串台。</summary>
     private const string MacTagPrefix = "v";
 
+    /// <summary>GitHub 的字段名是小写加下划线(tag_name、html_url),条目按这个规则写成 JSON。</summary>
+    private static readonly JsonSerializerOptions GitHubNaming = new() { PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower };
+
     private static string Page(string tag) => $"https://github.com/lyleway/lyleclip/releases/tag/{tag}";
 
     /// <summary>GitHub 发布列表里一个条目的形状:除了被解析的四个字段,还带着解析不关心的其余字段。</summary>
-    private static object Entry(string tag, bool draft = false, bool prerelease = false, string? url = null) => new
-    {
-        id = 1,
-        tag_name = tag,
-        name = tag,
-        draft,
-        prerelease,
-        html_url = url ?? Page(tag),
-        assets = new[] { new { name = "LyleClip.zip", size = 1 } },
-        body = "notes",
-    };
+    private sealed record FeedEntry(int Id, string TagName, string Name, bool Draft, bool Prerelease, string HtmlUrl, FeedAsset[] Assets, string Body);
 
-    private static byte[] Feed(params object[] entries) => JsonSerializer.SerializeToUtf8Bytes(entries);
+    private sealed record FeedAsset(string Name, int Size);
 
-    private static ReleaseInfo? WindowsLatest(params object[] entries) =>
+    private static FeedEntry Entry(string tag, bool draft = false, bool prerelease = false, string? url = null) =>
+        new(1, tag, tag, draft, prerelease, url ?? Page(tag), [new FeedAsset("LyleClip.zip", 1)], "notes");
+
+    private static byte[] Feed(params FeedEntry[] entries) => JsonSerializer.SerializeToUtf8Bytes(entries, GitHubNaming);
+
+    private static ReleaseInfo? WindowsLatest(params FeedEntry[] entries) =>
         ReleaseFeed.Latest(Feed(entries), ReleaseFeed.WindowsTagPrefix, includesPrereleases: true);
 
-    private static ReleaseInfo? MacLatest(params object[] entries) =>
+    private static ReleaseInfo? MacLatest(params FeedEntry[] entries) =>
         ReleaseFeed.Latest(Feed(entries), MacTagPrefix, includesPrereleases: false);
 
     private static ReleaseInfo? Latest(string json, string prefix = ReleaseFeed.WindowsTagPrefix) =>

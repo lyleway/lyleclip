@@ -105,7 +105,7 @@ private actor Gate {
         let defaults = makeIsolatedDefaults()
         let indexer = ImageTextIndexer(store: store) { _ in "complete text with a code payload" }
 
-        indexer.requeueOutdatedImages(defaults: defaults)
+        indexer.requeueOutdatedImages(defaults: defaults, environment: [:])
         #expect(try store.imagesAwaitingRecognition(limit: 10).map(\.id) == [blank, page], "升级后已识别的图片全部重新排队")
 
         indexer.start()
@@ -113,7 +113,7 @@ private actor Gate {
         #expect(try store.count(matching: ItemQuery(search: "payload")) == 2)
 
         try store.setRecognizedText("", for: blank)
-        indexer.requeueOutdatedImages(defaults: defaults)
+        indexer.requeueOutdatedImages(defaults: defaults, environment: [:])
         #expect(try pendingCount(store) == 0, "只做一次:同一个版本下识别过的图片不再重复排队")
     }
 
@@ -122,12 +122,26 @@ private actor Gate {
         let defaults = makeIsolatedDefaults()
         let indexer = ImageTextIndexer(store: store) { _ in nil }
 
-        indexer.requeueOutdatedImages(defaults: defaults)
+        indexer.requeueOutdatedImages(defaults: defaults, environment: [:])
         let image = try store.save(makeImageDraft("later"))
         try store.setRecognizedText("recognized by the current revision", for: image)
-        indexer.requeueOutdatedImages(defaults: defaults)
+        indexer.requeueOutdatedImages(defaults: defaults, environment: [:])
 
         #expect(try pendingCount(store) == 0)
+    }
+
+    @Test func aRunOnAnotherDataDirectoryNeitherQueuesImagesNorRecordsTheRevision() throws {
+        let store = try makeStore()
+        let page = try store.save(makeImageDraft("page"))
+        try store.setRecognizedText("old words", for: page)
+        let defaults = makeIsolatedDefaults()
+        let indexer = ImageTextIndexer(store: store) { _ in nil }
+
+        indexer.requeueOutdatedImages(defaults: defaults, environment: [DataDirectory.environmentKey: "/tmp/lyleclip-elsewhere"])
+        #expect(try pendingCount(store) == 0, "换了数据目录的运行不重新排队")
+
+        indexer.requeueOutdatedImages(defaults: defaults, environment: [:])
+        #expect(try pendingCount(store) == 1, "它没有把这一版记成做过:之后用默认目录启动,真实的老图片照样重新识别")
     }
 
     @Test func imagesCopiedWhileTheQueueIsRunningAreProcessedByTheSameRun() async throws {

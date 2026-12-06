@@ -18,6 +18,12 @@ import Testing
         #expect(DataDirectory.url(environment: [DataDirectory.environmentKey: ""]) == fallback, "空路径会落到当前目录")
     }
 
+    @Test func theDirectoryCountsAsOverriddenOnlyWhenTheEnvironmentNamesOne() {
+        #expect(DataDirectory.isOverridden(environment: [DataDirectory.environmentKey: "/tmp/lyleclip-elsewhere"]))
+        #expect(!DataDirectory.isOverridden(environment: [:]))
+        #expect(!DataDirectory.isOverridden(environment: [DataDirectory.environmentKey: ""]), "空值与没设置是一回事")
+    }
+
     @Test func theDefaultDirectoryIsLyleClipInApplicationSupport() {
         #expect(DataDirectory.url(environment: [:]).path.hasSuffix("/Library/Application Support/LyleClip"))
     }
