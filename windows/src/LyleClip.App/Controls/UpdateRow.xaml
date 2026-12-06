@@ -14,7 +14,6 @@
         <TextBlock x:Name="Glyph" Style="{StaticResource IconGlyph}" Margin="0,0,6,0" VerticalAlignment="Top" />
         <TextBlock x:Name="Headline" Grid.Column="1" TextWrapping="Wrap" Foreground="{DynamicResource TextPrimary}" />
       </Grid>
-      <ProgressBar x:Name="Progress" Width="160" Height="4" Margin="0,6,0,0" IsIndeterminate="True" Visibility="Collapsed" />
     </StackPanel>
     <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
       <Button x:Name="Check" MinWidth="150" Content="{x:Static p:Strings.AboutCheckForUpdates}" Click="OnCheck" />

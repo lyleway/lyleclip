@@ -42,7 +42,6 @@ internal sealed partial class UpdateRow : UserControl
         if (_model is null) return;
         var status = _model.Status;
         StatusLine.Visibility = status.Kind == UpdateStatusKind.Hidden ? Visibility.Collapsed : Visibility.Visible;
-        Progress.Visibility = status.Kind == UpdateStatusKind.Checking ? Visibility.Visible : Visibility.Collapsed;
         Glyph.Text = status.Kind switch
         {
             UpdateStatusKind.UpToDate => IconGlyphs.Check,
