@@ -22,8 +22,14 @@ final class ImageTextIndexer {
     /// 识别比上次运行时更完整了(`ImageTextRecognizer.revision` 变大):让已识别的图片重新识别一遍,
     /// 只有新版本才读得到的内容,老图片上才搜得到。每个版本只做一次;
     /// 之后入库的图片本来就按新版本识别,再来一遍只是白耗电。
-    func requeueOutdatedImages(defaults: UserDefaults = .standard) {
-        guard defaults.integer(forKey: Self.appliedRevisionKey) < ImageTextRecognizer.revision,
+    /// 「做过哪一版」记在偏好设置里,说的却是默认位置的历史库:换了数据目录运行(开发、冒烟测试)时不读不写,
+    /// 否则临时库会替真实的历史把这一版记成做过,真实的老图片就再也等不到重新识别。
+    func requeueOutdatedImages(
+        defaults: UserDefaults = .standard,
+        environment: [String: String] = ProcessInfo.processInfo.environment
+    ) {
+        guard !DataDirectory.isOverridden(environment: environment),
+              defaults.integer(forKey: Self.appliedRevisionKey) < ImageTextRecognizer.revision,
               (try? store.requeueRecognizedImages()) != nil
         else { return }
         defaults.set(ImageTextRecognizer.revision, forKey: Self.appliedRevisionKey)
