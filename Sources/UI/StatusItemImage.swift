@@ -2,9 +2,10 @@ import AppKit
 
 /// 菜单栏图标的图片。有新版本时在符号的右上角叠一个小圆点;仍是模板图片,浅色与深色菜单栏下都由系统着色。
 enum StatusItemImage {
-    private static let badgeDiameter: CGFloat = 6
+    /// 圆点再大就会咬掉「暂停」符号里右边的竖条。
+    static let badgeDiameter: CGFloat = 5.5
     /// 圆点四周挖掉的一圈:圆点不会和符号的线条糊在一起。
-    private static let badgeGap: CGFloat = 1.5
+    static let badgeGap: CGFloat = 1
 
     static func make(symbolName: String, showsBadge: Bool) -> NSImage? {
         guard let symbol = NSImage(systemSymbolName: symbolName, accessibilityDescription: "LyleClip") else { return nil }

@@ -245,3 +245,13 @@
 "Get Started" = "开始使用";
 "Version %@" = "版本 %@";
 "A native clipboard manager built for learning. Its design is inspired by PasteNow; it is an independent project and is not affiliated with PasteNow." = "一款用于学习的原生剪贴板管理器。其设计灵感来自 PasteNow;这是一个独立项目,与 PasteNow 无任何关联。";
+"Check for Updates" = "检查更新";
+"Check for Updates Automatically" = "自动检查更新";
+"Checking for updates…" = "正在检查更新…";
+"LyleClip is up to date." = "LyleClip 已是最新版本。";
+"Version %@ is available." = "发现新版本 %@。";
+"View Release…" = "查看新版本…";
+"Couldn't check for updates. Try again later." = "无法检查更新,请稍后再试。";
+"Once a day, LyleClip asks GitHub whether a newer version exists. Nothing about you or your clipboard is sent." = "每天一次,LyleClip 会向 GitHub 询问是否有新版本。不会发送任何关于你或剪贴板的信息。";
+"Version %@ is available" = "发现新版本 %@";
+"Version %@ Is Available…" = "发现新版本 %@…";
