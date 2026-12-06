@@ -141,7 +141,7 @@ import Testing
         defer { mouse.close() }
 
         mouse.click(at: Spot.checkWithStatus)
-        RunLoop.current.spin(for: 0.3)
+        mouse.settle()
         #expect(rig.fetchCount == 1, "检查期间按钮是灰的,点它不该再发一次")
 
         rig.finishHeldFetches()
@@ -170,7 +170,7 @@ import Testing
         defer { mouse.close() }
 
         mouse.click(at: Spot.viewRelease)
-        RunLoop.current.spin(for: 0.3)
+        mouse.settle()
 
         #expect(rig.opened.isEmpty)
     }

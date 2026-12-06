@@ -55,6 +55,7 @@ private final class StubURLProtocol: URLProtocol {
         #expect(request.httpBody == nil && request.httpBodyStream == nil)
         #expect(request.value(forHTTPHeaderField: "User-Agent") == "LyleClip/1.1.1 (20)")
         #expect(request.value(forHTTPHeaderField: "Accept") == "application/vnd.github+json")
+        #expect(request.value(forHTTPHeaderField: "Accept-Language") == "en", "不能把用户的系统语言带出去")
         #expect(request.value(forHTTPHeaderField: "Cookie") == nil)
         #expect(request.value(forHTTPHeaderField: "Authorization") == nil)
     }

@@ -20,6 +20,8 @@ struct UpdateChecker: Sendable {
     func latestRelease() async throws -> ReleaseInfo? {
         var request = URLRequest(url: Self.endpoint)
         request.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
+        // 不设的话系统会把用户的语言偏好带上;接口并不需要它
+        request.setValue("en", forHTTPHeaderField: "Accept-Language")
         request.setValue("LyleClip/\(appVersion)", forHTTPHeaderField: "User-Agent")
         let (data, response) = try await session.data(for: request)
         guard (response as? HTTPURLResponse)?.statusCode == 200 else { throw Failure.badResponse }
