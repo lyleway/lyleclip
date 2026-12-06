@@ -146,6 +146,16 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         set => Change(settings => settings with { PlaysSoundOnCopy = value });
     }
 
+    // MARK: - 关于
+
+    public UpdateViewModel? Updates => _actions.Updates;
+
+    public bool ChecksForUpdates
+    {
+        get => _store.Current.ChecksForUpdates;
+        set => Change(settings => settings with { ChecksForUpdates = value });
+    }
+
     // MARK: - 快捷键
 
     public void RestoreDefaultShortcuts() => Change(settings => settings.WithDefaultHotKeys());

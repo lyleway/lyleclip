@@ -102,4 +102,50 @@ public sealed class UiTextTests
 
         Assert.Equal("12 字节", UiText.ByteSize(12));
     }
+
+    [Fact]
+    public void TheTrayTooltipGainsALineOnlyWhenANewVersionIsAvailable()
+    {
+        using var _ = UiCulture.Use("en-US");
+
+        Assert.Equal("Open LyleClip (right-click for more options)", UiText.TrayTooltip(paused: false, availableVersion: null));
+        Assert.Equal("LyleClip: recording is paused", UiText.TrayTooltip(paused: true, availableVersion: null));
+        Assert.Equal("Open LyleClip (right-click for more options)\nVersion 0.2.0 is available", UiText.TrayTooltip(paused: false, availableVersion: "0.2.0"));
+        Assert.Equal("LyleClip: recording is paused\nVersion 0.2.0 is available", UiText.TrayTooltip(paused: true, availableVersion: "0.2.0"));
+    }
+
+    [Fact]
+    public void TheTrayTooltipNoticeIsTranslated()
+    {
+        using var _ = UiCulture.Use("zh-Hans");
+
+        Assert.Equal("打开 LyleClip（右键查看更多选项）\n发现新版本 0.2.0", UiText.TrayTooltip(paused: false, availableVersion: "0.2.0"));
+    }
+
+    [Theory]
+    [InlineData("en-US", false)]
+    [InlineData("en-US", true)]
+    [InlineData("zh-Hans", false)]
+    [InlineData("zh-Hans", true)]
+    public void TheTrayTooltipFitsWhatWindowsShowsEvenForALongVersion(string language, bool paused)
+    {
+        using var _ = UiCulture.Use(language);
+
+        // 托盘提示最多 127 个字符,超出的部分被截掉:新版本那一行排在最后,最先丢的就是它
+        Assert.InRange(UiText.TrayTooltip(paused, "123.456.789.1234").Length, 1, 127);
+    }
+
+    [Fact]
+    public void TheTrayMenuHasAnUpdateItemOnlyWhenANewVersionIsAvailable()
+    {
+        using (UiCulture.Use("en-US"))
+        {
+            Assert.Null(UiText.UpdateMenuTitle(null));
+            Assert.Equal("Version 0.2.0 Is Available…", UiText.UpdateMenuTitle("0.2.0"));
+        }
+        using (UiCulture.Use("zh-Hans"))
+        {
+            Assert.Equal("发现新版本 0.2.0…", UiText.UpdateMenuTitle("0.2.0"));
+        }
+    }
 }

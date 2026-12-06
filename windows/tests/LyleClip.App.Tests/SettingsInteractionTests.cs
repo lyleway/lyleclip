@@ -5,6 +5,7 @@ using LyleClip.App.Controls;
 using LyleClip.App.Dialogs;
 using LyleClip.App.Settings;
 using LyleClip.Core.Settings;
+using LyleClip.Core.Updates;
 using LyleClip.DesktopKit;
 using LyleClip.Presentation;
 
@@ -16,6 +17,7 @@ public class SettingsInteractionTests
     private const int Shortcuts = 1;
     private const int Exclusions = 2;
     private const int Storage = 3;
+    private const int About = 4;
 
     [Fact]
     public Task SwitchesWriteTheSettingsImmediately() => Wpf.RunAsync(async () =>
@@ -194,6 +196,61 @@ public class SettingsInteractionTests
         await Ui.ClickAsync(window.ButtonLabeled(Strings.StorageExportBackup));
 
         await UiThread.WaitUntilAsync(() => window.Texts().Contains(UiText.Exported(8)), "the result of the export to be shown");
+    });
+
+    [Fact]
+    public Task CheckingForUpdatesShowsTheResultAndOffersTheNewVersion() => Wpf.RunAsync(async () =>
+    {
+        using var scenario = new Scenario();
+        using var updates = new UpdatesFixture(scenario) { Answer = () => Task.FromResult<ReleaseInfo?>(UpdatesFixture.Release("0.2.0")) };
+        var window = await OpenAsync(scenario, updates.Actions, About);
+        var view = window.ButtonLabeled(Strings.AboutViewRelease);
+        Assert.False(view.IsVisible, "there is nothing to view before a newer version is found");
+
+        await Ui.ClickAsync(window.ButtonLabeled(Strings.AboutCheckForUpdates));
+
+        Assert.Contains(UiText.Format(Strings.AboutUpdateAvailable, "0.2.0"), window.Texts());
+        Assert.True(view.IsVisible);
+        await Ui.ClickAsync(view);
+        Assert.Equal([new Uri("https://github.com/lyleway/lyleclip/releases/tag/windows-v0.2.0")], updates.Opened);
+    });
+
+    [Fact]
+    public Task AFailedUpdateCheckIsExplainedAndCanBeRetried() => Wpf.RunAsync(async () =>
+    {
+        using var scenario = new Scenario();
+        using var updates = new UpdatesFixture(scenario) { Answer = () => throw new UpdateCheckException("offline") };
+        var window = await OpenAsync(scenario, updates.Actions, About);
+        var check = window.ButtonLabeled(Strings.AboutCheckForUpdates);
+
+        await Ui.ClickAsync(check);
+
+        Assert.Contains(Strings.AboutCheckFailed, window.Texts());
+        Assert.True(check.IsEnabled, "the user must be able to try again");
+    });
+
+    [Fact]
+    public Task TheAutomaticCheckSwitchWritesTheSetting() => Wpf.RunAsync(async () =>
+    {
+        using var scenario = new Scenario();
+        using var updates = new UpdatesFixture(scenario);
+        var window = await OpenAsync(scenario, updates.Actions, About);
+        var box = window.CheckBoxLabeled(Strings.AboutCheckAutomatically);
+        Assert.True(box.IsChecked, "automatic checks are on by default");
+
+        await Ui.ClickAsync(box);
+
+        Assert.False(scenario.Settings.Current.ChecksForUpdates);
+    });
+
+    [Fact]
+    public Task WithoutUpdateStateTheAboutPageHasNoUpdateControls() => Wpf.RunAsync(async () =>
+    {
+        using var scenario = new Scenario();
+        var window = await OpenAsync(scenario, new SettingsActions(), About);
+
+        Assert.False(window.ButtonLabeled(Strings.AboutCheckForUpdates).IsVisible);
+        Assert.False(window.CheckBoxLabeled(Strings.AboutCheckAutomatically).IsVisible);
     });
 
     private static async Task<SettingsWindow> OpenAsync(Scenario scenario, SettingsActions actions, int page = 0)

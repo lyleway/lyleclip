@@ -43,6 +43,9 @@ public sealed class SettingsActions
     /// <summary>向系统注册没有成功的快捷键:被 Windows 或别的程序占用了。</summary>
     public Func<IReadOnlySet<HotKeySlot>> UnavailableHotKeys { get; set; } = static () => new HashSet<HotKeySlot>();
 
+    /// <summary>新版本的检查与提示,与托盘共用一个;宿主不提供时"关于"页不出现这一块。</summary>
+    public UpdateViewModel? Updates { get; set; }
+
     private sealed class NoSuspension : IDisposable
     {
         public static NoSuspension Instance { get; } = new();

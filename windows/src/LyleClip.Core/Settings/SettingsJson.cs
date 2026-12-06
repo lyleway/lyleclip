@@ -52,6 +52,7 @@ internal static class SettingsJson
             RetentionDays = Field(root, "retentionDays", defaults.RetentionDays),
             Exclusion = ReadExclusion(root, "exclusion", defaults.Exclusion),
             Language = Field(root, "language", defaults.Language),
+            ChecksForUpdates = Field(root, "checksForUpdates", defaults.ChecksForUpdates),
         };
     }
 

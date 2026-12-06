@@ -26,6 +26,7 @@ public sealed class SettingsViewModelTests : IDisposable
         Model.PlaysSoundOnCopy = true;
         Model.MaxItems = 500;
         Model.RetentionDays = 30;
+        Model.ChecksForUpdates = false;
 
         Assert.Equal(
             new AppSettings
@@ -40,8 +41,21 @@ public sealed class SettingsViewModelTests : IDisposable
                 PlaysSoundOnCopy = true,
                 MaxItems = 500,
                 RetentionDays = 30,
+                ChecksForUpdates = false,
             },
             Current);
+    }
+
+    [Fact]
+    public void TheUpdateStateComesFromTheHostAndIsAbsentWithoutOne()
+    {
+        Assert.Null(Model.Updates);
+
+        using var rig = new UpdateRig();
+        var updates = rig.Create();
+        _harness.Actions.Updates = updates;
+
+        Assert.Same(updates, Model.Updates);
     }
 
     [Fact]

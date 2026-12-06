@@ -27,6 +27,7 @@ internal sealed partial class AppHost
             KnownApps = KnownApps,
             SuspendHotKeys = SuspendHotKeys,
             UnavailableHotKeys = () => _unavailableHotKeys,
+            Updates = _updates,
         };
     }
 

@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using LyleClip.App.Hosting;
 using LyleClip.Core.Clips;
+using LyleClip.Core.Settings;
 using LyleClip.Core.Storage;
 using LyleClip.Platform.Shell;
 
@@ -30,6 +31,8 @@ public class PublishedProductTests
         Directory.CreateDirectory(directory);
         // 欢迎窗口是全新安装的第一件事,会抢走前台;这里验证的是日常使用
         File.WriteAllBytes(new AppPaths(directory).WelcomeMarker, []);
+        // 测试不联网:程序启动半分钟后会去问 GitHub 有没有新版本,测试里不让它问
+        new SettingsStore(new AppPaths(directory).Settings).Update(settings => settings with { ChecksForUpdates = false });
         using var target = await TargetApp.StartAsync();
         await Desktop.BringToFrontAsync(target.Window);
         using var program = Start(executable!, directory);

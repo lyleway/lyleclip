@@ -66,6 +66,9 @@ public sealed record AppSettings
 
     public AppLanguage Language { get; init; } = AppLanguage.System;
 
+    /// <summary>每天向 GitHub 问一次有没有新版本。默认开启:这个应用不会自己更新,不主动告知,用户永远不会知道有新版。</summary>
+    public bool ChecksForUpdates { get; init; } = true;
+
     /// <summary>已分配出去的全局快捷键,录入新组合键时据此避免两个功能共用同一个。</summary>
     [JsonIgnore]
     public IReadOnlyList<HotKeySpec> AssignedHotKeys =>

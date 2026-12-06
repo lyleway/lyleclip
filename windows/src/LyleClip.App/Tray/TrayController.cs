@@ -7,7 +7,8 @@ using LyleClip.Presentation;
 namespace LyleClip.App.Tray;
 
 /// <summary>托盘菜单里各项的去向。</summary>
-internal sealed record TrayActions(Action TogglePanel, Action ShowPanel, Action TogglePause, Action OpenViewer, Action OpenSettings, Action Quit);
+internal sealed record TrayActions(
+    Action TogglePanel, Action ShowPanel, Action TogglePause, Action OpenViewer, Action OpenSettings, Action OpenUpdate, Action Quit);
 
 /// <summary>
 /// 通知区域里的图标:左键直接开关面板,右键展开菜单。暂停记录时换成灰色图标,图标是否显示由设置决定。
@@ -21,15 +22,18 @@ internal sealed class TrayController : IDisposable
     private readonly TrayActions _actions;
     private readonly Func<bool> _isPaused;
     private readonly Func<bool> _isVisible;
+    private readonly Func<string?> _availableVersion;
     private readonly NativeIcon? _normalIcon;
     private readonly NativeIcon? _pausedIcon;
     private readonly TrayMenuHost _host = new();
 
-    public TrayController(MessageWindow window, TrayActions actions, Func<bool> isPaused, Func<bool> isVisible)
+    /// <param name="availableVersion">有新版本时是它的版本号:图标的提示文字与菜单第一项都由它而来。</param>
+    public TrayController(MessageWindow window, TrayActions actions, Func<bool> isPaused, Func<bool> isVisible, Func<string?> availableVersion)
     {
         _actions = actions;
         _isPaused = isPaused;
         _isVisible = isVisible;
+        _availableVersion = availableVersion;
         var size = NativeIcon.SmallSize;
         _normalIcon = Environment.ProcessPath is { } program ? NativeIcon.Load(program, size) : null;
         _pausedIcon = NativeIcon.Load(Path.Combine(AppContext.BaseDirectory, PausedIconFile), size);
@@ -39,7 +43,7 @@ internal sealed class TrayController : IDisposable
         Refresh();
     }
 
-    /// <summary>暂停状态或"显示托盘图标"设置变化后调用:图标样式与是否显示一并更新。</summary>
+    /// <summary>暂停状态、新版本或"显示托盘图标"设置变化后调用:图标样式、提示文字与是否显示一并更新。</summary>
     public void Refresh()
     {
         if (!_isVisible())
@@ -48,7 +52,7 @@ internal sealed class TrayController : IDisposable
             return;
         }
         var paused = _isPaused();
-        _icon.Show((paused ? _pausedIcon : _normalIcon)?.Handle ?? 0, paused ? Strings.TrayTooltipPaused : Strings.TrayTooltip);
+        _icon.Show((paused ? _pausedIcon : _normalIcon)?.Handle ?? 0, UiText.TrayTooltip(paused, _availableVersion()));
     }
 
     public void Dispose()
@@ -59,10 +63,15 @@ internal sealed class TrayController : IDisposable
         _host.Close();
     }
 
-    /// <summary>每次展开时重新建菜单,暂停状态的措辞总是最新的。</summary>
+    /// <summary>每次展开时重新建菜单,暂停状态的措辞与新版本的提示总是最新的。</summary>
     private void ShowMenu(int x, int y)
     {
         var menu = new ContextMenu();
+        if (UiText.UpdateMenuTitle(_availableVersion()) is { } updateTitle)
+        {
+            menu.Items.Add(MenuItems.Create(updateTitle, _actions.OpenUpdate));
+            menu.Items.Add(new Separator());
+        }
         menu.Items.Add(MenuItems.Create(Strings.TrayShowPanel, _actions.ShowPanel));
         menu.Items.Add(new Separator());
         menu.Items.Add(MenuItems.Create(_isPaused() ? Strings.MenuResumeRecording : Strings.MenuPauseRecording, _actions.TogglePause));

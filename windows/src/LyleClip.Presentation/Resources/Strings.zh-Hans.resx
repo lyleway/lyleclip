@@ -114,6 +114,8 @@
   <data name="TrayTooltipPaused" xml:space="preserve"><value>LyleClip：已暂停记录</value></data>
   <data name="TrayShowPanel" xml:space="preserve"><value>显示面板</value></data>
   <data name="TraySettings" xml:space="preserve"><value>设置…</value></data>
+  <data name="TrayUpdateAvailable" xml:space="preserve"><value>发现新版本 {0}</value></data>
+  <data name="TrayOpenUpdate" xml:space="preserve"><value>发现新版本 {0}…</value></data>
   <!-- 编辑器 -->
   <data name="EditorEditText" xml:space="preserve"><value>编辑文本</value></data>
   <data name="EditorNewTextClip" xml:space="preserve"><value>新建文本剪贴</value></data>
@@ -287,6 +289,14 @@
   <!-- 设置:关于、欢迎、查看器 -->
   <data name="AboutVersion" xml:space="preserve"><value>版本 {0}</value></data>
   <data name="AboutDescription" xml:space="preserve"><value>一款用于学习的原生剪贴板管理器。其设计灵感来自 PasteNow；这是一个独立项目，与 PasteNow 无任何关联。</value></data>
+  <data name="AboutCheckForUpdates" xml:space="preserve"><value>检查更新</value></data>
+  <data name="AboutCheckAutomatically" xml:space="preserve"><value>自动检查更新</value></data>
+  <data name="AboutChecking" xml:space="preserve"><value>正在检查更新…</value></data>
+  <data name="AboutUpToDate" xml:space="preserve"><value>LyleClip 已是最新版本。</value></data>
+  <data name="AboutUpdateAvailable" xml:space="preserve"><value>发现新版本 {0}。</value></data>
+  <data name="AboutViewRelease" xml:space="preserve"><value>查看新版本…</value></data>
+  <data name="AboutCheckFailed" xml:space="preserve"><value>无法检查更新，请稍后再试。</value></data>
+  <data name="AboutUpdatesNote" xml:space="preserve"><value>每天一次，LyleClip 会向 GitHub 询问是否有新版本。不会发送任何关于你或剪贴板的信息。</value></data>
   <data name="WelcomeTitle" xml:space="preserve"><value>欢迎使用 LyleClip</value></data>
   <data name="WelcomeMessage" xml:space="preserve"><value>照常复制就好。随时按 {0} 或点击托盘图标，查看复制过的所有内容。</value></data>
   <data name="WelcomeGetStarted" xml:space="preserve"><value>开始使用</value></data>
