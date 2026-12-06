@@ -9,12 +9,9 @@
 macOS 与 Windows 原生剪贴板管理器。复制过的内容都保存在你的电脑上,一个快捷键就能找回。
 
 <p align="center">
-  <img src="docs/images/panel-cards-light.png" width="260" alt="LyleClip 面板:卡片布局,浅色外观">
-  <img src="docs/images/panel-grid-dark.png" width="260" alt="LyleClip 面板:网格布局,深色外观">
-</p>
-
-<p align="center">
-  <img src="docs/images/settings-general-light.png" width="450" alt="LyleClip 设置窗口:通用页,浅色外观">
+  <img src="docs/images/panel-cards-light.png" width="26%" alt="LyleClip 面板:卡片布局,浅色外观">
+  <img src="docs/images/panel-grid-dark.png" width="26%" alt="LyleClip 面板:网格布局,深色外观">
+  <img src="docs/images/settings-general-light.png" width="41%" alt="LyleClip 设置窗口:通用页,浅色外观">
 </p>
 
 ## 功能

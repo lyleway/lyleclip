@@ -9,12 +9,9 @@ English | [简体中文](README.zh-CN.md)
 A native clipboard manager for macOS and Windows. Everything you copy is saved on your computer, one shortcut away.
 
 <p align="center">
-  <img src="docs/images/panel-cards-light.png" width="260" alt="The LyleClip panel with card layout, light appearance">
-  <img src="docs/images/panel-grid-dark.png" width="260" alt="The LyleClip panel with grid layout, dark appearance">
-</p>
-
-<p align="center">
-  <img src="docs/images/settings-general-light.png" width="450" alt="The LyleClip settings window, General tab, light appearance">
+  <img src="docs/images/panel-cards-light.png" width="26%" alt="The LyleClip panel with card layout, light appearance">
+  <img src="docs/images/panel-grid-dark.png" width="26%" alt="The LyleClip panel with grid layout, dark appearance">
+  <img src="docs/images/settings-general-light.png" width="41%" alt="The LyleClip settings window, General tab, light appearance">
 </p>
 
 ## Features
