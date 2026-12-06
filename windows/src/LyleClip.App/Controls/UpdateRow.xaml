@@ -5,10 +5,15 @@
              xmlns:p="clr-namespace:LyleClip.Presentation;assembly=LyleClip.Presentation">
   <StackPanel HorizontalAlignment="Center">
     <StackPanel x:Name="StatusLine" Margin="0,0,0,10">
-      <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+      <!-- 用网格而不是横向的 StackPanel:后者给子元素无限宽度,文字永远不会换行 -->
+      <Grid HorizontalAlignment="Center">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="Auto" />
+          <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
         <TextBlock x:Name="Glyph" Style="{StaticResource IconGlyph}" Margin="0,0,6,0" VerticalAlignment="Top" />
-        <TextBlock x:Name="Headline" TextWrapping="Wrap" Foreground="{DynamicResource TextPrimary}" />
-      </StackPanel>
+        <TextBlock x:Name="Headline" Grid.Column="1" TextWrapping="Wrap" Foreground="{DynamicResource TextPrimary}" />
+      </Grid>
       <ProgressBar x:Name="Progress" Width="160" Height="4" Margin="0,6,0,0" IsIndeterminate="True" Visibility="Collapsed" />
     </StackPanel>
     <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
