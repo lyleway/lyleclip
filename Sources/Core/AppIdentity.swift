@@ -11,4 +11,9 @@ enum AppIdentity {
         let info = bundle.infoDictionary
         return "\(info?["CFBundleShortVersionString"] as? String ?? "1.0") (\(info?["CFBundleVersion"] as? String ?? "1"))"
     }
+
+    /// 用来和新发布比较的版本号(不含构建号);读不出合法的版本号时为 nil。
+    static func releaseVersion(of bundle: Bundle) -> ReleaseVersion? {
+        (bundle.infoDictionary?["CFBundleShortVersionString"] as? String).flatMap(ReleaseVersion.init)
+    }
 }

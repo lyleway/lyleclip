@@ -51,6 +51,8 @@ struct AppSettings: Codable, Equatable {
     var retentionDays = 0
     var exclusion = ExclusionRules()
     var language: AppLanguage = .system
+    /// 每天向 GitHub 问一次有没有新版本。默认开启:这个应用不会自己更新,不主动告知,用户永远不会知道有新版。
+    var checksForUpdates = true
 
     /// 已分配出去的全局快捷键,录入新组合键时据此避免两个功能共用同一个。
     var assignedHotKeys: [HotKeySpec] {
@@ -102,6 +104,7 @@ struct AppSettings: Codable, Equatable {
         retentionDays = value(.retentionDays, retentionDays)
         exclusion = value(.exclusion, exclusion)
         language = value(.language, language)
+        checksForUpdates = value(.checksForUpdates, checksForUpdates)
     }
 }
 

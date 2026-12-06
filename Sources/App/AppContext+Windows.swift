@@ -12,7 +12,8 @@ extension AppContext {
             importBackup: { [weak self] progress in try await self?.importBackup(progress: progress) },
             importFromMaccy: { [weak self] progress in try await self?.importHistory(of: .maccy, progress: progress) },
             importFromPasteNow: { [weak self] progress in try await self?.importHistory(of: .pasteNow, progress: progress) },
-            commandLineTool: CLIInstaller.standard
+            commandLineTool: CLIInstaller.standard,
+            updates: updates
         )
         windows.presentSingleton(id: "settings") {
             SettingsWindow.make(

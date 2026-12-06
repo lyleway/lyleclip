@@ -16,6 +16,7 @@ final class AppContext {
     let panelController: PanelController
     let monitor: PasteboardMonitor
     let imageIndexer: ImageTextIndexer
+    let updates: UpdateModel
     let windows = WindowCoordinator()
     private let pasteService: PasteService
     private let hotKeys = HotKeyCenter()
@@ -30,6 +31,16 @@ final class AppContext {
         track: { [settings] in _ = settings.settings.showsMenuBarIcon },
         onChange: { [weak self] in self?.statusItem.refresh() }
     )
+    /// 发现或不再有新版本后,菜单栏图标上的小圆点随之出现或消失。
+    private lazy var updateBadgeObservation = ObservationLoop(
+        track: { [updates] in _ = updates.availableRelease },
+        onChange: { [weak self] in self?.statusItem.refresh() }
+    )
+    /// 设置里切换"自动检查更新"后立即生效。
+    private lazy var updateSettingObservation = ObservationLoop(
+        track: { [settings] in _ = settings.settings.checksForUpdates },
+        onChange: { [updates] in updates.automaticChecksSettingDidChange() }
+    )
 
     init(store: ClipStore) {
         self.store = store
@@ -37,6 +48,13 @@ final class AppContext {
         let panelController = PanelController(model: model, settings: settings)
         self.model = model
         self.panelController = panelController
+        let updateChecker = UpdateChecker(appVersion: AppIdentity.versionDisplay(of: .main))
+        updates = UpdateModel(
+            currentVersion: AppIdentity.releaseVersion(of: .main),
+            isAutomaticEnabled: { [settings] in settings.settings.checksForUpdates },
+            fetchLatest: { try await updateChecker.latestRelease() },
+            openURL: { _ = NSWorkspace.shared.open($0) }
+        )
         monitor = PasteboardMonitor(store: store, settings: settings)
         let recognitionWorker = RecognitionWorker()
         imageIndexer = ImageTextIndexer(store: store) { await recognitionWorker.recognize($0) }
@@ -57,6 +75,9 @@ final class AppContext {
         registerHotKeys()
         hotKeySettingsObservation.start()
         menuBarIconObservation.start()
+        updateBadgeObservation.start()
+        updateSettingObservation.start()
+        updates.startAutomaticChecks()
         monitor.start()
         // 补齐升级前已经入库的图片
         imageIndexer.requeueOutdatedImages()
@@ -123,13 +144,15 @@ final class AppContext {
                 togglePause: { [weak self] in self?.togglePause() },
                 openViewer: { [weak self] in self?.showPasteboardViewer() },
                 openSettings: { [weak self] in self?.showSettings() },
+                openUpdate: { [weak self] in self?.updates.openAvailableRelease() },
                 quit: { NSApp.terminate(nil) }
             ),
             isPaused: { [weak self] in self?.monitor.isPaused ?? false },
             isIconVisible: { [weak self] in
                 guard let self else { return true }
                 return settings.settings.isMenuBarIconVisible(whileRecordingPaused: monitor.isPaused)
-            }
+            },
+            availableVersion: { [weak self] in self?.updates.availableRelease?.version.text }
         )
         // 用户在系统设置里隐藏过图标:沿用这个选择,而不是每次启动都把它重新显示出来
         if controller.restoredAsHidden { settings.settings.showsMenuBarIcon = false }

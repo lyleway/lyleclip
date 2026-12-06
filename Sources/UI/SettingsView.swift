@@ -10,6 +10,8 @@ struct SettingsActions {
     var importFromPasteNow: DataTransferModel.Runner = { _ in nil }
     /// 命令行工具的安装位置;宿主不提供时设置里不出现这一项。
     var commandLineTool: CLIInstaller?
+    /// 新版本的检查与提示;宿主不提供时「关于」页不出现这一块。
+    var updates: UpdateModel?
 }
 
 struct GeneralSettingsTab: View {
@@ -151,6 +153,8 @@ struct ShortcutsSettingsTab: View {
 }
 
 struct AboutSettingsTab: View {
+    @Bindable var store: SettingsStore
+    var updates: UpdateModel?
     private var version: String { AppIdentity.versionDisplay(of: .main) }
 
     var body: some View {
@@ -160,6 +164,7 @@ struct AboutSettingsTab: View {
                 .frame(width: 84, height: 84)
             Text(verbatim: "LyleClip").font(.title2.weight(.semibold))
             Text("Version \(version)").foregroundStyle(.secondary)
+            if let updates { UpdateSection(model: updates, store: store).padding(.top, 6) }
             Text("A native clipboard manager built for learning. Its design is inspired by PasteNow; it is an independent project and is not affiliated with PasteNow.")
                 .font(.footnote)
                 .multilineTextAlignment(.center)
