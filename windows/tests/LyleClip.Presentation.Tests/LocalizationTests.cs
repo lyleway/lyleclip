@@ -57,6 +57,7 @@ public sealed partial class LocalizationTests
         nameof(Strings.KeysDelete),
         nameof(Strings.KeysUndo),
         nameof(Strings.KeysEscape),
+        nameof(Strings.AboutX),
         nameof(Strings.SizeKilobytes),
         nameof(Strings.SizeMegabytes),
         nameof(Strings.SizeGigabytes),

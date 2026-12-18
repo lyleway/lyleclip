@@ -31,10 +31,6 @@ struct UpdateSection: View {
                 }
             }
             Toggle("Check for Updates Automatically", isOn: $store.settings.checksForUpdates)
-            Text("Once a day, LyleClip asks GitHub whether a newer version exists. Nothing about you or your clipboard is sent.")
-                .font(.footnote)
-                .multilineTextAlignment(.center)
-                .foregroundStyle(.secondary)
         }
         .frame(maxWidth: 360)
     }

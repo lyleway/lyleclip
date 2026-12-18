@@ -157,6 +157,7 @@
 "Paste with Original Formatting" = "保留原格式粘贴";
 "Paste the Nth item" = "粘贴第 N 条";
 "Preview the selected item" = "预览所选条目";
+"Preview" = "预览";
 "Pin or unpin the panel" = "置顶或取消置顶面板";
 "Switch list style" = "切换列表样式";
 "New text clip" = "新建文本剪贴";
@@ -244,7 +245,10 @@
 "Switching from another clipboard app? Bring your history along." = "从其他剪贴板应用换过来?把历史记录一起带上。";
 "Get Started" = "开始使用";
 "Version %@" = "版本 %@";
-"A native clipboard manager built for learning. Its design is inspired by PasteNow; it is an independent project and is not affiliated with PasteNow." = "一款用于学习的原生剪贴板管理器。其设计灵感来自 PasteNow;这是一个独立项目,与 PasteNow 无任何关联。";
+"Author" = "作者";
+"License" = "开源协议";
+"GitHub Repository" = "GitHub 仓库";
+"X (Twitter)" = "X (Twitter)";
 "Check for Updates" = "检查更新";
 "Check for Updates Automatically" = "自动检查更新";
 "Checking for updates…" = "正在检查更新…";
@@ -252,6 +256,5 @@
 "Version %@ is available." = "发现新版本 %@。";
 "View Release…" = "查看新版本…";
 "Couldn't check for updates. Try again later." = "无法检查更新,请稍后再试。";
-"Once a day, LyleClip asks GitHub whether a newer version exists. Nothing about you or your clipboard is sent." = "每天一次,LyleClip 会向 GitHub 询问是否有新版本。不会发送任何关于你或剪贴板的信息。";
 "Version %@ is available" = "发现新版本 %@";
 "Version %@ Is Available…" = "发现新版本 %@…";

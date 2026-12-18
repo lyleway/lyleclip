@@ -111,7 +111,7 @@ struct ShortcutsSettingsTab: View {
                 shortcutRow("↩", "Paste the selected items")
                 shortcutRow("⇧↩", store.settings.plainTextByDefault ? "Paste with Original Formatting" : "Paste as Plain Text")
                 shortcutRow("⌘1 – ⌘9", "Paste the Nth item")
-                shortcutRow("Space", "Preview the selected item")
+                shortcutRow("Space / ⇧Space", "Preview the selected item")
                 shortcutRow("⌘P", "Pin or unpin the panel")
                 shortcutRow("⌘L", "Switch list style")
                 shortcutRow("⌘N", "New text clip")
@@ -165,14 +165,45 @@ struct AboutSettingsTab: View {
             Text(verbatim: "LyleClip").font(.title2.weight(.semibold))
             Text("Version \(version)").foregroundStyle(.secondary)
             if let updates { UpdateSection(model: updates, store: store).padding(.top, 6) }
-            Text("A native clipboard manager built for learning. Its design is inspired by PasteNow; it is an independent project and is not affiliated with PasteNow.")
-                .font(.footnote)
-                .multilineTextAlignment(.center)
-                .foregroundStyle(.secondary)
-                .frame(maxWidth: 360)
-                .padding(.top, 6)
+            AboutMetadata()
+                .padding(.top, 10)
         }
         .padding(.vertical, 28)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+}
+
+/// 关于页的作者、协议与链接,样式对齐 Agy 管家。
+private struct AboutMetadata: View {
+    private static let repositoryURL = URL(string: "https://github.com/lyleway/lyleclip")!
+    private static let xURL = URL(string: "https://x.com/lylewayio")!
+
+    var body: some View {
+        Grid(alignment: .leading, horizontalSpacing: 16, verticalSpacing: 6) {
+            valueRow("Author", value: "Lyleway")
+            valueRow("License", value: "MIT License")
+            linkRow("GitHub Repository", label: "lyleway/lyleclip", url: Self.repositoryURL)
+            linkRow("X (Twitter)", label: "@lylewayio", url: Self.xURL)
+        }
+        .font(.footnote)
+    }
+
+    private func valueRow(_ label: LocalizedStringKey, value: String) -> some View {
+        GridRow {
+            Text(label).foregroundStyle(.secondary)
+            Text(verbatim: value).textSelection(.enabled)
+        }
+    }
+
+    private func linkRow(_ label: LocalizedStringKey, label value: String, url: URL) -> some View {
+        GridRow {
+            Text(label).foregroundStyle(.secondary)
+            Link(destination: url) {
+                HStack(spacing: 3) {
+                    Text(verbatim: value)
+                    Image(systemName: "arrow.up.right")
+                }
+            }
+        }
     }
 }

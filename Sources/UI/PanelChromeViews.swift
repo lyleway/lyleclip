@@ -18,6 +18,17 @@ struct PanelHeaderView: View {
                     .textFieldStyle(.plain)
                     .font(.system(size: 12))
                     .focused($searchFocused)
+                // 搜索词占用了空格,提示可以改用 ⇧空格 预览;没有搜索词时空格本身就能预览,无须提示
+                if !model.searchText.isEmpty {
+                    HStack(spacing: 4) {
+                        Text(verbatim: "⇧Space").font(.system(size: 10, design: .monospaced))
+                        Text("Preview").font(.system(size: 10))
+                    }
+                    .foregroundStyle(.tertiary)
+                    .fixedSize()
+                    .help("Preview the selected item")
+                    .accessibilityLabel("Shift Space previews the selected item")
+                }
             }
             .padding(.horizontal, 8)
             .padding(.vertical, 5)

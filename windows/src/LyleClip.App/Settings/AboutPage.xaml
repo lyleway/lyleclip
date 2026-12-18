@@ -16,9 +16,46 @@
       <c:UpdateRow DataContext="{Binding Updates}" />
       <CheckBox Margin="0,12,0,0" HorizontalAlignment="Center" Content="{x:Static p:Strings.AboutCheckAutomatically}"
                 IsChecked="{Binding ChecksForUpdates}" />
-      <TextBlock Style="{StaticResource Note}" TextAlignment="Center" Text="{x:Static p:Strings.AboutUpdatesNote}" />
     </StackPanel>
-    <TextBlock Style="{StaticResource Note}" MaxWidth="380" Margin="0,16,0,0" TextAlignment="Center"
-               Text="{x:Static p:Strings.AboutDescription}" />
+    <Grid Margin="0,18,0,0" HorizontalAlignment="Center">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="Auto" />
+        <ColumnDefinition Width="Auto" />
+      </Grid.ColumnDefinitions>
+      <Grid.RowDefinitions>
+        <RowDefinition Height="Auto" />
+        <RowDefinition Height="Auto" />
+        <RowDefinition Height="Auto" />
+        <RowDefinition Height="Auto" />
+      </Grid.RowDefinitions>
+      <TextBlock Grid.Row="0" Grid.Column="0" Margin="0,0,16,6" FontSize="12"
+                 Foreground="{DynamicResource TextSecondary}" Text="{x:Static p:Strings.AboutAuthor}" />
+      <TextBlock Grid.Row="0" Grid.Column="1" Margin="0,0,0,6" FontSize="12"
+                 Foreground="{DynamicResource TextPrimary}" Text="Lyleway" />
+      <TextBlock Grid.Row="1" Grid.Column="0" Margin="0,0,16,6" FontSize="12"
+                 Foreground="{DynamicResource TextSecondary}" Text="{x:Static p:Strings.AboutLicense}" />
+      <TextBlock Grid.Row="1" Grid.Column="1" Margin="0,0,0,6" FontSize="12"
+                 Foreground="{DynamicResource TextPrimary}" Text="MIT License" />
+      <TextBlock Grid.Row="2" Grid.Column="0" Margin="0,0,16,6" FontSize="12"
+                 Foreground="{DynamicResource TextSecondary}" Text="{x:Static p:Strings.AboutRepository}" />
+      <Button Grid.Row="2" Grid.Column="1" Margin="0,0,0,6" Padding="0" HorizontalAlignment="Left"
+              Style="{StaticResource FlatButton}" Focusable="True" Cursor="Hand" Click="OnOpenRepository">
+        <StackPanel Orientation="Horizontal">
+          <TextBlock FontSize="12" Foreground="{DynamicResource AccentBrush}" Text="lyleway/lyleclip" />
+          <TextBlock Margin="3,0,0,0" FontSize="10" Foreground="{DynamicResource AccentBrush}" Text="&#xE8A7;"
+                     FontFamily="{StaticResource IconFont}" VerticalAlignment="Center" />
+        </StackPanel>
+      </Button>
+      <TextBlock Grid.Row="3" Grid.Column="0" Margin="0,0,16,0" FontSize="12"
+                 Foreground="{DynamicResource TextSecondary}" Text="{x:Static p:Strings.AboutX}" />
+      <Button Grid.Row="3" Grid.Column="1" Padding="0" HorizontalAlignment="Left"
+              Style="{StaticResource FlatButton}" Focusable="True" Cursor="Hand" Click="OnOpenX">
+        <StackPanel Orientation="Horizontal">
+          <TextBlock FontSize="12" Foreground="{DynamicResource AccentBrush}" Text="@lylewayio" />
+          <TextBlock Margin="3,0,0,0" FontSize="10" Foreground="{DynamicResource AccentBrush}" Text="&#xE8A7;"
+                     FontFamily="{StaticResource IconFont}" VerticalAlignment="Center" />
+        </StackPanel>
+      </Button>
+    </Grid>
   </StackPanel>
 </UserControl>

@@ -43,6 +43,8 @@ enum PanelKeyboard {
         case KeyCode.leftArrow where context.columns > 1: return .move(-1, extending: extending)
         case KeyCode.returnKey, KeyCode.keypadEnter: return .pasteSelected(alternate: flags.contains(.shift))
         case KeyCode.space where context.searchIsEmpty && flags.isEmpty: return .togglePreview
+        // 搜索框有文字时空格属于搜索词,⇧空格 仍可预览
+        case KeyCode.space where flags == .shift: return .togglePreview
         case KeyCode.delete where flags == .command: return .deleteSelected
         case KeyCode.tab where flags == .control: return .cycleScope(1)
         case KeyCode.tab where flags == [.control, .shift]: return .cycleScope(-1)

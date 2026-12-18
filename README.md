@@ -58,7 +58,7 @@ LyleClip never updates itself, but it tells you when a newer version is out: a d
 2. Press **⇧⌘V** (**Win+Alt+V** on Windows) or click the menu bar or tray icon to open the panel.
 3. Pick an item with the arrow keys or the mouse, then press **Enter** or double-click to paste it.
 
-**Space** previews an item and **Shift+Enter** pastes it as plain text. All shortcuts, including the ones you can change, are listed under Settings → Shortcuts.
+**Space** previews an item (while searching, use **⇧Space**) and **Shift+Enter** pastes it as plain text. All shortcuts, including the ones you can change, are listed under Settings → Shortcuts.
 
 ## Command line (macOS)
 

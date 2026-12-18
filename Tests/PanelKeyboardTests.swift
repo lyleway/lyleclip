@@ -35,9 +35,11 @@ import Testing
         #expect(key(KeyCode.keypadEnter, in: typing) == .pasteSelected(alternate: false))
     }
 
-    @Test func spacePreviewsOnlyWhileTheSearchIsEmpty() {
+    @Test func spacePreviewsAndShiftSpacePreviewsWhileTyping() {
         #expect(key(KeyCode.space, in: singleColumn) == .togglePreview)
-        #expect(key(KeyCode.space, in: typing) == nil)
+        #expect(key(KeyCode.space, in: typing) == nil, "搜索框有文字时普通空格属于搜索词")
+        #expect(key(KeyCode.space, [.shift], in: typing) == .togglePreview)
+        #expect(key(KeyCode.space, [.shift], in: singleColumn) == .togglePreview)
         #expect(key(KeyCode.space, [.command], in: singleColumn) == nil)
     }
 
